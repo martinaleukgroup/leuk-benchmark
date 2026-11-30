@@ -22,10 +22,11 @@ import paths as P
 
 FOLDERS = {
     "dibujo": "1OX3GwF-J-kH8Vrt8YxK3Oadle63JV-gc",
-    "ldt":    "1rQCd077gbz4chcn41rpWrv-SQ1pnXdCd",
-    "cad":    "1a5QjMmX8Ul0OdsbmoPuL-BEEmXY9s16d",
+    # 30/11/2026, Dai: LDT, CAD y manuales salen de las carpetas PÚBLICAS de la unidad compartida.
+    "ldt":    "1C9yWHjB9nhWmbwfuvkBfQdWO4TkcDHff",   # ARCHIVOS LDT - PÚBLICOS
+    "cad":    "1aBbkhC0UGcwp0rsa_cCz04YzMkeTmiAF",   # BLOQUES AUTOCAD - PÚBLICOS
     "curva":  "13M9LGeEJ_bFqQrH0jspKasCm6UI3ALr_",
-    "manual": "1cDP47QigJy7okGRP-3WdVl2uHWGgMFts",  # manuales de instalación (PDF), nombrados por familia
+    "manual": "1tKEnGbnTdwj7VuSG_cmmyinDRsUZaH22",  # MANUALES DE INSTALACIÓN - PÚBLICOS (PDF, por familia)
 }
 OUT = P.ROOT / "pipeline" / "ficha_assets_manifest.json"
 

@@ -28,6 +28,11 @@
 set -u
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 MODO="${MODO:-prueba}"
+# Drive (30/11/2026, Dai): la ficha se sube a la carpeta del producto solo cuando alguien lo pide
+# con el botón "Subir a Drive" (input subir_drive). La corrida diaria ya no sube sola: solo
+# calcula adónde iría, igual que en prueba.
+SUBIR_DRIVE="${SUBIR_DRIVE:-false}"
+MODO_DRIVE=prueba; [ "$MODO" = "real" ] && [ "$SUBIR_DRIVE" = "true" ] && MODO_DRIVE=real
 SOLO="${SOLO:-}"
 MAX_PDFS="${MAX_PDFS:-30}"
 MAX_QUITAR_STOCK="${MAX_QUITAR_STOCK:-30}"
@@ -184,7 +189,7 @@ elif [ "$N" -gt 0 ]; then
   # Drive: n8n (Proceso 5) sube los PDF listos a la carpeta "Ficha Técnica" de cada producto,
   # mueve los viejos a Reemplazados y dispara el Proceso 2 (chip en el Hub).
   python3 "$REPO/automatizacion/ci/subir_drive.py" --repo "$REPO" --pdfs "$SALIDA/pdfs" \
-    --historial "$REPO/fichas-historial.json" --modo "$MODO" \
+    --historial "$REPO/fichas-historial.json" --modo "$MODO_DRIVE" \
     --fecha "$(TZ=America/Buenos_Aires date +%F)" --corrida "${GITHUB_RUN_NUMBER:-}" 2>&1 | tee -a "$LOG" "$SALIDA/drive.txt"
   DRIVE_RES=$(grep '^→ Drive' "$SALIDA/drive.txt" | tail -1 | sed 's/^→ //')
   [ -n "$DRIVE_RES" ] && resumen "" && resumen "$DRIVE_RES"

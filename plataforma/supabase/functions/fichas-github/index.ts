@@ -7,7 +7,7 @@
 // coordinación (decisión de Martina, 02/11/2026).
 //
 // Acciones:
-//   { accion: "correr", modo: "prueba" | "real", solo?: "MOLY, DYNA" }
+//   { accion: "correr", modo: "prueba" | "real", solo?: "MOLY, DYNA", subir_drive?: true }
 //        -> { ok: true }   (409 si ya hay una corrida en curso)
 //   { accion: "web", modo: "prueba" | "real", skus?: "4169, 4177" }
 //        -> { ok: true }   dispara el Proceso 7 de n8n (fichas del Hub → WordPress).
@@ -105,6 +105,8 @@ Deno.serve(async (req) => {
     if (accion === "correr") {
       const modo = body.modo === "real" ? "real" : "prueba";
       const solo = String(body.solo || "").slice(0, 500);
+      // Drive solo a pedido (botón "Publicar y subir a Drive"); la corrida diaria no sube.
+      const subir_drive = modo === "real" && body.subir_drive === true;
       const u = await ultima();
       if (u && (u.status === "queued" || u.status === "in_progress")) {
         return json({ error: "Ya hay una corrida en curso. Esperá a que termine.", url: u.html_url }, 409);
@@ -112,7 +114,7 @@ Deno.serve(async (req) => {
       const r = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: "main", inputs: { modo, solo, max_pdfs: "30" } }),
+        body: JSON.stringify({ ref: "main", inputs: { modo, solo, max_pdfs: "30", subir_drive: String(subir_drive) } }),
       });
       if (r.status !== 204) {
         const t = await r.text();

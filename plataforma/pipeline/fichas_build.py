@@ -525,8 +525,13 @@ def build_ficha(variants, blue, MAN):
         colores.append({"nombre": nom, "hexes": hs, "hex": hs[0] if hs else "#1a1a1a",
                         "light": bool(hs) and any(is_light(h) for h in hs), "sku": fmt(v.get("SKU"))})
 
+    # Rótulo de color para las filas por color. Si dos variantes dan el mismo rótulo corto
+    # (Negro Mate y Negro Brillante → 'Negro'), se usa el nombre completo para que se distingan.
+    _cortos = [color_short(v.get("Color producto")) for v in variants]
+    _rot = [c if _cortos.count(c) == 1 else fmt(v.get("Color producto")) for c, v in zip(_cortos, variants)]
+
     def combined(field):
-        return " | ".join(f"{color_short(v.get('Color producto'))}: {'—' if EMPTY(v.get(field)) else fmt(v.get(field))}" for v in variants)
+        return " | ".join(f"{r}: {'—' if EMPTY(v.get(field)) else fmt(v.get(field))}" for r, v in zip(_rot, variants))
 
     filas = []
     filas.append({"k": "SKU", "v": combined("SKU") if multi else fmt(p.get("SKU"))})
@@ -545,8 +550,8 @@ def build_ficha(variants, blue, MAN):
         if multi and len({"" if EMPTY(x.get(h)) else fmt_dato(x.get(h)) for x in variants}) > 1:
             # el dato cambia según el color (colores del mismo producto unidos en una tabla)
             filas.append({"k": label, "v": " | ".join(
-                f"{color_short(x.get('Color producto'))}: {'—' if EMPTY(x.get(h)) else fmt_dato(x.get(h))}"
-                for x in variants)})
+                f"{r}: {'—' if EMPTY(x.get(h)) else fmt_dato(x.get(h))}"
+                for r, x in zip(_rot, variants))})
             continue
         if EMPTY(p.get(h)):
             continue

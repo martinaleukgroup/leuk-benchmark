@@ -106,11 +106,6 @@
    "ficha": "LAMPY DE PIE"
   },
   {
-   "sku": "6116",
-   "nombre": "LOA",
-   "ficha": "LOA"
-  },
-  {
    "sku": "6117",
    "nombre": "LOA I NG",
    "ficha": "LOA"
@@ -234,11 +229,6 @@
    "sku": "6437",
    "nombre": "YANA l NG",
    "ficha": "YANA"
-  },
-  {
-   "sku": "6615",
-   "nombre": "YORK BL",
-   "ficha": "YORK"
   }
  ],
  "fichas_fuera": [
@@ -248,7 +238,6 @@
   "JEN",
   "LAMPY DE MESA",
   "LAMPY DE PIE",
-  "LOA",
   "LUKA",
   "POCKET MODULO III BLBL 2CCT",
   "SINTRA SQ"

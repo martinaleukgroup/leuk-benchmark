@@ -831,6 +831,15 @@
     "url": "https://drive.google.com/file/d/1-KvRqpPbt4qRBBR83IJrf0x7-A3w5zM_/view"
    }
   },
+  "LOA": {
+   "creada": "2026-11-30",
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / LOA / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-11-30",
+    "url": "https://drive.google.com/file/d/1AUcRFmq7xClxxsGtmHLtv-XYcIYMSo9O/view"
+   }
+  },
   "LOFI": {
    "actualizada": "2026-11-17",
    "cambios": [
@@ -1094,15 +1103,15 @@
    }
   },
   "NEULA": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-11-30",
    "cambios": [
-    "LDT"
+    "Factor de potencia"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / NEULA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1yaRSEI7oY-mjdIIhAiBeggIKt8TNuJvU/view"
+    "fecha": "2026-11-30",
+    "url": "https://drive.google.com/file/d/1hjbY8vSXzasiwadNYOvRWRRMRtWyj6zx/view"
    }
   },
   "NIAO": {
@@ -1950,16 +1959,17 @@
    }
   },
   "SUNSET": {
-   "actualizada": "2026-11-27",
+   "actualizada": "2026-11-30",
    "cambios": [
-    "Dibujo técnico"
+    "Dibujo técnico",
+    "CAD"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Apoyo / Pie / SUNSET / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-27",
-    "url": "https://drive.google.com/file/d/1N8DTkERXt-hX7-0Brli5LeFm9w_OHIzQ/view"
+    "fecha": "2026-11-30",
+    "url": "https://drive.google.com/file/d/1LGACefuRND3xJTB8YM7VZ9UDJeMHMtUs/view"
    }
   },
   "SUTSKE": {
@@ -2077,15 +2087,15 @@
    }
   },
   "TRAKKE": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-11-30",
    "cambios": [
-    "LDT"
+    "Factor de potencia"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / TRAKKE / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1CgUJRZfQpQl1mMBwzt49nOwMY4xjOvno/view"
+    "fecha": "2026-11-30",
+    "url": "https://drive.google.com/file/d/1fdIzP8RKy6_fXrL20FhHYUKsTaYqimxh/view"
    }
   },
   "TRAZO": {
@@ -2211,7 +2221,7 @@
    }
   },
   "YORK": {
-   "actualizada": "2026-11-26",
+   "actualizada": "2026-11-30",
    "cambios": [
     "Color producto",
     "Colores"
@@ -2220,8 +2230,8 @@
     "aviso": "Se deja «Ficha Técnica - YORK MD Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
     "destino": "Interior / De Techo / Apliques / YORK / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-26",
-    "url": "https://drive.google.com/file/d/1kf5DTfoltLO1eDjldFSwI-zsqWhfUDvr/view"
+    "fecha": "2026-11-30",
+    "url": "https://drive.google.com/file/d/1S89qORmWWrUiQUuCERW8_-EnQwd7Jqhr/view"
    }
   },
   "YORK 2700": {

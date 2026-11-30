@@ -1235,6 +1235,24 @@ def main():
 
     fichas = [f for _, f in sorted(enumerate(fichas), key=_page_key)]
 
+    # Pocos accesorios (kit de suspensión, KIT BILUNE…): en vez de una hoja aparte van en un
+    # recuadro "Accesorios" en la hoja anterior del mismo documento (Dai, 30/11/2026).
+    MAX_ACC_EN_HOJA = 2
+    salida, movidas = [], []
+    for f in fichas:
+        prev = salida[-1] if salida else None
+        if (f.get("tipo") == "accesorios" and len(f.get("items") or []) <= MAX_ACC_EN_HOJA and prev
+                and not prev.get("tipo") and (prev.get("agrupacion") or "") == (f.get("agrupacion") or "")
+                and not prev.get("acc_mini")):
+            prev["acc_mini"] = f["items"]
+            prev["skus"] = list(prev.get("skus") or []) + [x for x in f.get("skus") or [] if x not in (prev.get("skus") or [])]
+            movidas.append(f.get("agrupacion") or "")
+            continue
+        salida.append(f)
+    fichas = salida
+    if movidas:
+        print(f"  accesorios en la hoja anterior (sin hoja aparte): {len(movidas)} · {', '.join(movidas)}")
+
     # Uniones y conectores de a dos por hoja (DUO_DOCS). La hoja doble va donde estaba la
     # primera unión del par; si quedan impares, la última va sola en una hoja doble.
     pares, pendiente, salida = 0, {}, []

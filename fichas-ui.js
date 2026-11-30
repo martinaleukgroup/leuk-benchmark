@@ -215,6 +215,13 @@
       ? `<img class="f-seal" src="${ICON}${SELLO[f.clase_aisl]}" alt="Clase ${f.clase_aisl}">`
       : "";
 
+    // Pocos accesorios (kit de suspensión…): recuadro en esta hoja en vez de una hoja aparte
+    const accMini = (f.acc_mini && f.acc_mini.length) ? `<div class="f-accmini"><div class="f-h">Accesorios</div>
+          <div class="f-accmini-grid">${f.acc_mini.map(it => `<div class="f-acc-cell">${it.foto_url
+            ? `<div class="f-acc-img"><img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this,'SIN FOTO','')"></div>`
+            : `<div class="f-acc-img f-ph"><div class="f-ic"><span class="msi">image</span></div><div>SIN FOTO</div></div>`}
+            <div class="f-acc-cap">${(it.lineas || []).map(l => `<div>SKU ${esc(l.sku)} - ${esc(l.nombre)}</div>`).join("")}</div></div>`).join("")}</div></div>` : "";
+
     return `<div class="f-page">
       <div class="f-head">
         <div><div class="f-name">${esc(f.titulo)}</div><div class="f-sub">${esc(f.linea)}</div></div>
@@ -233,6 +240,7 @@
         <div>
           ${fotoBlock}
           ${infoComp}
+          ${accMini}
         </div>
       </div>
       <div class="f-foot">

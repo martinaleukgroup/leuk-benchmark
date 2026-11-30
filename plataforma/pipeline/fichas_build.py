@@ -542,6 +542,12 @@ def build_ficha(variants, blue, MAN):
                 # sin punto de color: los íconos de color van solo en el título de la sección
                 filas.append({"k": label, "v": fmt(p.get(h))})
             continue
+        if multi and len({"" if EMPTY(x.get(h)) else fmt_dato(x.get(h)) for x in variants}) > 1:
+            # el dato cambia según el color (colores del mismo producto unidos en una tabla)
+            filas.append({"k": label, "v": " | ".join(
+                f"{color_short(x.get('Color producto'))}: {'—' if EMPTY(x.get(h)) else fmt_dato(x.get(h))}"
+                for x in variants)})
+            continue
         if EMPTY(p.get(h)):
             continue
         v = fmt_dato(p.get(h))
@@ -1057,6 +1063,36 @@ def main():
             groups[k] = []
             order.append(k)
         groups[k].append(o)
+
+    # Mismo producto en otro color = misma tabla (Dai, 30/11/2026: "si el producto tiene variante en
+    # blanco y negro no se hace una ficha por color, sino que se agrupa en la tabla"). Si dos grupos
+    # del mismo documento tienen el mismo nombre de producto y colores distintos, van a una sola
+    # hoja aunque alguna spec difiera: ese dato se muestra por color ("Negro: … | Blanco: …").
+    # Si comparten algún color no se unen (ej. LAIVA 3000K TRIAC y ON/OFF: son productos distintos).
+    def _nombre_prod(o):
+        return fix_roman(strip_color(fmt(o.get("Nombre"))))
+
+    def _ag_doc(o):
+        return fmt(o.get("Agrupación de fichas técnicas"))
+
+    por_prod, unidas = {}, []
+    for k in list(order):
+        g = groups[k]
+        clave = (_ag_doc(g[0]), _nombre_prod(g[0]))
+        if clave[0].upper().startswith(("YORK", "SINTRA")):   # los resuelve Dai a mano
+            continue
+        colores_g = {fmt(o.get("Color producto")) for o in g}
+        destino = next((d for d in por_prod.get(clave, [])
+                        if not colores_g & {fmt(o.get("Color producto")) for o in groups[d]}), None)
+        if destino is None:
+            por_prod.setdefault(clave, []).append(k)
+            continue
+        groups[destino].extend(g)
+        del groups[k]
+        order.remove(k)
+        unidas.append(f"{clave[1]} ({', '.join(fmt(o.get('SKU')) for o in g)})")
+    if unidas:
+        print(f"  colores del mismo producto unidos en una tabla: {len(unidas)} · " + "; ".join(unidas))
 
     fichas = [build_ficha(groups[k], blue, MAN) for k in order]
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)

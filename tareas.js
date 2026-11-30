@@ -98,7 +98,8 @@
     { k: "semana",   t: "Próximos 7 días",  f: t => activa(t) && !!t.fecha_limite && diasHasta(t.fecha_limite) >= 0 && diasHasta(t.fecha_limite) <= 7 },
     { k: "alta",     t: "Prioridad alta",   f: t => abierta(t) && t.prioridad === "alta" },
     { k: "sin",      t: "Sin responsable",  f: t => abierta(t) && !t.responsable_email },
-    { k: "hitos",    t: "★ Hitos",          f: t => abierta(t) && !!t.hito },
+    // Un hito suele ser algo YA logrado: el filtro muestra también las tareas hechas.
+    { k: "hitos",    t: "★ Hitos",          f: t => !!t.hito },
     { k: "menciones", t: "@ Menciones",     f: t => abierta(t) && meMencionan(t) },
   ];
   const filtroActivo = () => (FILTROS.find(x => x.k === FILTRO) || FILTROS[0]).f;
@@ -305,13 +306,21 @@
   async function traerAhora() {
     const desde = new Date(Date.now() - DIAS_HISTORIA * 864e5).toISOString();
     try {
-      const [rT, rC, rE] = await Promise.all([
+      const [rT, rC, rE, rH] = await Promise.all([
         fetch(url(`tareas?select=*&or=(estado.neq.hecha,completada.gte.${enc(desde)})&order=orden.asc,creado.asc`), { headers: head() }),
         fetch(url("tareas_comentarios?select=*&order=creado.asc"), { headers: head() }),
         fetch(url("rpc/equipo_marketing"), { method: "POST", headers: head(), body: "{}" }),
+        // Los hitos se traen siempre, aunque se hayan terminado hace mucho: son el
+        // registro de lo logrado y el filtro ★ Hitos tiene que mostrarlos todos.
+        fetch(url("tareas?select=*&hito=is.true&order=creado.asc"), { headers: head() }),
       ]);
       if (!rT.ok) { ERROR = rT.status === 404 ? "sql" : "red"; return; }
-      const tareas = (await rT.json()).map(t => Object.assign(t, { checklist: Array.isArray(t.checklist) ? t.checklist : [], hito: !!t.hito }));
+      const crudas = await rT.json();
+      if (rH.ok) {                                   // los hitos viejos se suman sin repetir
+        const ya = new Set(crudas.map(t => t.id));
+        (await rH.json()).forEach(t => { if (!ya.has(t.id)) crudas.push(t); });
+      }
+      const tareas = crudas.map(t => Object.assign(t, { checklist: Array.isArray(t.checklist) ? t.checklist : [], hito: !!t.hito }));
       const coms = {};
       (rC.ok ? await rC.json() : []).forEach(c => { (coms[c.tarea_id] = coms[c.tarea_id] || []).push(c); });
       if (rE.ok) EQUIPO = await rE.json();
@@ -572,7 +581,7 @@
   // si no, la columna Hecha crece para siempre y tapa lo que importa.
   function recortarHechas(lista) {
     const orden = lista.slice().sort((a, b) => String(b.completada || "").localeCompare(String(a.completada || "")));
-    if (VER_HECHAS) return { lista: orden, ocultas: 0 };
+    if (VER_HECHAS || FILTRO === "hitos") return { lista: orden, ocultas: 0 };
     const lim = Date.now() - DIAS_HECHAS * 864e5;
     const rec = orden.filter(t => !t.completada || Date.parse(t.completada) >= lim);
     return { lista: rec, ocultas: orden.length - rec.length };

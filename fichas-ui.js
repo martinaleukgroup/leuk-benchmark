@@ -81,8 +81,49 @@
     </div>`;
   }
 
+  // Hoja doble: dos uniones / conectores por hoja (POLAR, TERRA, DYNA, RIELES; Dai 30/11/2026).
+  // Cada mitad: nombre, foto + dibujo + curva a la izquierda, especificaciones a la derecha.
+  function duoHTML(d) {
+    const media = (url, cls, label) => url
+      ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this,'${label}','')"></div>`
+      : (label ? `<div class="f-imgbox ${cls} f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>` : "");
+    const bloque = f => {
+      const a = f.assets || {};
+      const rows = (f.filas || []).map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(r.v)}</div></div>`).join("");
+      const btns = [];
+      [["ldt", "LDT"], ["cad", "CAD"]].forEach(([k, rot]) => {
+        const fs = (a[k + "_files"] && a[k + "_files"].length) ? a[k + "_files"] : (a[k + "_url"] ? [{ url: a[k + "_url"] }] : []);
+        fs.slice(0, 1).forEach(x => btns.push(`<a class="f-btn" href="${esc(x.url)}" download><img src="${ICON}${k}.png"><div class="lb">Archivo ${rot}</div></a>`));
+      });
+      if (a.manual_url) btns.push(`<a class="f-btn" href="${esc(a.manual_url)}" target="_blank" rel="noopener"><img src="${ICON}manual.png"><div class="lb">Manual</div></a>`);
+      return `<div class="f-duo-b">
+        <div class="f-duo-name">${esc(f.titulo)}</div>
+        <div class="f-duo-grid">
+          <div class="f-duo-media">
+            ${media(f.foto_url, "f-photo", "FOTO DE PRODUCTO")}
+            ${a.dibujo_url ? media(a.dibujo_url, "f-drawing", "DIBUJO TÉCNICO") : ""}
+            ${a.curva_polar_url ? media(a.curva_polar_url, "f-curve", "") : ""}
+            ${btns.length ? `<div class="f-buttons">${btns.join("")}</div>` : ""}
+          </div>
+          <div><div class="f-h">Especificaciones Técnicas</div><div class="f-spec">${rows}</div></div>
+        </div>
+      </div>`;
+    };
+    const fs = d.fichas || [];
+    return `<div class="f-page f-page-duo">
+      <div class="f-head">
+        <div><div class="f-name">${esc(d.agrupacion)}</div><div class="f-sub">${esc(d.linea)}</div></div>
+        <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
+      </div>
+      <div class="f-hr"></div>
+      <div class="f-duo">${fs.map(bloque).join('<div class="f-duo-sep"></div>')}</div>
+      <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
+    </div>`;
+  }
+
   function fichaHTML(f) {
     if (f.tipo === "accesorios") return accHTML(f);
+    if (f.tipo === "duo") return duoHTML(f);
     if (f.tipo === "emergencia") return emergenciaHTML(f);
     // etiqueta puede traer <small>…</small> del builder → no escapar la etiqueta
     const rows = f.filas.map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(r.v)}</div></div>`).join("");

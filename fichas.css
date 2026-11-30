@@ -142,3 +142,20 @@
   body.fichas-printing .f-host .f-page:last-child{break-after:auto;page-break-after:auto}
   @page{size:A4;margin:0}
 }
+
+/* Hoja doble: dos uniones / conectores por hoja */
+.f-host .f-page-duo .f-duo{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;margin-top:6px}
+.f-host .f-page-duo .f-duo-b{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.f-host .f-page-duo .f-duo-sep{height:1px;background:var(--hair);flex:none}
+.f-host .f-page-duo .f-duo-name{font-family:'DINLightCond',sans-serif;font-size:28px;line-height:1;letter-spacing:2px;margin:4px 0 8px}
+.f-host .f-page-duo .f-duo-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;flex:1;min-height:0}
+.f-host .f-page-duo .f-duo-media{display:flex;flex-direction:column;gap:6px;min-height:0}
+.f-host .f-page-duo .f-photo{height:118px}
+.f-host .f-page-duo .f-drawing{height:96px}
+.f-host .f-page-duo .f-curve{height:78px}
+.f-host .f-page-duo .f-buttons{margin-top:2px;gap:4px}
+.f-host .f-page-duo .f-btn{width:58px}
+.f-host .f-page-duo .f-btn img{height:30px}
+.f-host .f-page-duo .f-btn .lb{font-size:8px;margin-top:3px}
+.f-host .f-page-duo .f-spec{font-size:8px;margin-top:2px}
+.f-host .f-page-duo .f-spec .k,.f-host .f-page-duo .f-spec .v{padding:2.2px 8px;line-height:1.08}

@@ -647,6 +647,22 @@ ACC_EXCLUIR = ("DYNA DRIVERS",)         # no entran a la grilla (ver AGRUPACIONE
 # accesorios en vez de tener hoja propia: con la foto alcanza. Los que tienen dibujo
 # (conectores lineal y flex) siguen con su hoja. Dai, 26/11/2026. Coincidencia exacta.
 ACC_GRILLA_SIN_DIBUJO = ("POLAR",)
+# 30/11/2026, Dai: "accesorios de cualquier tipo siempre mostralos como los de DYNA". Todo
+# accesorio (Subcategoría = Accesorio) de un documento que también tiene productos va a la
+# grilla de accesorios. Quedan con hoja propia: los documentos que son sólo el accesorio
+# (ESTACA, CONECTOR, CABEZALES, CABLE TENSOR…), YORK/SINTRA (los resuelve Dai) y las uniones
+# y conectores de los documentos de DUO_DOCS, que van de a dos por hoja.
+ACC_TODOS = True
+ACC_NO_TOCAR = ("YORK", "SINTRA")
+# Uniones y conectores de a dos por hoja (Dai, 30/11/2026).
+DUO_DOCS = ("POLAR", "TERRA", "DYNA", "RIELES 1EF", "RIELES 3EF")    # coincidencia exacta
+DUO_RE = re.compile(r"\b(UNION|UNIÓN|CONECTOR|NODO)\b", re.I)
+
+
+def es_union(f):
+    ag = (f.get("agrupacion") or f.get("titulo") or "").upper()
+    return (ag in DUO_DOCS and not f.get("tipo")
+            and (fmt(f.get("subcat")).lower() in ("unión", "union") or bool(DUO_RE.search(fmt(f.get("titulo"))))))
 
 # Agrupaciones que NO generan ficha (Mati, 20/08/2026):
 #   · DYNA DRIVERS         → los drivers no llevan ficha. Lo que tiene que verse
@@ -810,10 +826,16 @@ def build_acc_page(ag, accs):
 def split_accesorios(fichas):
     tensor = next((f for f in fichas if f.get("sku") == TENSOR_SKU), None)
     resto, pend, orden, fuera_acc = [], {}, [], []
+    _acc = lambda f: fmt(f.get("subcat")).lower() == "accesorio"
+    con_productos = {(f.get("agrupacion") or f.get("titulo") or "") for f in fichas
+                     if not _acc(f) and not f.get("tipo")}
     for f in fichas:
         ag = f.get("agrupacion") or f.get("titulo") or ""
         es_acc = (ag.upper().startswith(ACC_GRUPOS) and ag.upper() not in ACC_EXCLUIR
                   and fmt(f.get("subcat")).lower() == "accesorio")
+        if (ACC_TODOS and _acc(f) and ag in con_productos and ag.upper() not in ACC_EXCLUIR
+                and not ag.upper().startswith(ACC_NO_TOCAR) and not es_union(f)):
+            es_acc = True
         if (ag.upper() in ACC_GRILLA_SIN_DIBUJO and fmt(f.get("subcat")).lower() == "accesorio"
                 and not (f.get("assets") or {}).get("dibujo_url")):
             es_acc = True
@@ -1212,6 +1234,31 @@ def main():
         return (_first[ag], _primero(ag, f), r, i)
 
     fichas = [f for _, f in sorted(enumerate(fichas), key=_page_key)]
+
+    # Uniones y conectores de a dos por hoja (DUO_DOCS). La hoja doble va donde estaba la
+    # primera unión del par; si quedan impares, la última va sola en una hoja doble.
+    pares, pendiente, salida = 0, {}, []
+    for f in fichas:
+        if not es_union(f):
+            salida.append(f)
+            continue
+        ag = f.get("agrupacion") or f.get("titulo") or ""
+        if ag in pendiente:
+            duo = pendiente.pop(ag)
+            duo["fichas"].append(f)
+            duo["skus"] = duo["skus"] + list(f.get("skus") or [])
+            pares += 1
+        else:
+            duo = {"tipo": "duo", "sku": f.get("sku", ""), "skus": list(f.get("skus") or []),
+                   "titulo": f.get("titulo", ""), "agrupacion": ag, "linea": f.get("linea", ""),
+                   "subcat": f.get("subcat", ""), "vertical": f.get("vertical", ""),
+                   "foto_url": f.get("foto_url", ""), "fichas": [f],
+                   "filas": [], "colores": [], "assets": {}}
+            pendiente[ag] = duo
+            salida.append(duo)
+    fichas = salida
+    if pares:
+        print(f"  uniones y conectores de a dos por hoja: {pares} hojas dobles")
 
     # Hojas de texto: van al final del documento → se agregan después de ordenar.
     ags = {f.get("agrupacion") or f.get("titulo") or "" for f in fichas}

@@ -828,6 +828,81 @@ def build_acc_page(ag, accs):
     }
 
 
+# Mismo producto en otro largo = misma hoja (Dai, 02/12/2026: "los rieles de 1/2/3 metros,
+# polar, etc., todo lo que solo cambia la medida pero la tabla es igual va en una misma hoja").
+# Se unen las hojas de un documento cuyo título es igual sacando el largo ("3MTS", "2M", "1MT")
+# y cuyas especificaciones son iguales salvo SKU, color, dimensión y medida. SKU y dimensión
+# se muestran por largo; los colores se suman.
+_LARGO_RE = re.compile(r"\s*\b(\d+(?:[.,]\d+)?)\s*(MTS?|M|CM)\b", re.I)
+_VARIA_X_LARGO = ("SKU", "Dimensión producto", "Medida", "Color producto")
+
+
+def _largo(titulo):
+    m = _LARGO_RE.search(titulo or "")
+    if not m:
+        return None, None
+    n = float(m.group(1).replace(",", "."))
+    unidad = m.group(2).upper()
+    metros = n / 100 if unidad == "CM" else n
+    base = re.sub(r"\s+", " ", _LARGO_RE.sub("", titulo, count=1)).strip()
+    etiqueta = (f"{n:g} cm" if unidad == "CM" else f"{n:g} m").replace(".", ",")
+    return base, (metros, etiqueta)
+
+
+def unir_por_medida(fichas):
+    grupos, orden = {}, []
+    for i, f in enumerate(fichas):
+        if f.get("tipo"):
+            continue
+        base, largo = _largo(f.get("titulo"))
+        if not base:
+            continue
+        firma = tuple((r["k"], r["v"]) for r in f.get("filas") or [] if r["k"] not in _VARIA_X_LARGO)
+        k = (f.get("agrupacion") or "", base, firma)
+        grupos.setdefault(k, []).append((i, largo, f))
+    quitar, unidas = set(), []
+    for (ag, base, _), fs in grupos.items():
+        if len(fs) < 2:
+            continue
+        fs.sort(key=lambda x: x[1][0])
+        prim = fs[0][2]
+        filas = []
+        for r in prim.get("filas") or []:
+            k = r["k"]
+            if k == "SKU":
+                for _, (_, et), f in fs:
+                    v = next((x["v"] for x in f["filas"] if x["k"] == "SKU"), "")
+                    filas.append({"k": f"SKU {et}", "v": v})
+            elif k == "Color producto":
+                vistos = []
+                for _, _, f in fs:
+                    for c in f.get("colores") or []:
+                        if c["nombre"] not in vistos:
+                            vistos.append(c["nombre"])
+                filas.append({"k": k, "v": " | ".join(vistos)})
+            elif k == "Dimensión producto":
+                filas.append({"k": k, "v": " | ".join(
+                    f"{et}: {next((x['v'] for x in f['filas'] if x['k'] == k), '—')}" for _, (_, et), f in fs)})
+            elif k == "Medida":
+                continue
+            else:
+                filas.append(r)
+        colores, vistos = [], set()
+        for _, _, f in fs:
+            for c in f.get("colores") or []:
+                if c["nombre"] not in vistos:
+                    vistos.add(c["nombre"]); colores.append(c)
+        nueva = dict(prim)
+        nueva.update({"titulo": base, "filas": filas, "colores": colores,
+                      "skus": [s for _, _, f in fs for s in (f.get("skus") or [f.get("sku")])]})
+        fichas[fs[0][0]] = nueva
+        quitar.update(i for i, _, _ in fs[1:])
+        unidas.append(f"{ag}: {base} ({', '.join(et for _, (_, et), _ in fs)})")
+    if unidas:
+        print(f"  mismo producto en otro largo, en una hoja: {len(unidas)} · " + "; ".join(unidas))
+    return [f for i, f in enumerate(fichas) if i not in quitar]
+
+
 def split_accesorios(fichas):
     tensor = next((f for f in fichas if f.get("sku") == TENSOR_SKU), None)
     resto, pend, orden, fuera_acc = [], {}, [], []
@@ -1152,6 +1227,7 @@ def main():
             copia = dict(f); copia["agrupacion"] = a; _multi.append(copia)
         print(f"  ficha en varios documentos: {f.get('titulo')} → {', '.join(partes)}")
     fichas += _multi
+    fichas = unir_por_medida(fichas)
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)
 
     # Overrides de documento: re-etiquetan la agrupación DESPUÉS de armar la ficha.

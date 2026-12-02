@@ -671,7 +671,8 @@ def es_union(f):
 #   · RIELES 2EF 2NEUTROS  → esa ficha no existe. Son dos accesorios sueltos
 #                            (ADAPTADOR 2EF 2N, 6726/6727); se hizo una ficha en
 #                            su momento y después se anuló.
-AGRUPACIONES_SIN_FICHA = ("DYNA DRIVERS", "RIELES 2EF 2NEUTROS")
+#   · DYNA VACIO           → el perfil vacío no lleva ficha técnica (Dai, 02/12/2026).
+AGRUPACIONES_SIN_FICHA = ("DYNA DRIVERS", "RIELES 2EF 2NEUTROS", "DYNA VACIO")
 
 # El tensor va en RIELES y DYNA, y en NINGUNA otra. Ojo: antes esto se
 # comparaba con startswith y por eso el tensor se colaba en "DYNA EM" (que se
@@ -1121,6 +1122,27 @@ def main():
         print(f"  colores del mismo producto unidos en una tabla: {len(unidas)} · " + "; ".join(unidas))
 
     fichas = [build_ficha(groups[k], blue, MAN) for k in order]
+
+    # Un accesorio que sirve para varias fichas viene en el Maestro con los nombres separados
+    # por " | " (ej. NUMA HONEY: "NUMA | NUMA MODULO"; accesorios DYNA: "DYNA | DYNA VACIO").
+    # Antes eso armaba un documento nuevo con ese nombre; ahora va a cada documento nombrado
+    # (y no a los que no llevan ficha).
+    _multi = []
+    for f in fichas:
+        ag = f.get("agrupacion") or ""
+        if "|" not in ag:
+            continue
+        partes = []
+        for a in (x.strip() for x in ag.split("|")):
+            if a and a not in partes and a.upper() not in AGRUPACIONES_SIN_FICHA:
+                partes.append(a)
+        if not partes:
+            continue
+        f["agrupacion"] = partes[0]
+        for a in partes[1:]:
+            copia = dict(f); copia["agrupacion"] = a; _multi.append(copia)
+        print(f"  ficha en varios documentos: {f.get('titulo')} → {', '.join(partes)}")
+    fichas += _multi
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)
 
     # Overrides de documento: re-etiquetan la agrupación DESPUÉS de armar la ficha.

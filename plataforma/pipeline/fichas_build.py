@@ -911,6 +911,10 @@ def split_accesorios(fichas):
                      if not _acc(f) and not f.get("tipo")}
     for f in fichas:
         ag = f.get("agrupacion") or f.get("titulo") or ""
+        if tensor is not None and f is tensor:
+            # El tensor va en la grilla de RIELES 1EF, RIELES 3EF y DYNA; no tiene ficha propia
+            # (Dai, 02/12/2026: "es un accesorio que aplica en más de una ficha").
+            continue
         es_acc = (ag.upper().startswith(ACC_GRUPOS) and ag.upper() not in ACC_EXCLUIR
                   and fmt(f.get("subcat")).lower() == "accesorio")
         if _acc(f) and ag.upper() in ACC_SOLO_GRILLA:
@@ -1355,9 +1359,10 @@ def main():
 
     fichas = [f for _, f in sorted(enumerate(fichas), key=_page_key)]
 
-    # Pocos accesorios (kit de suspensión, KIT BILUNE…): en vez de una hoja aparte van en un
-    # recuadro "Accesorios" en la hoja anterior del mismo documento (Dai, 30/11/2026).
-    MAX_ACC_EN_HOJA = 2
+    # Pocos accesorios (kit de suspensión, KIT BILUNE…): antes iban en un recuadro en la hoja
+    # anterior (Dai, 30/11/2026). Desde el 02/12/2026 van siempre en hoja aparte, para que se
+    # vean grandes ("se ven muy pequeños"). 0 = nunca en la hoja anterior.
+    MAX_ACC_EN_HOJA = 0
     salida, movidas = [], []
     for f in fichas:
         prev = salida[-1] if salida else None

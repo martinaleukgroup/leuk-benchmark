@@ -136,13 +136,15 @@
       </div>`;
     };
     const fs = d.fichas || [];
+    // Siempre 3 lugares por hoja: si quedan 1 o 2 uniones, el resto queda vacío y no se estiran
+    // (Dai, 02/12/2026: "por más que sea una sola en una hoja, no debe romper el orden").
     return `<div class="f-page f-page-duo">
       <div class="f-head">
         <div><div class="f-name">${esc(d.agrupacion)}</div><div class="f-sub">${esc(d.linea)}</div></div>
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-duo">${fs.map(bloque).join("")}</div>
+      <div class="f-duo">${fs.map(bloque).join("")}${'<div class="f-un f-un-vacia"></div>'.repeat(Math.max(0, 3 - fs.length))}</div>
       <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
     </div>`;
   }

@@ -269,16 +269,24 @@
    }
   },
   "CATEN": {
-   "actualizada": "2026-11-27",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "aviso": "Destino fijo (DESTINO_FIJO). Va a 2 carpetas de producto.",
     "destino": "Interior / De Pared / Apliques / CATEN / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-27",
-    "url": "https://drive.google.com/file/d/14Z9xRSIub4-zK2gMh_T_aEzsi933rb8Z/view"
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/1hYrIHnZnfE2rG8u5Jipqfr2lozHAaq61/view"
+   }
+  },
+  "CATEN IP44": {
+   "creada": "2026-12-02",
+   "drive": {
+    "aviso": "Los SKU aparecen en varias carpetas de producto y ninguna se llama como la ficha: Exterior / De Pared / Apliques / CATEN | Interior / De Pared / Apliques / CATEN",
+    "estado": "ambigua",
+    "fecha": "2026-12-02"
    }
   },
   "CHESTER": {
@@ -431,15 +439,15 @@
    }
   },
   "DYNA": {
-   "actualizada": "2026-11-18",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Dimensión producto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / Lineales / Lineal / DYNA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-23",
-    "url": "https://drive.google.com/file/d/1ekK5dUibSO21QnYCcBzZBZz3lFRWJU9z/view"
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/165C3rOQyZCTI6OZOliKKjXbh8yNOYXW2/view"
    }
   },
   "DYNA EM": {
@@ -465,6 +473,14 @@
     "estado": "subida",
     "fecha": "2026-11-18",
     "url": "https://drive.google.com/file/d/1kQk0aWHIt2hLQKbg0vgWKTIM0-PyG2FE/view"
+   }
+  },
+  "DYNA | DYNA VACIO": {
+   "creada": "2026-12-02",
+   "drive": {
+    "aviso": "Los SKU aparecen en varias carpetas de producto y ninguna se llama como la ficha: Interior / Lineales / Accesorios / KIT SUSPENSIÓN | Interior / Lineales / Accesorios / KIT EMBUTIR DYNA | Interior / Lineales / Accesorios / KIT APLIQUE DYNA | Interior / Lineales / Accesorios / KIT UNION | Interior / Lineales / Accesorios / TAPA EXTREMA DYNA | Interior / Lineales / Accesorios / KIT APLIQUE PARED DYNA | Interior / Lineales / Accesorios / FLORON LINEAL",
+    "estado": "ambigua",
+    "fecha": "2026-12-02"
    }
   },
   "DYO": {
@@ -566,16 +582,16 @@
    }
   },
   "GALIA": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Foto"
+    "Dibujo técnico"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Techo / Colgantes / GALIA / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1M9kIj2mmud5jamzq4ujdYiRxPl19ZEVg/view"
+    "error": "n8n no respondió (HTTP Error 520: <none>)",
+    "estado": "error",
+    "fecha": "2026-12-02"
    }
   },
   "GUM": {
@@ -978,17 +994,24 @@
     "url": "https://drive.google.com/file/d/1i13whlA8ImZCu6Cn_jVBloHxnjNiS32L/view"
    }
   },
-  "MINI POCKET": {
-   "actualizada": "2026-11-17",
-   "cambios": [
-    "Foto"
-   ],
-   "creada": "2026-11-02",
+  "MINI POCKET VI": {
+   "creada": "2026-12-02",
    "drive": {
+    "aviso": "Se deja «Ficha Técnica - MINI POCKET.pdf» en la carpeta: no está claro de qué ficha es.",
     "destino": "Interior / De Techo / Embutidos / MINI POCKET / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1507i0eGpMYLpOAZC1re75CBB4AHU-9n2/view"
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/1577R3wofIE8jFBl12HJAovyoV1ooASUE/view"
+   }
+  },
+  "MINI POCKET XII": {
+   "creada": "2026-12-02",
+   "drive": {
+    "aviso": "Se deja «Ficha Técnica - MINI POCKET.pdf» en la carpeta: no está claro de qué ficha es.",
+    "destino": "Interior / De Techo / Embutidos / MINI POCKET / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/1Qn_nhm2THa_hZpTSxFejTwvWIYw1VLHu/view"
    }
   },
   "MINI SPOT OPTIC": {
@@ -1376,6 +1399,12 @@
     "url": "https://drive.google.com/file/d/1eJc-6DRI1u-vunrPmndiWyNkvkNQhBSR/view"
    }
   },
+  "POCKET DRIVER ON-OFF III/IV": {
+   "creada": "2026-12-02",
+   "falta_foto": [
+    "7717"
+   ]
+  },
   "POCKET DRIVER ON-OFF VI": {
    "actualizada": "2026-11-17",
    "cambios": [
@@ -1396,37 +1425,47 @@
     "7721"
    ]
   },
+  "POCKET DRIVER TRIAC III/IV": {
+   "creada": "2026-12-02",
+   "falta_foto": [
+    "7718"
+   ]
+  },
   "POCKET III": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET III / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1U1tgdQc8FYv1ml6jacGTQkFL2OBa1GpJ/view"
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/1pTW8qRYsOX-c0VyPVcOH3bNk4ZC8bSIz/view"
    }
   },
-  "POCKET III y IV": {
-   "actualizada": "2026-11-17",
-   "cambios": [
-    "Foto",
-    "Dibujo técnico",
-    "LDT",
-    "CAD"
-   ],
-   "creada": "2026-11-02",
-   "falta_foto": [
-    "7717",
-    "7718"
-   ]
+  "POCKET III 2CCT": {
+   "creada": "2026-12-02",
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / POCKET / POCKET III / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/1Dq4lVUKpDZ0-8Gm-BUZ6oUW5CA9xNW08/view"
+   }
   },
   "POCKET IV": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Foto"
+    "Variantes"
    ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / POCKET / POCKET IV / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-02",
+    "url": "https://drive.google.com/file/d/1fi8qYupvzEYSI2ajgqqopfKWKo73Zdy1/view"
+   }
+  },
+  "POCKET IV 2CCT": {
+   "creada": "2026-12-02",
    "falta_foto": [
     "7739"
    ]
@@ -1493,16 +1532,24 @@
    ]
   },
   "POCKET VI": {
-   "actualizada": "2026-11-26",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Color producto",
-    "Colores"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET VI / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-11-26",
-    "url": "https://drive.google.com/file/d/1BuFWF5NAxDNaL2O9rGvw-ZRvSiPhC_L7/view"
+    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
+    "estado": "error",
+    "fecha": "2026-12-02"
+   }
+  },
+  "POCKET VI 2CCT": {
+   "creada": "2026-12-02",
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / POCKET / POCKET VI / Ficha Técnica",
+    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
+    "estado": "error",
+    "fecha": "2026-12-02"
    }
   },
   "POCKET VI AP": {
@@ -1519,15 +1566,24 @@
    }
   },
   "POCKET XII": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET XII / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1PFU2sZSoLSjRTDI6weMjVFnhOPuNdXcb/view"
+    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
+    "estado": "error",
+    "fecha": "2026-12-02"
+   }
+  },
+  "POCKET XII 2CCT": {
+   "creada": "2026-12-02",
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / POCKET / POCKET XII / Ficha Técnica",
+    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
+    "estado": "error",
+    "fecha": "2026-12-02"
    }
   },
   "POCKET XII AP": {
@@ -2099,16 +2155,16 @@
    }
   },
   "TRAZO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-02",
    "cambios": [
-    "Foto"
+    "Dibujo técnico"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Techo / Colgantes / TRAZO / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1YSD-W6jAKWAVQg3hCX_VF8ermQpmcY5N/view"
+    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
+    "estado": "error",
+    "fecha": "2026-12-02"
    }
   },
   "ULÁN": {

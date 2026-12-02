@@ -1096,6 +1096,7 @@ def main():
     # del mismo documento tienen el mismo nombre de producto y colores distintos, van a una sola
     # hoja aunque alguna spec difiera: ese dato se muestra por color ("Negro: … | Blanco: …").
     # Si comparten algún color no se unen (ej. LAIVA 3000K TRIAC y ON/OFF: son productos distintos).
+    # Vale también para YORK y SINTRA (Dai, 02/12/2026: el YORK 2700K salía en una hoja por color).
     def _nombre_prod(o):
         return fix_roman(strip_color(fmt(o.get("Nombre"))))
 
@@ -1106,8 +1107,6 @@ def main():
     for k in list(order):
         g = groups[k]
         clave = (_ag_doc(g[0]), _nombre_prod(g[0]))
-        if clave[0].upper().startswith(("YORK", "SINTRA")):   # los resuelve Dai a mano
-            continue
         colores_g = {fmt(o.get("Color producto")) for o in g}
         destino = next((d for d in por_prod.get(clave, [])
                         if not colores_g & {fmt(o.get("Color producto")) for o in groups[d]}), None)

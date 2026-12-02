@@ -29,9 +29,9 @@
   // Tamaño de la grilla de accesorios según cuántos hay, para que las fotos llenen la hoja
   // (Dai, 02/12/2026: "los accesorios se vean más grandes"). Alto útil de la hoja ≈ 880 px.
   function accLayout(n) {
-    const cols = (n <= 2 || n === 4) ? 2 : (n <= 12 ? 3 : 4);
+    const cols = n === 1 ? 1 : ((n <= 2 || n === 4) ? 2 : (n <= 12 ? 3 : 4));
     const filas = Math.max(1, Math.ceil(n / cols));
-    const alto = Math.min(300, Math.floor((860 - (filas - 1) * 22) / filas));
+    const alto = Math.min(n === 1 ? 520 : 300, Math.floor((860 - (filas - 1) * 22) / filas));
     const cap = n > 12 ? 30 : 38;
     return `grid-template-columns:repeat(${cols},minmax(0,1fr));--acc-img:${alto - cap}px`;
   }

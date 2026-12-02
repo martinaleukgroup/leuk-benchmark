@@ -653,8 +653,12 @@ ACC_GRILLA_SIN_DIBUJO = ("POLAR",)
 # (ESTACA, CONECTOR, CABEZALES, CABLE TENSOR…), YORK/SINTRA (los resuelve Dai) y las uniones
 # y conectores de los documentos de DUO_DOCS, que van de a dos por hoja.
 ACC_TODOS = True
+# Documentos hechos solo de accesorios que igual van en grilla (Dai, 02/12/2026: NUMA MODULO
+# con módulos, lentes y HONEY todos juntos). Coincidencia exacta.
+ACC_SOLO_GRILLA = ("NUMA MODULO",)
 ACC_NO_TOCAR = ("YORK", "SINTRA")
 # Uniones y conectores de a dos por hoja (Dai, 30/11/2026).
+UNIONES_POR_HOJA = 3      # Dai, 02/12/2026: "Plantilla de uniones" (tres por hoja)
 DUO_DOCS = ("POLAR", "TERRA", "DYNA", "RIELES 1EF", "RIELES 3EF")    # coincidencia exacta
 DUO_RE = re.compile(r"\b(UNION|UNIÓN|CONECTOR|NODO)\b", re.I)
 
@@ -834,6 +838,8 @@ def split_accesorios(fichas):
         ag = f.get("agrupacion") or f.get("titulo") or ""
         es_acc = (ag.upper().startswith(ACC_GRUPOS) and ag.upper() not in ACC_EXCLUIR
                   and fmt(f.get("subcat")).lower() == "accesorio")
+        if _acc(f) and ag.upper() in ACC_SOLO_GRILLA:
+            es_acc = True
         if (ACC_TODOS and _acc(f) and ag in con_productos and ag.upper() not in ACC_EXCLUIR
                 and not ag.upper().startswith(ACC_NO_TOCAR) and not es_union(f)):
             es_acc = True
@@ -1124,16 +1130,19 @@ def main():
     fichas = [build_ficha(groups[k], blue, MAN) for k in order]
 
     # Un accesorio que sirve para varias fichas viene en el Maestro con los nombres separados
-    # por " | " (ej. NUMA HONEY: "NUMA | NUMA MODULO"; accesorios DYNA: "DYNA | DYNA VACIO").
+    # por " | " (o " y " si es accesorio) (ej. NUMA HONEY: "NUMA | NUMA MODULO"; accesorios DYNA: "DYNA | DYNA VACIO").
     # Antes eso armaba un documento nuevo con ese nombre; ahora va a cada documento nombrado
     # (y no a los que no llevan ficha).
     _multi = []
     for f in fichas:
         ag = f.get("agrupacion") or ""
-        if "|" not in ag:
+        # "|" siempre separa; " y " y "," solo en accesorios (Dai, 02/12/2026: "siempre que
+        # aparezca más de una ficha y sea un accesorio"), ej. CONTROL BT TUYA: "POLAR y REN".
+        sep = r"\s*\|\s*" if fmt(f.get("subcat")).lower() != "accesorio" else r"\s*\|\s*|\s+[yY]\s+|\s*,\s*"
+        if len(re.split(sep, ag)) < 2:
             continue
         partes = []
-        for a in (x.strip() for x in ag.split("|")):
+        for a in (x.strip() for x in re.split(sep, ag)):
             if a and a not in partes and a.upper() not in AGRUPACIONES_SIN_FICHA:
                 partes.append(a)
         if not partes:
@@ -1198,9 +1207,23 @@ def main():
         "7701": 2.2,   # RISE
     }
 
+    def fotos_color(f):
+        """Una foto por color (para la hoja de uniones): solo las que están en la carpeta."""
+        cols = f.get("colores") or []
+        out = []
+        for c in cols:
+            s = str(c.get("sku") or "")
+            if s and (FOTOS_DIR / f"{s}.png").exists():
+                out.append({"sku": s, "foto_url": f"assets/ficha/fotos/{s}.png"
+                            + (f"?v={FOTO_VER[s]}" if FOTO_VER.get(s) else "")})
+        return out if len(out) > 1 else []
+
     con_foto = de_drive = 0
     for f in fichas:
         f["foto_url"] = mejor_foto(f)
+        _fc = fotos_color(f)
+        if _fc:
+            f["fotos_color"] = _fc
         _z = FOTO_ZOOM.get(str(f.get("sku")))
         if _z and f["foto_url"]:
             f["foto_zoom"] = _z
@@ -1283,10 +1306,12 @@ def main():
             continue
         ag = f.get("agrupacion") or f.get("titulo") or ""
         if ag in pendiente:
-            duo = pendiente.pop(ag)
+            duo = pendiente[ag]
             duo["fichas"].append(f)
             duo["skus"] = duo["skus"] + list(f.get("skus") or [])
-            pares += 1
+            if len(duo["fichas"]) >= UNIONES_POR_HOJA:
+                pendiente.pop(ag)
+                pares += 1
         else:
             duo = {"tipo": "duo", "sku": f.get("sku", ""), "skus": list(f.get("skus") or []),
                    "titulo": f.get("titulo", ""), "agrupacion": ag, "linea": f.get("linea", ""),
@@ -1297,7 +1322,7 @@ def main():
             salida.append(duo)
     fichas = salida
     if pares:
-        print(f"  uniones y conectores de a dos por hoja: {pares} hojas dobles")
+        print(f"  uniones y conectores de a {UNIONES_POR_HOJA} por hoja: {pares} hojas completas")
 
     # Hojas de texto: van al final del documento → se agregan después de ordenar.
     ags = {f.get("agrupacion") or f.get("titulo") or "" for f in fichas}

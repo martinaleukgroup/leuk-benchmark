@@ -26,6 +26,16 @@
     box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
+  // Tamaño de la grilla de accesorios según cuántos hay, para que las fotos llenen la hoja
+  // (Dai, 02/12/2026: "los accesorios se vean más grandes"). Alto útil de la hoja ≈ 880 px.
+  function accLayout(n) {
+    const cols = (n <= 2 || n === 4) ? 2 : (n <= 12 ? 3 : 4);
+    const filas = Math.max(1, Math.ceil(n / cols));
+    const alto = Math.min(300, Math.floor((860 - (filas - 1) * 22) / filas));
+    const cap = n > 12 ? 30 : 38;
+    return `grid-template-columns:repeat(${cols},minmax(0,1fr));--acc-img:${alto - cap}px`;
+  }
+
   // Hoja de accesorios: grilla de 3 columnas con foto + SKUs (Chill / Rieles / Dyna)
   function accHTML(f) {
     const items = f.items || [];
@@ -44,7 +54,7 @@
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-acc-grid${items.length > 12 ? " is-dense" : ""}">${cells}</div>
+      <div class="f-acc-grid" style="${accLayout(items.length)}">${cells}</div>
       <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
     </div>`;
   }
@@ -81,32 +91,48 @@
     </div>`;
   }
 
-  // Hoja doble: dos uniones / conectores por hoja (POLAR, TERRA, DYNA, RIELES; Dai 30/11/2026).
-  // Cada mitad: nombre, foto + dibujo + curva a la izquierda, especificaciones a la derecha.
+  // Íconos de color de una ficha (anillo + disco; bicolores partidos al medio).
+  function dotsHTML(f) {
+    return (f.colores || []).map(c => {
+      const hs = (c.hexes && c.hexes.length) ? c.hexes : (c.hex ? [c.hex] : []);
+      if (!hs.length) return "";
+      const fill = hs.length > 1
+        ? `background:linear-gradient(90deg,${esc(hs[0])} 0 50%,${esc(hs[1])} 50% 100%)`
+        : `background:${esc(hs[0])}`;
+      return `<span class="f-dot"><span class="f-dot-in${c.light ? " is-light" : ""}" style="${fill}"></span></span>`;
+    }).join("");
+  }
+
+  // Hoja de uniones / conectores: tres por hoja (POLAR, TERRA, DYNA, RIELES), con la
+  // estructura de la "Plantilla de uniones" de Dai (02/12/2026): a la izquierda nombre +
+  // colores + CAD, tabla fija de 8 datos y una foto por color; a la derecha el dibujo técnico.
+  const UNION_FILAS = [
+    ["SKU", "SKU"], ["Material", "Material:"],
+    ["Dimensión producto", "Medidas <small>(ancho x prof. x alto)</small>"],
+    ["Alimentación", "Alimentación"], ["Frecuencia", "Frecuencia"], ["Garantía", "Garantía"],
+    ["Clase de aislación", "Clase de Aislación"], ["Índice de protección", "Índice de Protección"],
+  ];
   function duoHTML(d) {
-    const media = (url, cls, label) => url
+    const ph = label => `<div class="f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>`;
+    const img = (url, cls, label) => url
       ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this,'${label}','')"></div>`
-      : (label ? `<div class="f-imgbox ${cls} f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>` : "");
+      : `<div class="f-imgbox ${cls} f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>`;
     const bloque = f => {
       const a = f.assets || {};
-      const rows = (f.filas || []).map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(r.v)}</div></div>`).join("");
-      const btns = [];
-      [["ldt", "LDT"], ["cad", "CAD"]].forEach(([k, rot]) => {
-        const fs = (a[k + "_files"] && a[k + "_files"].length) ? a[k + "_files"] : (a[k + "_url"] ? [{ url: a[k + "_url"] }] : []);
-        fs.slice(0, 1).forEach(x => btns.push(`<a class="f-btn" href="${esc(x.url)}" download><img src="${ICON}${k}.png"><div class="lb">Archivo ${rot}</div></a>`));
-      });
-      if (a.manual_url) btns.push(`<a class="f-btn" href="${esc(a.manual_url)}" target="_blank" rel="noopener"><img src="${ICON}manual.png"><div class="lb">Manual</div></a>`);
-      return `<div class="f-duo-b">
-        <div class="f-duo-name">${esc(f.titulo)}</div>
-        <div class="f-duo-grid">
-          <div class="f-duo-media">
-            ${media(f.foto_url, "f-photo", "FOTO DE PRODUCTO")}
-            ${a.dibujo_url ? media(a.dibujo_url, "f-drawing", "DIBUJO TÉCNICO") : ""}
-            ${a.curva_polar_url ? media(a.curva_polar_url, "f-curve", "") : ""}
-            ${btns.length ? `<div class="f-buttons">${btns.join("")}</div>` : ""}
-          </div>
-          <div><div class="f-h">Especificaciones Técnicas</div><div class="f-spec">${rows}</div></div>
+      const val = {};
+      (f.filas || []).forEach(r => { val[r.k] = r.v; });
+      const rows = UNION_FILAS.map(([k, rot]) => `<div class="f-row"><div class="k">${rot}</div><div class="v">${esc(val[k] == null ? "-" : val[k])}</div></div>`).join("");
+      const cad = (a.cad_files && a.cad_files.length) ? a.cad_files[0].url : a.cad_url;
+      const fotos = (f.fotos_color && f.fotos_color.length) ? f.fotos_color.slice(0, 2)
+        : [{ foto_url: f.foto_url }];
+      return `<div class="f-un">
+        <div class="f-un-izq">
+          <div class="f-un-tit"><span class="f-un-nom">${esc(f.titulo)}</span><span class="f-dots">${dotsHTML(f)}</span>
+            ${cad ? `<a class="f-un-cad" href="${esc(cad)}" download><img src="${ICON}cad.png" alt="CAD"></a>` : ""}</div>
+          <div class="f-spec">${rows}</div>
+          <div class="f-un-fotos">${fotos.map(x => img(x.foto_url, "f-un-foto", "FOTO DE PRODUCTO")).join("")}</div>
         </div>
+        ${img(a.dibujo_url, "f-un-dib", "DIBUJO TÉCNICO")}
       </div>`;
     };
     const fs = d.fichas || [];
@@ -116,7 +142,7 @@
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-duo">${fs.map(bloque).join('<div class="f-duo-sep"></div>')}</div>
+      <div class="f-duo">${fs.map(bloque).join("")}</div>
       <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
     </div>`;
   }

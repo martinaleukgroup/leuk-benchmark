@@ -52,7 +52,8 @@ MAXW = 900          # ancho máximo para web
 ELEGIDAS = P.ROOT / "pipeline" / "fotos_elegidas.json"     # {SKU: id de Drive}
 CAND_DIR = DEST / "cand"                                   # miniaturas <id>.webp
 CAND_W = 360
-CAND_TOPE = 1200    # miniaturas nuevas por corrida (el resto en la próxima)
+CAND_TOPE = 600     # miniaturas nuevas por corrida (el resto en la próxima)
+CAND_SEG = 360      # y no más de 6 minutos
 PAUSA = 1.2         # segundos entre bajadas: Drive frena las ráfagas (cortó a las ~60 seguidas)
 ESPERAS = [45, 90, 180]   # si igual frena: esperar y reintentar la misma foto
 CORTE_FALLAS = 4    # tantas fotos fallidas seguidas (ya con sus esperas): se sigue en la próxima corrida
@@ -252,10 +253,14 @@ def candidatas_y_miniaturas(candidatas, elegida, skus):
             continue
         act = (elegida.get(sku) or {}).get("id")
         out[sku] = [{"id": c["id"], "nombre": c["nombre"], "origen": c["origen"], "actual": c["id"] == act} for c in cs]
-        faltan += [c["id"] for c in cs if not (CAND_DIR / f"{c['id']}.webp").exists()]
+        if len(cs) > 1:      # con una sola foto no hay nada que elegir: no hace falta miniatura
+            faltan += [c["id"] for c in cs if not (CAND_DIR / f"{c['id']}.webp").exists()]
     faltan = list(dict.fromkeys(faltan))
-    bajadas = 0
+    bajadas, inicio = 0, time.time()
     for fid in faltan[:CAND_TOPE]:
+        if time.time() - inicio > CAND_SEG:
+            print("  candidatas: se cumplió el tiempo; el resto de las miniaturas en la próxima corrida", flush=True)
+            break
         try:
             r = requests.get(f"https://drive.google.com/thumbnail?id={fid}&sz=w{CAND_W * 2}", timeout=30,
                              headers={"User-Agent": "Mozilla/5.0"})

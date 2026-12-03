@@ -80,6 +80,8 @@ def candidatas_doc(fs):
                 vistos.add(c["id"])
                 cs.append({"id": c["id"], "sku": s_, "nombre": c["nombre"], "origen": c["origen"],
                            "actual": bool(c.get("actual")) and s_ == foto_sku(f), "img": mini(c["id"])})
+                if not cs[-1]["img"] and cs[-1]["actual"]:
+                    cs[-1]["img"] = resolver(f.get("foto_url"))   # la foto en uso ya está en la ficha
         hojas.append({"titulo": f.get("titulo"), "sku": str(f["sku"]), "foto_sku": foto_sku(f), "cands": cs})
     return hojas
 slug = lambda ag: re.sub(r"[^a-z0-9]+", "-", ag.lower()).strip("-")[:50] + "-" + hashlib.sha1(ag.encode()).hexdigest()[:6]

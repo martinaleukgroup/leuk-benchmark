@@ -172,16 +172,18 @@
    }
   },
   "BILUNE": {
-   "actualizada": "2026-11-19",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "LDT"
+    "Variantes",
+    "Color producto",
+    "Colores"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Exterior / De Techo / Apliques / BILUNE / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-23",
-    "url": "https://drive.google.com/file/d/1ICBFg225mtIjF1q4R1jvqrk-eoZp1I8Q/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1Vvq0v6oxIA4b3MxhKpDp1fMaKU2j3f-q/view"
    }
   },
   "BOG": {
@@ -282,11 +284,15 @@
    }
   },
   "CATEN IP44": {
+   "actualizada": "2026-12-03",
+   "cambios": [
+    "Foto"
+   ],
    "creada": "2026-12-02",
    "drive": {
     "aviso": "Los SKU aparecen en varias carpetas de producto y ninguna se llama como la ficha: Exterior / De Pared / Apliques / CATEN | Interior / De Pared / Apliques / CATEN",
     "estado": "ambigua",
-    "fecha": "2026-12-02"
+    "fecha": "2026-12-03"
    }
   },
   "CHESTER": {
@@ -480,7 +486,7 @@
    "drive": {
     "aviso": "Los SKU aparecen en varias carpetas de producto y ninguna se llama como la ficha: Interior / Lineales / Accesorios / KIT SUSPENSIÓN | Interior / Lineales / Accesorios / KIT EMBUTIR DYNA | Interior / Lineales / Accesorios / KIT APLIQUE DYNA | Interior / Lineales / Accesorios / KIT UNION | Interior / Lineales / Accesorios / TAPA EXTREMA DYNA | Interior / Lineales / Accesorios / KIT APLIQUE PARED DYNA | Interior / Lineales / Accesorios / FLORON LINEAL",
     "estado": "ambigua",
-    "fecha": "2026-12-02"
+    "fecha": "2026-12-03"
    }
   },
   "DYO": {
@@ -582,16 +588,17 @@
    }
   },
   "GALIA": {
-   "actualizada": "2026-12-02",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Dibujo técnico"
+    "Dibujo técnico",
+    "CAD"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Techo / Colgantes / GALIA / Ficha Técnica",
-    "error": "n8n no respondió (HTTP Error 520: <none>)",
-    "estado": "error",
-    "fecha": "2026-12-02"
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1-n5RVq3kMo_nl5ifMxo8iLtUfvq6blch/view"
    }
   },
   "GUM": {
@@ -829,31 +836,15 @@
    }
   },
   "LIV": {
-   "actualizada": "2026-11-27",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Difusor",
-    "Color producto",
-    "Fuente Lumínica",
-    "Dimensión producto",
-    "Clase de aislación",
-    "Dibujo técnico",
-    "CAD",
-    "Colores"
+    "Curvas fotométricas"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / LIV / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-27",
-    "url": "https://drive.google.com/file/d/1-KvRqpPbt4qRBBR83IJrf0x7-A3w5zM_/view"
-   }
-  },
-  "LOA": {
-   "creada": "2026-11-30",
-   "drive": {
-    "destino": "Interior / De Techo / Embutidos / LOA / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-11-30",
-    "url": "https://drive.google.com/file/d/1AUcRFmq7xClxxsGtmHLtv-XYcIYMSo9O/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1j1wV0twi1xTOEYNZMsbxlQPCetV2Sela/view"
    }
   },
   "LOFI": {
@@ -907,15 +898,17 @@
    }
   },
   "LUVA": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "LDT"
+    "Variantes",
+    "Color producto",
+    "Colores"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / LUVA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1-vpmoUUjurHo29bMvIYB6JIgyubyywGJ/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1zfZtosbtIt9kDVWKzWWO31-Ej7KX3iNd/view"
    }
   },
   "MARDAI": {
@@ -1199,29 +1192,30 @@
    }
   },
   "NUMA": {
-   "actualizada": "2026-11-26",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Material"
+    "Variantes"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Techo / Embutidos / NUMA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-26",
-    "url": "https://drive.google.com/file/d/10sJ2p9M_aKEBQbhchFDSydAIQsBHJlw_/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1B5Wu_hvQi9b5DTHnr0jHWY-GjzyHBE6H/view"
    }
   },
   "NUMA MODULO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Foto"
+    "Variantes",
+    "Curvas fotométricas"
    ],
    "creada": "2026-11-02",
    "drive": {
-    "destino": "Interior / De Techo / Accesorios / NUMA ACCESORIOS / Ficha Técnica (nueva)",
+    "destino": "Interior / De Techo / Accesorios / NUMA ACCESORIOS / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1XorLvDfksqOSeMlQb_64jT4zmZbCbWpd/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1dMyr76ni8UuznYZm3N_L9Bf6kn3c1SyW/view"
    }
   },
   "NUMA POINT": {
@@ -1235,6 +1229,15 @@
     "estado": "subida",
     "fecha": "2026-11-18",
     "url": "https://drive.google.com/file/d/152v2gcJmVZLwkjd314wYdFfAfYxAgyOg/view"
+   }
+  },
+  "NUMA | NUMA MODULO": {
+   "creada": "2026-12-03",
+   "drive": {
+    "destino": "Interior / De Techo / Accesorios / NUMA ACCESORIOS / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1q9jOCJRbAis9n5oyTJzkBeI_qycUP4o0/view"
    }
   },
   "OKTA": {
@@ -1432,15 +1435,15 @@
    ]
   },
   "POCKET III": {
-   "actualizada": "2026-12-02",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Variantes"
+    "Dibujo técnico"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET III / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-12-02",
-    "url": "https://drive.google.com/file/d/1pTW8qRYsOX-c0VyPVcOH3bNk4ZC8bSIz/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1pG_V5V8GxFB5wyUNgo7GYETbYD4vLCxI/view"
    }
   },
   "POCKET III 2CCT": {
@@ -1453,15 +1456,15 @@
    }
   },
   "POCKET IV": {
-   "actualizada": "2026-12-02",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Variantes"
+    "Dibujo técnico"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET IV / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-12-02",
-    "url": "https://drive.google.com/file/d/1fi8qYupvzEYSI2ajgqqopfKWKo73Zdy1/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1ek5lG4nQ5YgvoMCUflZKJCQ8Frg8Zl09/view"
    }
   },
   "POCKET IV 2CCT": {
@@ -1532,24 +1535,25 @@
    ]
   },
   "POCKET VI": {
-   "actualizada": "2026-12-02",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Variantes"
+    "Variantes",
+    "Dibujo técnico"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET VI / Ficha Técnica",
-    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
-    "estado": "error",
-    "fecha": "2026-12-02"
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1ACFWQ6lKEt3zgWhhvsoQpF3-pR2BKP8K/view"
    }
   },
   "POCKET VI 2CCT": {
    "creada": "2026-12-02",
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET VI / Ficha Técnica",
-    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
-    "estado": "error",
-    "fecha": "2026-12-02"
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1zTYxUcCNADr2SfMBgCf0-5Wfw4yw_uRG/view"
    }
   },
   "POCKET VI AP": {
@@ -1566,24 +1570,24 @@
    }
   },
   "POCKET XII": {
-   "actualizada": "2026-12-02",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Variantes"
+    "Dibujo técnico"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET XII / Ficha Técnica",
-    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
-    "estado": "error",
-    "fecha": "2026-12-02"
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1nx5GicE7KcwQI7wmOvOD-U0YPrBajyDB/view"
    }
   },
   "POCKET XII 2CCT": {
    "creada": "2026-12-02",
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET XII / Ficha Técnica",
-    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
-    "estado": "error",
-    "fecha": "2026-12-02"
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/17S6cC-6l1HVgWudpTqK6F55ZUoE1RhVJ/view"
    }
   },
   "POCKET XII AP": {
@@ -2080,16 +2084,16 @@
    }
   },
   "TERRA GRID": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Foto"
+    "LDT"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Exterior / Rieles / Cabezales / TERRA GRID / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-18",
-    "url": "https://drive.google.com/file/d/1mYyXyycbWBxr3jbdpcvh82ynAFBZ0TyW/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1jbTVgFZ3X-UPCbTsDTk7XPY0IpFb37R6/view"
    }
   },
   "TERRA POINT": {
@@ -2155,16 +2159,17 @@
    }
   },
   "TRAZO": {
-   "actualizada": "2026-12-02",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Dibujo técnico"
+    "Dibujo técnico",
+    "CAD"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Techo / Colgantes / TRAZO / Ficha Técnica",
-    "error": "No se pudo subir el PDF: \"Forbidden - perhaps check your credentials?\"",
-    "estado": "error",
-    "fecha": "2026-12-02"
+    "estado": "subida",
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1l90dqd-06GJ4UjIJ8IUbqdigqvIuCaPQ/view"
    }
   },
   "ULÁN": {
@@ -2240,16 +2245,16 @@
    }
   },
   "WINSOR": {
-   "actualizada": "2026-11-27",
+   "actualizada": "2026-12-03",
    "cambios": [
-    "Foto"
+    "Control"
    ],
    "creada": "2026-11-02",
    "drive": {
     "destino": "Interior / De Techo / Colgantes / WINSOR / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-27",
-    "url": "https://drive.google.com/file/d/1XCf9a8FTtjciZSdlkYW9HhX2ccUgrVpM/view"
+    "fecha": "2026-12-03",
+    "url": "https://drive.google.com/file/d/1_GDlPz_QUolSxX1UZvcKwBtve25DNyTW/view"
    }
   },
   "XAPO": {

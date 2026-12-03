@@ -26,16 +26,11 @@
     box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
-  // Hoja de accesorios. Todas las fotos del mismo tamaño grande, haya uno o veinte accesorios
-  // (Dai, 03/12/2026: "se debería mostrar de esta manera, sea una foto o 20"). Se reparten en
-  // hojas de ACC_POR_HOJA recuadros; una hoja con menos no agranda ni achica las fotos.
-  const ACC_POR_HOJA = 2;
-  function accLayout() {
-    const cols = ACC_POR_HOJA >= 4 ? 2 : 1;
-    const filas = Math.ceil(ACC_POR_HOJA / cols);
-    const alto = Math.min(520, Math.floor((860 - (filas - 1) * 22) / filas));
-    return `grid-template-columns:repeat(${cols},minmax(0,1fr));align-content:start;--acc-img:${alto - 38}px`;
-  }
+  // Hoja de accesorios: siempre 3 por ancho de hoja, fotos chicas y del mismo tamaño; si hay más
+  // de 3 pasan a la fila de abajo y si hay menos el lugar que ocupa cada uno es el mismo
+  // (Dai, 03/12/2026). Tamaño fijo en CSS (.f-acc-img); cuando se llena la hoja sigue en otra.
+  const ACC_POR_HOJA = 12;
+  function accLayout() { return ""; }
 
   function accHTML(f) {
     const items = f.items || [];

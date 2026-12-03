@@ -1,0 +1,235 @@
+<meta charset="utf-8">
+<title>Generador de fichas Leuk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,300,0,0&icon_names=image&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="fichas.css">
+<style>
+/* Mesa de revisión: lista de fichas a la izquierda, la hoja A4 tal como sale del generador a la derecha. */
+:root {
+  --bg: #eceef0; --panel: #f8f9fa; --fg: #1d2125; --muted: #5d6670; --line: #d5dade;
+  --accent: #337ea9; --accent-soft: #dcebf4; --warn: #b4561a; --warn-soft: #fbe9dc;
+  --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #16191c; --panel: #1e2226; --fg: #e4e7ea; --muted: #9aa3ab; --line: #30363c;
+  --accent: #6fb0d8; --accent-soft: #1f3646; --warn: #f0a06a; --warn-soft: #3d2718; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #16191c; --panel: #1e2226; --fg: #e4e7ea; --muted: #9aa3ab; --line: #30363c;
+  --accent: #6fb0d8; --accent-soft: #1f3646; --warn: #f0a06a; --warn-soft: #3d2718; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; }
+.app { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
+aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; padding-block: 16px; gap: 12px; }
+.brand { display: flex; flex-direction: column; gap: 4px; }
+.brand h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+.ver { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.45; }
+.ver b { color: var(--fg); font-weight: 500; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+#q { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+#q:focus-visible, .item:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12px var(--sans); border: 1px solid transparent; background: var(--accent-soft); color: var(--fg); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+#lista { overflow-y: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; margin-inline: -6px; }
+.item { all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 8px; border-radius: 5px; }
+.item:hover { background: var(--bg); }
+.item[aria-current="true"] { background: var(--accent); color: #fff; }
+.item[aria-current="true"] .meta { color: #ffffffcc; }
+.item .nm { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; }
+.item .new { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: none; align-self: center; }
+main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-left: 16px; }
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 auto 16px; max-width: 820px; }
+.bar h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.bar .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.flag { font-size: 12px; background: var(--warn-soft); color: var(--warn); border-radius: 4px; padding: 2px 8px; }
+#zoomwrap { margin: 0 auto; width: fit-content; }
+#ficha-stage { gap: 24px; }
+.empty { color: var(--muted); text-align: center; padding: 60px 0; }
+#volver { display: none; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.item .nf { font-family: var(--mono); font-size: 10px; color: var(--accent); flex: none; }
+.item[aria-current="true"] .nf { color: #fff; }
+.btn { font: 500 13px var(--sans); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+#bfotos { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; padding: 7px 14px; }
+#ficha-stage .f-photo.elegible { cursor: pointer; position: relative; }
+#ficha-stage .f-photo.elegible::after { content: "Cambiar foto"; position: absolute; right: 8px; bottom: 8px; font: 600 11px var(--sans); background: var(--accent); color: #fff; border-radius: 4px; padding: 3px 8px; }
+.tip { font-size: 12px; background: var(--accent-soft); border-radius: 6px; padding: 8px 10px; line-height: 1.45; }
+.btn:focus-visible, .cand:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#fotos { max-width: 820px; margin: 0 auto 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+#fotos .hoja { padding: 10px 0; border-top: 1px solid var(--line); }
+#fotos .hoja:first-of-type { border-top: 0; }
+#fotos .ht { font-weight: 600; margin-bottom: 8px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+#fotos .ht .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; }
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.cand { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 4px; border: 2px solid transparent; border-radius: 6px; padding: 4px; background: var(--bg); }
+.cand img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #efefef; border-radius: 4px; }
+.cand .ph { width: 100%; aspect-ratio: 1; background: #efefef; color: #777; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; padding: 8px; box-sizing: border-box; }
+.cand .cn { font-family: var(--mono); font-size: 10px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
+.cand .tag { font-size: 11px; font-weight: 600; min-height: 14px; }
+.cand.actual { border-color: var(--line); }
+.cand.elegida { border-color: var(--accent); }
+.cand.elegida .tag { color: var(--accent); }
+#fotos .aviso { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 6px; }
+#fotos .sin { font-size: 12px; color: var(--warn); }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #lista { max-height: 40vh; }
+  main { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+}
+</style>
+
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>Generador de fichas</h1>
+      <div class="ver" id="ver">Cargando…</div>
+    </div>
+    <div class="note">Vista previa de la rama en revisión. Nada de esto está publicado en la plataforma ni en Drive.</div>
+    <div class="tip">📷 Para cambiar una foto: abrí la ficha y tocá la foto de la hoja (o el botón azul "Elegir fotos").</div>
+    <div id="cambios" hidden>
+      <div class="lbl">Cambió en esta versión</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <input id="q" type="search" placeholder="Buscar ficha o SKU" autocomplete="off">
+    <div class="filtros"><button class="chip" id="frev" aria-pressed="false">Fotos para revisar</button></div>
+    <div id="lista" role="list"></div>
+  </aside>
+  <main>
+    <div class="bar"><h2 id="tit"></h2><span class="meta" id="meta"></span><span class="flag" id="flag" hidden>Sin foto de producto</span><button class="btn" id="bfotos" hidden>📷 Elegir fotos</button></div>
+    <div id="fotos" hidden></div>
+    <div id="zoomwrap"><div id="ficha-stage" class="f-host"><div class="empty">Elegí una ficha de la lista.</div></div></div>
+  </main>
+</div>
+
+<script>window.FICHAS = [];</script>
+<script src="fichas-ui.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  let IDX = { docs: [], cambiadas: [], etiqueta: "" }, actual = null;
+  try { IDX = await (await fetch("indice.json")).json(); } catch (e) { $("ver").textContent = "No se pudo cargar el índice."; return; }
+  const cambi = new Set(IDX.cambiadas || []);
+  $("ver").innerHTML = `<b>${IDX.etiqueta || ""}</b><br>${IDX.docs.length} fichas`;
+  if (cambi.size) {
+    $("cambios").hidden = false;
+    $("chips").innerHTML = [...cambi].filter(a => IDX.docs.some(d => d.ag === a))
+      .map(a => `<button class="chip" data-ag="${a.replace(/"/g, "&quot;")}">${a}</button>`).join("");
+    $("chips").onclick = e => { const b = e.target.closest(".chip"); if (b) abrir(b.dataset.ag); };
+  }
+  const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  IDX.docs.forEach(d => d._s = norm(d.ag + " " + d.l + " " + d.skus.join(" ")));
+  function pintarLista() {
+    const q = norm($("q").value.trim());
+    const ds = IDX.docs.filter(d => (!q || d._s.includes(q)) && (!soloRev || d.sinfoto || d.varias > 0));
+    $("lista").innerHTML = ds.map(d => `<button class="item" role="listitem" data-ag="${d.ag.replace(/"/g, "&quot;")}" aria-current="${d.ag === actual}">
+      <span class="nm">${d.ag}</span>${cambi.has(d.ag) ? '<span class="new" title="Cambió en esta versión"></span>' : ""}${d.varias ? `<span class="nf" title="Hojas con más de una foto en Drive">${d.varias} 📷</span>` : ""}<span class="meta">${d.n} h</span></button>`).join("")
+      || '<div class="note">Ninguna ficha coincide.</div>';
+  }
+  $("lista").onclick = e => { const b = e.target.closest(".item"); if (b) abrir(b.dataset.ag); };
+  $("q").oninput = pintarLista;
+  let soloRev = false;
+  $("frev").onclick = () => { soloRev = !soloRev; $("frev").setAttribute("aria-pressed", soloRev); pintarLista(); };
+
+  // ---- Elegir foto (Dai, 03/12/2026). Las elecciones quedan en la base compartida de esta página
+  // (colección "fotos", un documento por SKU de hoja); Claude las pasa al generador cuando Dai avisa.
+  let DB = null, ELEG = {}, HOJAS = [], FS = [], verFotos = false;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  (async () => {
+    try {
+      DB = await window.claude?.use?.("db");
+      if (!DB) return;
+      DB.collection("fotos").onSnapshot(snap => {
+        ELEG = {}; snap.docs.forEach(x => { if (x.exists) ELEG[x.id] = x.data(); });
+        if (actual) { pintarFicha(); if (verFotos) pintarFotos(); }
+      }, () => {});
+    } catch (e) { DB = null; }
+  })();
+  $("bfotos").onclick = () => { verFotos = !verFotos; $("bfotos").textContent = verFotos ? "Cerrar fotos" : "📷 Elegir fotos"; pintarFotos(); };
+  function pintarFotos() {
+    const box = $("fotos"); box.hidden = !verFotos; if (!verFotos) return;
+    const aviso = DB ? "Tocá la foto que quieras para cada hoja. Queda guardada acá y se ve en la ficha (en baja resolución). Cuando termines, avisame en el chat y la paso al generador."
+      : "No puedo guardar elecciones en esta vista (abrí la página en claude.ai con tu cuenta). Igual podés mirar las fotos.";
+    box.innerHTML = `<div class="aviso">${aviso}</div>` + (HOJAS.length ? HOJAS.map(h => {
+      const el = ELEG[h.sku];
+      const cs = h.cands.map(c => {
+        const es = el ? el.id === c.id : false, act = c.actual;
+        const tag = es ? "Elegida" : (act && !el ? "En uso" : (act ? "En uso hoy" : ""));
+        return `<button class="cand ${es ? "elegida" : ""} ${act ? "actual" : ""}" data-sku="${esc(h.sku)}" data-id="${esc(c.id)}" ${DB ? "" : "disabled"}>
+          ${c.img ? `<img src="${c.img}" alt="">` : `<div class="ph">Miniatura en la próxima corrida</div>`}
+          <span class="tag">${tag}</span><span class="cn">${esc(c.nombre)}${c.origen === "arbol" ? " · carpeta del producto" : ""}</span></button>`;
+      }).join("");
+      return `<div class="hoja" data-hoja="${esc(h.sku)}"><div class="ht">${esc(h.titulo)} <span class="meta">SKU ${esc(h.sku)} · ${h.cands.length} foto${h.cands.length === 1 ? "" : "s"} en Drive</span>
+        ${el && DB ? `<button class="btn" data-auto="${esc(h.sku)}">Volver a la automática</button>` : ""}</div>
+        ${cs ? `<div class="cands">${cs}</div>` : `<div class="sin">No hay fotos de esta hoja en Drive.</div>`}</div>`;
+    }).join("") : '<div class="aviso">Esta ficha no tiene hojas con foto para elegir.</div>');
+  }
+  $("fotos").onclick = async e => {
+    if (!DB) return;
+    const a = e.target.closest("[data-auto]");
+    if (a) { try { await DB.collection("fotos").doc(a.dataset.auto).delete(); } catch (x) {} return; }
+    const b = e.target.closest(".cand"); if (!b) return;
+    const h = HOJAS.find(x => x.sku === b.dataset.sku), c = h && h.cands.find(x => x.id === b.dataset.id);
+    if (!c) return;
+    const prev = ELEG[h.sku];
+    if (prev && prev.id === c.id) return;
+    try { await DB.collection("fotos").doc(h.sku).set({ id: c.id, sku_foto: c.sku, nombre: c.nombre, ag: actual, hoja: h.titulo, t: new Date().toISOString() }); }
+    catch (x) { alert("No se pudo guardar la elección."); }
+  };
+  function pintarFicha() {
+    const fs = FS.map(f => {
+      const el = f.sku && ELEG[String(f.sku)];
+      if (!el) return f;
+      const h = HOJAS.find(x => x.sku === String(f.sku)), c = h && h.cands.find(x => x.id === el.id);
+      return c && c.img ? Object.assign({}, f, { foto_url: c.img, foto_zoom: undefined }) : f;
+    });
+    const htmls = fs.map(window._fichaHTML);
+    $("ficha-stage").innerHTML = htmls.join("");
+    window.FichasDoc.autofit($("ficha-stage"));
+    // La foto de cada hoja de producto se puede tocar para elegir otra.
+    const pags = [...$("ficha-stage").querySelectorAll(".f-page")];
+    let i = 0;
+    FS.forEach((f, k) => {
+      const pg = pags[i]; i += Math.max(1, (htmls[k].match(/class="f-page[ "]/g) || []).length);
+      if (!pg || f.tipo || !f.sku) return;
+      const h = HOJAS.find(x => x.sku === String(f.sku));
+      const ph = pg.querySelector(".f-photo");
+      if (!h || !ph) return;
+      ph.classList.add("elegible");
+      ph.onclick = () => { verFotos = true; $("bfotos").textContent = "Cerrar fotos"; pintarFotos();
+        const el = $("fotos").querySelector(`[data-hoja="${CSS.escape(h.sku)}"]`); (el || $("fotos")).scrollIntoView({ behavior: "smooth", block: "start" }); };
+    });
+  }
+  function escala() {
+    const disp = document.querySelector("main").clientWidth - 32;
+    const z = Math.min(1, disp / 820);
+    $("zoomwrap").style.zoom = z;
+  }
+  window.addEventListener("resize", escala);
+  async function abrir(ag) {
+    const d = IDX.docs.find(x => x.ag === ag); if (!d) return;
+    actual = ag; pintarLista();
+    $("tit").textContent = ag; $("meta").textContent = `${d.n} hoja${d.n > 1 ? "s" : ""} · ${d.l}`; $("flag").hidden = !d.sinfoto;
+    $("ficha-stage").innerHTML = '<div class="empty">Cargando…</div>';
+    try {
+      const fs = await (await fetch("d/" + d.f + ".json")).json();
+      let hs = [];
+      try { hs = await (await fetch("c/" + d.f + ".json")).json(); } catch (e) {}
+      if (actual !== ag) return;
+      FS = fs; HOJAS = hs;
+      $("bfotos").hidden = !hs.length;
+      pintarFicha(); pintarFotos();
+    } catch (e) { $("ficha-stage").innerHTML = '<div class="empty">No se pudo cargar esta ficha.</div>'; }
+    escala();
+    document.querySelector("main").scrollTop = 0;
+    try { history.replaceState(null, "", "#" + d.f); } catch (e) {}
+  }
+  pintarLista(); escala();
+  const h = location.hash.slice(1), porHash = IDX.docs.find(d => d.f === h);
+  abrir(porHash ? porHash.ag : ([...cambi].find(a => IDX.docs.some(d => d.ag === a)) || (IDX.docs[0] || {}).ag));
+})();
+</script>

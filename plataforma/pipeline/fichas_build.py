@@ -525,8 +525,13 @@ def build_ficha(variants, blue, MAN):
         colores.append({"nombre": nom, "hexes": hs, "hex": hs[0] if hs else "#1a1a1a",
                         "light": bool(hs) and any(is_light(h) for h in hs), "sku": fmt(v.get("SKU"))})
 
+    # Rótulo de color para las filas por color. Si dos variantes dan el mismo rótulo corto
+    # (Negro Mate y Negro Brillante → 'Negro'), se usa el nombre completo para que se distingan.
+    _cortos = [color_short(v.get("Color producto")) for v in variants]
+    _rot = [c if _cortos.count(c) == 1 else fmt(v.get("Color producto")) for c, v in zip(_cortos, variants)]
+
     def combined(field):
-        return " | ".join(f"{color_short(v.get('Color producto'))}: {'—' if EMPTY(v.get(field)) else fmt(v.get(field))}" for v in variants)
+        return " | ".join(f"{r}: {'—' if EMPTY(v.get(field)) else fmt(v.get(field))}" for r, v in zip(_rot, variants))
 
     filas = []
     filas.append({"k": "SKU", "v": combined("SKU") if multi else fmt(p.get("SKU"))})
@@ -541,6 +546,12 @@ def build_ficha(variants, blue, MAN):
             elif not EMPTY(p.get(h)):
                 # sin punto de color: los íconos de color van solo en el título de la sección
                 filas.append({"k": label, "v": fmt(p.get(h))})
+            continue
+        if multi and len({"" if EMPTY(x.get(h)) else fmt_dato(x.get(h)) for x in variants}) > 1:
+            # el dato cambia según el color (colores del mismo producto unidos en una tabla)
+            filas.append({"k": label, "v": " | ".join(
+                f"{r}: {'—' if EMPTY(x.get(h)) else fmt_dato(x.get(h))}"
+                for r, x in zip(_rot, variants))})
             continue
         if EMPTY(p.get(h)):
             continue
@@ -600,6 +611,10 @@ def build_ficha(variants, blue, MAN):
         "switch_cct": switch_cct,
         "clase_aisl": clase_aisl,   # I/II/III → sello al pie: círculo / cuadrado / rombo
         "lente": lente_info(p.get("Comentarios")),
+        # El maestro marca en Comentarios qué plafones aceptan el kit de suspensión
+        # ("Kit de suspensión: Opcional"). Es la única fuente de compatibilidad.
+        "kit_susp": any(re.search(r"kit\s+de\s+suspensi", " ".join((fmt(v.get("Comentarios")), fmt(v.get("_coment_base")))), re.I)
+                        for v in [p] + list(variants)),
         "calado": calado_info(p),
         "colores": colores,
         "assets": {
@@ -628,6 +643,30 @@ def build_ficha(variants, blue, MAN):
 # (las "Unión" y el producto en sí siguen teniendo su ficha propia).
 ACC_GRUPOS = ("CHILL", "RIELES", "DYNA", "REN")   # REN: el MARCO REN SLIM va como hoja de accesorios
 ACC_EXCLUIR = ("DYNA DRIVERS",)         # no entran a la grilla (ver AGRUPACIONES_SIN_FICHA)
+# Documentos donde los accesorios SIN dibujo técnico (kits, conectores) van a la hoja de
+# accesorios en vez de tener hoja propia: con la foto alcanza. Los que tienen dibujo
+# (conectores lineal y flex) siguen con su hoja. Dai, 26/11/2026. Coincidencia exacta.
+ACC_GRILLA_SIN_DIBUJO = ("POLAR",)
+# 30/11/2026, Dai: "accesorios de cualquier tipo siempre mostralos como los de DYNA". Todo
+# accesorio (Subcategoría = Accesorio) de un documento que también tiene productos va a la
+# grilla de accesorios. Quedan con hoja propia: los documentos que son sólo el accesorio
+# (ESTACA, CONECTOR, CABEZALES, CABLE TENSOR…), YORK/SINTRA (los resuelve Dai) y las uniones
+# y conectores de los documentos de DUO_DOCS, que van de a dos por hoja.
+ACC_TODOS = True
+# Documentos hechos solo de accesorios que igual van en grilla (Dai, 02/12/2026: NUMA MODULO
+# con módulos, lentes y HONEY todos juntos). Coincidencia exacta.
+ACC_SOLO_GRILLA = ("NUMA MODULO",)
+ACC_NO_TOCAR = ("YORK", "SINTRA")
+# Uniones y conectores de a dos por hoja (Dai, 30/11/2026).
+UNIONES_POR_HOJA = 3      # Dai, 02/12/2026: "Plantilla de uniones" (tres por hoja)
+DUO_DOCS = ("POLAR", "TERRA", "DYNA", "RIELES 1EF", "RIELES 3EF")    # coincidencia exacta
+DUO_RE = re.compile(r"\b(UNION|UNIÓN|CONECTOR|NODO)\b", re.I)
+
+
+def es_union(f):
+    ag = (f.get("agrupacion") or f.get("titulo") or "").upper()
+    return (ag in DUO_DOCS and not f.get("tipo")
+            and (fmt(f.get("subcat")).lower() in ("unión", "union") or bool(DUO_RE.search(fmt(f.get("titulo"))))))
 
 # Agrupaciones que NO generan ficha (Mati, 20/08/2026):
 #   · DYNA DRIVERS         → los drivers no llevan ficha. Lo que tiene que verse
@@ -636,7 +675,8 @@ ACC_EXCLUIR = ("DYNA DRIVERS",)         # no entran a la grilla (ver AGRUPACIONE
 #   · RIELES 2EF 2NEUTROS  → esa ficha no existe. Son dos accesorios sueltos
 #                            (ADAPTADOR 2EF 2N, 6726/6727); se hizo una ficha en
 #                            su momento y después se anuló.
-AGRUPACIONES_SIN_FICHA = ("DYNA DRIVERS", "RIELES 2EF 2NEUTROS")
+#   · DYNA VACIO           → el perfil vacío no lleva ficha técnica (Dai, 02/12/2026).
+AGRUPACIONES_SIN_FICHA = ("DYNA DRIVERS", "RIELES 2EF 2NEUTROS", "DYNA VACIO")
 
 # El tensor va en RIELES y DYNA, y en NINGUNA otra. Ojo: antes esto se
 # comparaba con startswith y por eso el tensor se colaba en "DYNA EM" (que se
@@ -698,9 +738,11 @@ DIMERIZABLES = ("TRIAC", "DALI", "DALI + PUSH")
 # Reglas posibles: "prefijos" (la agrupación empieza así) y/o "subcat" + "fijacion".
 ACC_COMPARTIDOS = [
     ("6716", {"prefijos": ("YORK", "SINTRA")}),                 # KIT SUSPENSIÓN SINTRA/YORK
-    # York y Sintra quedan afuera: llevan su propio kit (el 6716)
-    ("6829", {"subcat": "aplique", "fijacion": "suspender",
-              "excepto": ("YORK", "SINTRA")}),                  # KIT SUSPENSIÓN 4 TENSORES
+    # Sólo los productos que en el maestro dicen "Kit de suspensión: Opcional".
+    # Antes se adivinaba por aplique + "Suspender" y caía en BILUNE, DUNA y BARON,
+    # que no son compatibles (BILUNE lleva su KIT BILUNE 7610/7611). Dai, 26/11/2026.
+    # York y Sintra quedan afuera: llevan su propio kit (el 6716).
+    ("6829", {"kit_susp": True, "excepto": ("YORK", "SINTRA")}),  # KIT SUSPENSIÓN 3 TENSORES
     # Mati, 20/08/2026:
     ("6810", {"agrupaciones": ("RIELES 3EF",)}),                # COBERTOR RIEL: va en 1EF y 3EF
                                                                 # (en 1EF ya está por agrupación propia)
@@ -719,6 +761,8 @@ def _aplica(f, regla):
         return False
     if "prefijos" in regla:
         return ag.startswith(regla["prefijos"])
+    if regla.get("kit_susp") and not f.get("kit_susp"):
+        return False
     if regla.get("subcat") and fmt(f.get("subcat")).lower() != regla["subcat"]:
         return False
     if regla.get("fijacion") and regla["fijacion"] not in _fijacion(f).lower():
@@ -779,18 +823,125 @@ def build_acc_page(ag, accs):
         "titulo": ag,
         "agrupacion": ag,
         "linea": (f"{vert} | ACCESORIOS" if vert else "ACCESORIOS").upper(),
-        "items": [{"foto_url": a.get("foto_url") or "", "lineas": acc_lineas(a)} for a in accs],
+        "items": [it for a in accs for it in acc_items(a)],
         "filas": [], "colores": [], "assets": {},
     }
+
+
+def acc_items(a):
+    """Un recuadro por color cuando cada color tiene su foto (Dai, 03/12/2026: el kit blanco y
+    el negro se muestran los dos). Si hay una sola foto, un recuadro con todos los SKU."""
+    lineas = acc_lineas(a)
+    fc = a.get("fotos_color") or []
+    if len(fc) > 1:
+        por_sku = {str(l["sku"]): l for l in lineas}
+        items = [{"foto_url": x["foto_url"], "lineas": [por_sku[x["sku"]]]} for x in fc if x["sku"] in por_sku]
+        resto = [l for l in lineas if str(l["sku"]) not in {x["sku"] for x in fc}]
+        if resto:
+            items.append({"foto_url": a.get("foto_url") or "", "lineas": resto})
+        return items
+    return [{"foto_url": a.get("foto_url") or "", "lineas": lineas}]
+
+
+# Mismo producto en otro largo = misma hoja (Dai, 02/12/2026: "los rieles de 1/2/3 metros,
+# polar, etc., todo lo que solo cambia la medida pero la tabla es igual va en una misma hoja").
+# Se unen las hojas de un documento cuyo título es igual sacando el largo ("3MTS", "2M", "1MT")
+# y cuyas especificaciones son iguales salvo SKU, color, dimensión y medida. SKU y dimensión
+# se muestran por largo; los colores se suman.
+_LARGO_RE = re.compile(r"\s*\b(\d+(?:[.,]\d+)?)\s*(MTS?|M|CM)\b", re.I)
+_VARIA_X_LARGO = ("SKU", "Dimensión producto", "Medida", "Color producto")
+
+
+def _largo(titulo):
+    m = _LARGO_RE.search(titulo or "")
+    if not m:
+        return None, None
+    n = float(m.group(1).replace(",", "."))
+    unidad = m.group(2).upper()
+    metros = n / 100 if unidad == "CM" else n
+    base = re.sub(r"\s+", " ", _LARGO_RE.sub("", titulo, count=1)).strip()
+    etiqueta = (f"{n:g} cm" if unidad == "CM" else f"{n:g} m").replace(".", ",")
+    return base, (metros, etiqueta)
+
+
+def unir_por_medida(fichas):
+    grupos, orden = {}, []
+    for i, f in enumerate(fichas):
+        if f.get("tipo"):
+            continue
+        base, largo = _largo(f.get("titulo"))
+        if not base:
+            continue
+        firma = tuple((r["k"], r["v"]) for r in f.get("filas") or [] if r["k"] not in _VARIA_X_LARGO)
+        k = (f.get("agrupacion") or "", base, firma)
+        grupos.setdefault(k, []).append((i, largo, f))
+    quitar, unidas = set(), []
+    for (ag, base, _), fs in grupos.items():
+        if len(fs) < 2:
+            continue
+        fs.sort(key=lambda x: x[1][0])
+        prim = fs[0][2]
+        filas = []
+        for r in prim.get("filas") or []:
+            k = r["k"]
+            if k == "SKU":
+                for _, (_, et), f in fs:
+                    v = next((x["v"] for x in f["filas"] if x["k"] == "SKU"), "")
+                    filas.append({"k": f"SKU {et}", "v": v})
+            elif k == "Color producto":
+                vistos = []
+                for _, _, f in fs:
+                    for c in f.get("colores") or []:
+                        if c["nombre"] not in vistos:
+                            vistos.append(c["nombre"])
+                filas.append({"k": k, "v": " | ".join(vistos)})
+            elif k == "Dimensión producto":
+                filas.append({"k": k, "v": " | ".join(
+                    f"{et}: {next((x['v'] for x in f['filas'] if x['k'] == k), '—')}" for _, (_, et), f in fs)})
+            elif k == "Medida":
+                continue
+            else:
+                filas.append(r)
+        colores, vistos = [], set()
+        for _, _, f in fs:
+            for c in f.get("colores") or []:
+                if c["nombre"] not in vistos:
+                    vistos.add(c["nombre"]); colores.append(c)
+        nueva = dict(prim)
+        nueva.update({"titulo": base, "filas": filas, "colores": colores,
+                      "skus": [s for _, _, f in fs for s in (f.get("skus") or [f.get("sku")])]})
+        fichas[fs[0][0]] = nueva
+        quitar.update(i for i, _, _ in fs[1:])
+        unidas.append(f"{ag}: {base} ({', '.join(et for _, (_, et), _ in fs)})")
+    if unidas:
+        print(f"  mismo producto en otro largo, en una hoja: {len(unidas)} · " + "; ".join(unidas))
+    return [f for i, f in enumerate(fichas) if i not in quitar]
 
 
 def split_accesorios(fichas):
     tensor = next((f for f in fichas if f.get("sku") == TENSOR_SKU), None)
     resto, pend, orden, fuera_acc = [], {}, [], []
+    _acc = lambda f: fmt(f.get("subcat")).lower() == "accesorio"
+    con_productos = {(f.get("agrupacion") or f.get("titulo") or "") for f in fichas
+                     if not _acc(f) and not f.get("tipo")}
     for f in fichas:
         ag = f.get("agrupacion") or f.get("titulo") or ""
+        if tensor is not None and f is tensor:
+            # El tensor va en la grilla de RIELES 1EF, RIELES 3EF y DYNA; no tiene ficha propia
+            # (Dai, 02/12/2026: "es un accesorio que aplica en más de una ficha").
+            continue
         es_acc = (ag.upper().startswith(ACC_GRUPOS) and ag.upper() not in ACC_EXCLUIR
                   and fmt(f.get("subcat")).lower() == "accesorio")
+        if _acc(f) and ag.upper() in ACC_SOLO_GRILLA:
+            # Los módulos llevan su ficha con tabla; lentes y HONEY van a la grilla de
+            # accesorios al final (Dai, 03/12/2026).
+            es_acc = not re.search(r"\bM[OÓ]DULO\b", fmt(f.get("titulo")), re.I)
+        if (ACC_TODOS and _acc(f) and ag in con_productos and ag.upper() not in ACC_EXCLUIR
+                and not ag.upper().startswith(ACC_NO_TOCAR) and not es_union(f)):
+            es_acc = True
+        if (ag.upper() in ACC_GRILLA_SIN_DIBUJO and fmt(f.get("subcat")).lower() == "accesorio"
+                and not (f.get("assets") or {}).get("dibujo_url")):
+            es_acc = True
         if es_acc and f.get("discontinuado"):
             # Accesorio dado de baja: no va a la grilla ni tiene ficha propia.
             # Casos reales (21/08/2026): TAPA 3 EF (7233/7234), reemplazada por
@@ -871,6 +1022,10 @@ def main():
         if pv:
             obj["SKU Padre"] = pv
         # Comentarios del maestro (hoja aparte) → para notas al pie (lentes, etc.)
+        # La columna Comentarios de Base (sincronizada del maestro) se guarda aparte: de ahí sale
+        # la compatibilidad con el kit de suspensión. "Comentarios" sigue viniendo de la hoja
+        # Maestro, que hoy el Hub no trae, para no mover las notas de lentes.
+        obj["_coment_base"] = fmt(obj.get("Comentarios"))
         obj["Comentarios"] = COMENTARIOS.get(fmt(obj.get("SKU")), "")
         rows.append(obj)
 
@@ -914,6 +1069,15 @@ def main():
             for k in CLASIF:
                 if EMPTY(o.get(k)) and not EMPTY(m.get(k)):
                     o[k] = m[k]
+
+    # Filas marcadas "no subir" en la columna SKU Padre del Hub: no llevan ficha (drivers de
+    # POCKET y POLAR, POCKET MODULO 2CCT). Pedido de Dai, 26/11/2026: "no hacer ficha POCKET
+    # DRIVER" y los drivers de POLAR afuera. La marca vive en el Hub, así que sacarla ahí
+    # devuelve la ficha sin tocar código.
+    _antes = len(rows)
+    rows = [o for o in rows if fmt(o.get("SKU Padre")).strip().lower() != "no subir"]
+    if _antes != len(rows):
+        print(f"  sin ficha por 'no subir' en SKU Padre: {_antes - len(rows)} fila(s)")
 
     # Filtro por stock: fuera las filas cuyo SKU no está en el Excel de stock. Va DESPUÉS
     # de heredar la clasificación (la fila padre puede salir y sus hijas la necesitan) y
@@ -1030,7 +1194,61 @@ def main():
             order.append(k)
         groups[k].append(o)
 
+    # Mismo producto en otro color = misma tabla (Dai, 30/11/2026: "si el producto tiene variante en
+    # blanco y negro no se hace una ficha por color, sino que se agrupa en la tabla"). Si dos grupos
+    # del mismo documento tienen el mismo nombre de producto y colores distintos, van a una sola
+    # hoja aunque alguna spec difiera: ese dato se muestra por color ("Negro: … | Blanco: …").
+    # Si comparten algún color no se unen (ej. LAIVA 3000K TRIAC y ON/OFF: son productos distintos).
+    # Vale también para YORK y SINTRA (Dai, 02/12/2026: el YORK 2700K salía en una hoja por color).
+    def _nombre_prod(o):
+        return fix_roman(strip_color(fmt(o.get("Nombre"))))
+
+    def _ag_doc(o):
+        return fmt(o.get("Agrupación de fichas técnicas"))
+
+    por_prod, unidas = {}, []
+    for k in list(order):
+        g = groups[k]
+        clave = (_ag_doc(g[0]), _nombre_prod(g[0]))
+        colores_g = {fmt(o.get("Color producto")) for o in g}
+        destino = next((d for d in por_prod.get(clave, [])
+                        if not colores_g & {fmt(o.get("Color producto")) for o in groups[d]}), None)
+        if destino is None:
+            por_prod.setdefault(clave, []).append(k)
+            continue
+        groups[destino].extend(g)
+        del groups[k]
+        order.remove(k)
+        unidas.append(f"{clave[1]} ({', '.join(fmt(o.get('SKU')) for o in g)})")
+    if unidas:
+        print(f"  colores del mismo producto unidos en una tabla: {len(unidas)} · " + "; ".join(unidas))
+
     fichas = [build_ficha(groups[k], blue, MAN) for k in order]
+
+    # Un accesorio que sirve para varias fichas viene en el Maestro con los nombres separados
+    # por " | " (o " y " si es accesorio) (ej. NUMA HONEY: "NUMA | NUMA MODULO"; accesorios DYNA: "DYNA | DYNA VACIO").
+    # Antes eso armaba un documento nuevo con ese nombre; ahora va a cada documento nombrado
+    # (y no a los que no llevan ficha).
+    _multi = []
+    for f in fichas:
+        ag = f.get("agrupacion") or ""
+        # "|" siempre separa; " y " y "," solo en accesorios (Dai, 02/12/2026: "siempre que
+        # aparezca más de una ficha y sea un accesorio"), ej. CONTROL BT TUYA: "POLAR y REN".
+        sep = r"\s*\|\s*" if fmt(f.get("subcat")).lower() != "accesorio" else r"\s*\|\s*|\s+[yY]\s+|\s*,\s*"
+        if len(re.split(sep, ag)) < 2:
+            continue
+        partes = []
+        for a in (x.strip() for x in re.split(sep, ag)):
+            if a and a not in partes and a.upper() not in AGRUPACIONES_SIN_FICHA:
+                partes.append(a)
+        if not partes:
+            continue
+        f["agrupacion"] = partes[0]
+        for a in partes[1:]:
+            copia = dict(f); copia["agrupacion"] = a; _multi.append(copia)
+        print(f"  ficha en varios documentos: {f.get('titulo')} → {', '.join(partes)}")
+    fichas += _multi
+    fichas = unir_por_medida(fichas)
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)
 
     # Overrides de documento: re-etiquetan la agrupación DESPUÉS de armar la ficha.
@@ -1066,6 +1284,11 @@ def main():
     except Exception:
         FOTO_VER = {}
 
+    def foto_rel(s):
+        """WebP liviana si está (la deja ficha_fotos.py), si no el PNG."""
+        ext = "webp" if (FOTOS_DIR / f"{s}.webp").exists() else "png"
+        return f"assets/ficha/fotos/{s}.{ext}" + (f"?v={FOTO_VER[s]}" if FOTO_VER.get(s) else "")
+
     def mejor_foto(f):
         sku = str(f["sku"])
         if sku in FOTO_OVERRIDE:
@@ -1073,12 +1296,38 @@ def main():
         # probar la SKU representativa y luego cualquier variante de color
         for s in [sku] + [str(x) for x in (f.get("skus") or [])]:
             if (FOTOS_DIR / f"{s}.png").exists():   # foto de la carpeta > foto del benchmark
-                return f"assets/ficha/fotos/{s}.png" + (f"?v={FOTO_VER[s]}" if FOTO_VER.get(s) else "")
+                return foto_rel(s)
         return photo.get(sku)
+
+    # Fotos con mucho aire alrededor del producto: se agrandan dentro del recuadro (la
+    # imagen se recorta por el borde del recuadro, no por el producto). Clave = SKU de la
+    # foto que usa la hoja. Dai, 26/11/2026: "CATEN agranden la foto del primero", "RISE
+    # agrandar foto". Si diseño sube una foto ya encuadrada, sacar la entrada.
+    FOTO_ZOOM = {
+        "7097": 1.8,   # CATEN 30
+        "7442": 1.8,   # CATEN 30 CR 3CCT IP44
+        "7701": 2.2,   # RISE
+    }
+
+    def fotos_color(f):
+        """Una foto por color (para la hoja de uniones): solo las que están en la carpeta."""
+        cols = f.get("colores") or []
+        out = []
+        for c in cols:
+            s = str(c.get("sku") or "")
+            if s and (FOTOS_DIR / f"{s}.png").exists():
+                out.append({"sku": s, "foto_url": foto_rel(s)})
+        return out if len(out) > 1 else []
 
     con_foto = de_drive = 0
     for f in fichas:
         f["foto_url"] = mejor_foto(f)
+        _fc = fotos_color(f)
+        if _fc:
+            f["fotos_color"] = _fc
+        _z = FOTO_ZOOM.get(str(f.get("sku")))
+        if _z and f["foto_url"]:
+            f["foto_zoom"] = _z
         if f["foto_url"]:
             con_foto += 1
             de_drive += f["foto_url"].startswith("assets/ficha/fotos/")
@@ -1093,6 +1342,9 @@ def main():
               f"({', '.join(AGRUPACIONES_SIN_FICHA)})")
 
     fichas = add_compartidos(fichas)             # accesorios que se repiten en varios documentos
+    # kit_susp sólo sirve para decidir el kit compartido: no va a fichas-data.js (si quedara,
+    # todas las fichas figurarían "con datos distintos" y se regenerarían todos los PDF).
+    fichas = [{k: v for k, v in f.items() if k != "kit_susp"} for f in fichas]
     fichas, acc_ags = split_accesorios(fichas)   # accesorios de Chill/Rieles/Dyna → 1 hoja por documento
     if acc_ags:
         print(f"  hojas de accesorios: {', '.join(acc_ags)}")
@@ -1105,13 +1357,74 @@ def main():
     for i, f in enumerate(fichas):
         _first.setdefault(f.get("agrupacion") or f.get("titulo") or "", i)
 
+    # Hojas que van primero dentro de su documento (Dai, 26/11/2026): se busca el patrón en el
+    # título y en las filas de la hoja. Las demás quedan abajo, en el orden de siempre.
+    PRIMERO = [
+        ("CATEN", re.compile(r"\bIP44\b", re.I)),    # primero IP44, abajo IP20
+        ("POCKET", re.compile(r"\b2CCT\b", re.I)),   # primero 2CCT, abajo el resto
+        ("LAIVA", re.compile(r"\bTRIAC\b", re.I)),   # primero TRIAC, abajo ON/OFF
+    ]
+
+    def _primero(ag, f):
+        for pref, pat in PRIMERO:
+            if ag.upper().startswith(pref):
+                txt = " ".join([fmt(f.get("titulo"))] + [fmt(x.get("v")) for x in f.get("filas") or []])
+                return 0 if pat.search(txt) else 1
+        return 0
+
     def _page_key(i_f):
         i, f = i_f
         ag = f.get("agrupacion") or f.get("titulo") or ""
         r = RIELES_RANK.get(fmt(f.get("subcat")).lower(), 2) if ag.upper().startswith("RIELES") else 0
-        return (_first[ag], r, i)
+        return (_first[ag], _primero(ag, f), r, i)
 
     fichas = [f for _, f in sorted(enumerate(fichas), key=_page_key)]
+
+    # Pocos accesorios (kit de suspensión, KIT BILUNE…): antes iban en un recuadro en la hoja
+    # anterior (Dai, 30/11/2026). Desde el 02/12/2026 van siempre en hoja aparte, para que se
+    # vean grandes ("se ven muy pequeños"). 0 = nunca en la hoja anterior.
+    MAX_ACC_EN_HOJA = 0
+    salida, movidas = [], []
+    for f in fichas:
+        prev = salida[-1] if salida else None
+        if (f.get("tipo") == "accesorios" and len(f.get("items") or []) <= MAX_ACC_EN_HOJA and prev
+                and not prev.get("tipo") and (prev.get("agrupacion") or "") == (f.get("agrupacion") or "")
+                and not prev.get("acc_mini")):
+            prev["acc_mini"] = f["items"]
+            prev["skus"] = list(prev.get("skus") or []) + [x for x in f.get("skus") or [] if x not in (prev.get("skus") or [])]
+            movidas.append(f.get("agrupacion") or "")
+            continue
+        salida.append(f)
+    fichas = salida
+    if movidas:
+        print(f"  accesorios en la hoja anterior (sin hoja aparte): {len(movidas)} · {', '.join(movidas)}")
+
+    # Uniones y conectores de a dos por hoja (DUO_DOCS). La hoja doble va donde estaba la
+    # primera unión del par; si quedan impares, la última va sola en una hoja doble.
+    pares, pendiente, salida = 0, {}, []
+    for f in fichas:
+        if not es_union(f):
+            salida.append(f)
+            continue
+        ag = f.get("agrupacion") or f.get("titulo") or ""
+        if ag in pendiente:
+            duo = pendiente[ag]
+            duo["fichas"].append(f)
+            duo["skus"] = duo["skus"] + list(f.get("skus") or [])
+            if len(duo["fichas"]) >= UNIONES_POR_HOJA:
+                pendiente.pop(ag)
+                pares += 1
+        else:
+            duo = {"tipo": "duo", "sku": f.get("sku", ""), "skus": list(f.get("skus") or []),
+                   "titulo": f.get("titulo", ""), "agrupacion": ag, "linea": f.get("linea", ""),
+                   "subcat": f.get("subcat", ""), "vertical": f.get("vertical", ""),
+                   "foto_url": f.get("foto_url", ""), "fichas": [f],
+                   "filas": [], "colores": [], "assets": {}}
+            pendiente[ag] = duo
+            salida.append(duo)
+    fichas = salida
+    if pares:
+        print(f"  uniones y conectores de a {UNIONES_POR_HOJA} por hoja: {pares} hojas completas")
 
     # Hojas de texto: van al final del documento → se agregan después de ordenar.
     ags = {f.get("agrupacion") or f.get("titulo") or "" for f in fichas}

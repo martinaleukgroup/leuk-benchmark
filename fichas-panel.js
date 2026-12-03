@@ -361,12 +361,14 @@
            Es lo mismo que corre solo de lunes a viernes a las 7:12.`}
         Tarda unos 5 minutos.</div></div>
       <div class="fp-modal-caja"><span>Solo probar</span><div>Muestra qué cambiaría y genera los PDF, sin publicar nada.</div></div>
-      <div class="fp-modal-caja"><span>Publicar</span><div>Actualiza las fichas en la plataforma para todo el equipo.</div></div>
+      <div class="fp-modal-caja"><span>Publicar</span><div>Actualiza las fichas en la plataforma para todo el equipo. No toca Drive.</div></div>
+      ${ag ? `<div class="fp-modal-caja"><span>Publicar y subir a Drive</span><div>Además sube el PDF a la carpeta "Ficha Técnica" del producto en Drive. Usalo cuando la ficha ya esté lista.</div></div>` : ""}
       <div class="us-msg" id="fpModalMsg"></div>
       <div class="desc-actions">
         <button class="btn-ghost" id="fpCancel">Cancelar</button>
         <button class="btn-ghost" id="fpProbar">Solo probar</button>
         <button class="btn-primary" id="fpPublicar">Publicar</button>
+        ${ag ? `<button class="btn-primary" id="fpDrive">Publicar y subir a Drive</button>` : ""}
       </div>
     </div>`;
     document.body.appendChild(ov);
@@ -375,11 +377,11 @@
     ov.querySelector("#fpCancel").onclick = cerrar;
     ov.addEventListener("click", e => { if (e.target === ov) cerrar(); });
 
-    const correr = async modo => {
+    const correr = async (modo, subirDrive) => {
       const msg = ov.querySelector("#fpModalMsg");
       ov.querySelectorAll("button").forEach(b => b.disabled = true);
       msg.className = "us-msg"; msg.textContent = "Pidiéndoselo a GitHub…";
-      const d = await fnGH({ accion: "correr", modo, solo: ag || "" });
+      const d = await fnGH({ accion: "correr", modo, solo: ag || "", subir_drive: !!subirDrive });
       if (d.error) {
         ov.querySelectorAll("button").forEach(b => b.disabled = false);
         msg.className = "us-msg px-err";
@@ -394,6 +396,7 @@
     };
     ov.querySelector("#fpProbar").onclick = () => correr("prueba");
     ov.querySelector("#fpPublicar").onclick = () => correr("real");
+    const bd = ov.querySelector("#fpDrive"); if (bd) bd.onclick = () => correr("real", true);
   }
 
   /* ================= FICHAS → WEB (n8n, Proceso 7) =================

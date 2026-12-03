@@ -45,6 +45,15 @@ ARBOL_SALTEAR = re.compile(r"^(archivo cad|archivo ldt|ficha t|reemplazad|manual
 DEST = P.ROOT / "app" / "assets" / "ficha" / "fotos"
 ESTADO = P.ROOT / "pipeline" / "ficha_fotos_estado.json"
 MAXW = 900          # ancho máximo para web
+# Elección de foto desde el generador (Dai, 03/12/2026: "mirar qué imagen hay en el Drive y
+# elegir la que me parezca mejor"). Cada SKU puede tener varias fotos en Drive: todas quedan
+# como candidatas, con una miniatura liviana para mirarlas en el generador. Si Dai elige una,
+# su id de Drive se anota en ELEGIDAS y esa le gana a la elección automática.
+ELEGIDAS = P.ROOT / "pipeline" / "fotos_elegidas.json"     # {SKU: id de Drive}
+CAND_DIR = DEST / "cand"                                   # miniaturas <id>.webp
+CAND_W = 360
+CAND_TOPE = 3000    # miniaturas nuevas por corrida (el resto en la próxima)
+CAND_SEG = 480      # y no más de 8 minutos
 PAUSA = 1.2         # segundos entre bajadas: Drive frena las ráfagas (cortó a las ~60 seguidas)
 ESPERAS = [45, 90, 180]   # si igual frena: esperar y reintentar la misma foto
 CORTE_FALLAS = 4    # tantas fotos fallidas seguidas (ya con sus esperas): se sigue en la próxima corrida
@@ -189,6 +198,91 @@ def bajar(fid):
     raise RuntimeError(f"Drive no entregó el archivo ({ultimo})")
 
 
+def quitar_fondo_blanco(im, umbral=18):
+    """Fotos con fondo blanco opaco (no PNG transparente): el blanco que toca los bordes
+    pasa a transparente, así la foto queda sobre el gris del recuadro como las demás.
+    Solo actúa si las cuatro esquinas son blancas y opacas; el blanco del producto que
+    no toca el borde se respeta. Devuelve True si cambió algo. (Dai, 26/11/2026: SPY.)"""
+    from PIL import ImageDraw
+    W, H = im.size
+    esquinas = [(0, 0), (W - 1, 0), (0, H - 1), (W - 1, H - 1)]
+    if not all(im.getpixel(p)[3] == 255 and min(im.getpixel(p)[:3]) >= 245 for p in esquinas):
+        return False
+    marca = (255, 0, 255)
+    rgb = im.convert("RGB")
+    for p in esquinas:
+        if rgb.getpixel(p) != marca:
+            ImageDraw.floodfill(rgb, p, marca, thresh=umbral)
+    px, a = rgb.load(), im.getchannel("A")
+    ap = a.load()
+    for y in range(H):
+        for x in range(W):
+            if px[x, y] == marca:
+                ap[x, y] = 0
+    im.putalpha(a)
+    return True
+
+
+def versiones_webp():
+    """Copia WebP de cada foto (<SKU>.webp, ~5 veces más liviana que el PNG). Las fichas y el
+    generador usan la WebP; el PNG queda para el Stock. Se rehace solo si el PNG es más nuevo.
+    (Dai, 03/12/2026: "que las imágenes no sean muy pesadas".)"""
+    hechas = 0
+    for png in DEST.glob("*.png"):
+        w = png.with_suffix(".webp")
+        if w.exists() and w.stat().st_mtime >= png.stat().st_mtime:
+            continue
+        try:
+            Image.open(png).save(w, "WEBP", quality=82, method=4)
+            hechas += 1
+        except Exception as ex:
+            print(f"  (aviso) webp {png.name}: {str(ex)[:60]}", flush=True)
+    if hechas:
+        print(f"  fotos WebP nuevas o actualizadas: {hechas}", flush=True)
+
+
+def candidatas_y_miniaturas(candidatas, elegida, skus):
+    """Deja DEST/candidatas.json = {SKU: [{id, nombre, origen, actual}]} para las SKU del catálogo y
+    una miniatura WebP liviana (~10 KB) de cada candidata en DEST/cand/<id>.webp. Las miniaturas
+    ya bajadas no se vuelven a pedir (el id de Drive cambia si se sube otro archivo)."""
+    CAND_DIR.mkdir(parents=True, exist_ok=True)
+    out, faltan = {}, []
+    for sku in sorted(skus):
+        cs = sorted(candidatas.get(sku, []), key=lambda c: (-c["pts"], c["nombre"]))
+        if not cs:
+            continue
+        act = (elegida.get(sku) or {}).get("id")
+        out[sku] = [{"id": c["id"], "nombre": c["nombre"], "origen": c["origen"], "actual": c["id"] == act} for c in cs]
+        if len(cs) > 1:      # con una sola foto no hay nada que elegir: no hace falta miniatura
+            faltan += [c["id"] for c in cs if not (CAND_DIR / f"{c['id']}.webp").exists()]
+    faltan = list(dict.fromkeys(faltan))
+    from concurrent.futures import ThreadPoolExecutor
+    inicio = time.time()
+
+    def una(fid):
+        if time.time() - inicio > CAND_SEG:
+            return False
+        for intento in range(2):
+            try:
+                r = requests.get(f"https://drive.google.com/thumbnail?id={fid}&sz=w{CAND_W * 2}", timeout=25,
+                                 headers={"User-Agent": "Mozilla/5.0"})
+                r.raise_for_status()
+                im = Image.open(io.BytesIO(r.content)).convert("RGBA")
+                im.thumbnail((CAND_W, CAND_W), Image.LANCZOS)
+                im.save(CAND_DIR / f"{fid}.webp", "WEBP", quality=72, method=4)
+                return True
+            except Exception:
+                time.sleep(2)
+        return False
+
+    with ThreadPoolExecutor(max_workers=6) as ex:     # en paralelo: de a una tardaba ~2 s cada miniatura
+        bajadas = sum(ex.map(una, faltan[:CAND_TOPE]))
+    (DEST / "candidatas.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    varias = sum(1 for v in out.values() if len(v) > 1)
+    print(f"  candidatas: {len(out)} SKU con foto · {varias} con más de una · miniaturas nuevas {bajadas}"
+          f" · faltan {max(0, len(faltan) - bajadas)}", flush=True)
+
+
 def guardar(estado):
     ESTADO.write_text(json.dumps(estado, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     indice = {sku: e.get("v", "") for sku, e in estado.items() if (DEST / f"{sku}.png").exists()}
@@ -204,13 +298,14 @@ def main():
         sys.exit(1)
 
     # una foto por SKU
-    elegida = {}
+    elegida, candidatas = {}, {}
     for fid, nombre, mod in archivos:
         low = nombre.lower()
         m = re.match(r"(\d{3,})", low)
         if not m or not low.endswith((".png", ".jpg", ".jpeg", ".webp")):
             continue
         sku, pts = m.group(1), puntaje(low)
+        candidatas.setdefault(sku, []).append({"id": fid, "nombre": nombre, "mod": firma_fecha(mod), "pts": pts, "origen": "carpeta"})
         if sku not in elegida or pts > elegida[sku]["pts"]:
             elegida[sku] = {"id": fid, "nombre": nombre, "mod": firma_fecha(mod), "pts": pts}
 
@@ -223,6 +318,8 @@ def main():
                 continue
             pts = puntaje(re.sub(r"^[\d\s-]+", "0", low))
             for sku in skus_del_nombre(low):
+                if not any(c["id"] == fid for c in candidatas.get(sku, [])):
+                    candidatas.setdefault(sku, []).append({"id": fid, "nombre": nombre, "mod": firma_fecha(mod), "pts": pts, "origen": "arbol"})
                 if sku in elegida:
                     continue
                 if sku not in extra or pts > extra[sku]["pts"] or (pts == extra[sku]["pts"] and nombre < extra[sku]["nombre"]):
@@ -232,6 +329,23 @@ def main():
     if extra:
         print(f"  árbol de fotos: {len(extra)} SKU nuevas con foto (no estaban en la carpeta única)", flush=True)
     elegida.update(extra)
+
+    # La foto que Dai eligió en el generador le gana a la automática.
+    try:
+        elegidas = {str(k): str(v) for k, v in json.loads(ELEGIDAS.read_text()).items()}
+    except Exception:
+        elegidas = {}
+    usadas = 0
+    for sku, fid in elegidas.items():
+        # puede ser una foto de otra SKU de la misma hoja (otro color): se busca en todas
+        c = next((c for cs in candidatas.values() for c in cs if c["id"] == fid), None)
+        if c:
+            elegida[sku] = dict(c)
+            usadas += 1
+        else:
+            print(f"  ⚠ foto elegida para {sku} ya no está en Drive ({fid}); queda la automática", flush=True)
+    if elegidas:
+        print(f"  fotos elegidas en el generador: {usadas} de {len(elegidas)}", flush=True)
 
     try:
         estado = json.loads(ESTADO.read_text())
@@ -254,6 +368,8 @@ def main():
             im = Image.open(io.BytesIO(bajar(e["id"]))).convert("RGBA")
             if im.width > MAXW:
                 im = im.resize((MAXW, round(im.height * MAXW / im.width)), Image.LANCZOS)
+            if quitar_fondo_blanco(im):
+                print(f"  {sku}: fondo blanco quitado", flush=True)
             im.save(DEST / f"{sku}.png", optimize=True)
             estado[sku] = {"id": e["id"], "mod": e["mod"], "nombre": e["nombre"],
                            "v": hashlib.md5(f'{e["id"]}|{e["mod"]}'.encode()).hexdigest()[:6]}
@@ -271,6 +387,8 @@ def main():
         time.sleep(PAUSA)
 
     guardar(estado)
+    versiones_webp()
+    candidatas_y_miniaturas(candidatas, elegida, skus)
 
     faltan = sorted(skus - set(elegida))
     quedan = len(pendientes) - len(nuevas) - len(cambiadas)

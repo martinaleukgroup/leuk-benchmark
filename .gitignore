@@ -7,3 +7,4 @@ data.js
 # ~/leuk-benchmark/contenidos/ y se cargan al módulo con "⬆ Importar".
 contenidos-*.json
 _test-*.html
+__pycache__/

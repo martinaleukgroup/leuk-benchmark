@@ -2555,7 +2555,7 @@
   });
 
   /* ===================== NAV ===================== */
-  const PAGES = ["inicio", "comparaciones", "resultados", "decisiones", "integraciones", "manual", "fichas", "firmas", "stock", "reingresos", "liquidacion", "eventos", "contenidos", "contenidos-ig", "contenidos-mail", "tareas", "acciones", "eventos-clientes", "pauta", "usuarios", "kpis"];
+  const PAGES = ["inicio", "comparaciones", "resultados", "decisiones", "integraciones", "manual", "fichas", "firmas", "stock", "reingresos", "liquidacion", "eventos", "contenidos", "contenidos-ig", "contenidos-mail", "tareas", "materiales", "acciones", "eventos-clientes", "pauta", "usuarios", "kpis"];
   // Navegación en 2 niveles: MÓDULO (Inicio · Benchmark · Diseño) → páginas del módulo.
   // Sumar una página a Diseño = agregar una línea acá, nada más.
   const MODULOS = {
@@ -2590,7 +2590,8 @@
     // Sólo el equipo de marketing (ver esMarketing): no está en ROLES.mods a propósito.
     tareas: {
       label: "Tareas",
-      pages: [{ p: "tareas", t: "Equipo de marketing" }],
+      pages: [{ p: "tareas", t: "Equipo de marketing" },
+              { p: "materiales", t: "Stock de materiales" }],   // materiales.js (linternas, valijas, exhibidores, merch)
     },
     // Seguimiento de acciones (alianzas, eventos, sponsoreos…): sólo Admin y Líder (ver ROLES).
     acciones: {
@@ -2620,6 +2621,7 @@
     acciones:        { t: "Acciones",             ic: "campaign",     badge: "acciones" },
     "eventos-clientes": { t: "Impacto de acciones", ic: "handshake" },
     eventos:         { t: "Eventos",              ic: "confirmation_number" },
+    materiales:      { t: "Stock de materiales",  ic: "luggage" },
     contenidos:      { t: "Comunidad WhatsApp",   ic: "chat" },
     "contenidos-ig": { t: "Instagram",            ic: "photo_camera" },
     "contenidos-mail": { t: "Mailing",            ic: "mail" },
@@ -2649,7 +2651,7 @@
   // `badge` en el grupo: ahí pinta su contador el módulo (Contenidos cuenta sus dos canales juntos).
   const GRUPOS = [
     { items: ["inicio"] },
-    { g: "Planificación",      items: ["tareas", "acciones", "eventos-clientes", "eventos"] },
+    { g: "Planificación",      items: ["tareas", "acciones", "eventos-clientes", "eventos", "materiales"] },
     { g: "Contenidos",         items: ["contenidos", "contenidos-ig", "contenidos-mail", "pauta"], badge: "contenidos" },
     { g: "Producto y precios", items: ["comparaciones", "resultados", "decisiones", "fichas"] },
     { g: "Generadores",        items: ["firmas", "stock", "reingresos", "liquidacion"] },
@@ -2815,6 +2817,11 @@
       "Abrí cualquier tarea para sumarle un <b>checklist</b> de pasos y dejar <b>comentarios</b> al equipo. Cada paso puede tener <b>su propia fecha</b> (el <span class='msi'>calendar_month</span> al lado), aparte del vencimiento de la tarea.",
       "Escribí <b>@</b> en un comentario o en un paso del checklist para <b>mencionar</b> a alguien del equipo.",
       "El número al lado de <b>Tareas</b> en el menú son las tuyas que vencen hoy o ya vencieron, más las menciones nuevas."] },
+    { t: "Stock de materiales", ic: "luggage", pages: ["materiales"], pasos: [
+      "Cada <b>ítem</b> (una linterna, una valija, un exhibidor, una remera…) tiene su categoría, marca, ubicación y, si querés, un <b>stock mínimo</b>: cuando baja de ahí aparece <b>Reponer</b>.",
+      "El stock se calcula solo con los movimientos: <b>＋ Ingreso</b> suma, <b>− Salida</b> resta (anotá para qué evento, distribuidor o cliente) y <b>Conteo</b> fija lo que contaste físicamente.",
+      "Si un conteo no coincide con lo anotado, queda registrada la diferencia en el historial del ítem.",
+      "Tocá un ítem para ver sus movimientos, editarlo o archivarlo. Con <b>⋯ Más → Descargar Excel</b> bajás el stock y todos los movimientos."] },
     { t: "Acciones", ic: "campaign", pages: ["acciones"], pasos: [
       "Creá una acción con <b>＋ Nueva acción</b>: tipo, socio, fechas y responsable.",
       "Movela de estado a medida que avanza: <b>idea → evaluación → negociación → aprobada → en curso → finalizada</b>. Cada cambio queda en la línea de tiempo.",
@@ -2937,6 +2944,8 @@
     }
     // Tareas del equipo de marketing: tablero + lista + calendario. Lo arma tareas.js.
     if (page === "tareas" && window.renderTareas) window.renderTareas();
+    // Stock de materiales (linternas, valijas, exhibidores, merch): lo arma materiales.js.
+    if (page === "materiales" && window.renderMateriales) window.renderMateriales();
     // Acciones de marketing: lista + ficha con línea de tiempo y métricas. Lo arma acciones.js.
     if (page === "acciones" && window.renderAcciones) window.renderAcciones();
     // Eventos con clientes: quiénes vinieron y cuánto compraron después. Lo arma eventos-clientes.js.

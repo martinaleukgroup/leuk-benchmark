@@ -29,27 +29,44 @@
   const n = v => Number(v || 0).toLocaleString("es-AR");
   const yo = () => low(SES().email ? SES().email() : "");
 
-  const CATS = [
-    { k: "linternas", t: "Linternas", ic: "flashlight_on" },
-    { k: "valijas_numa", t: "Valijas Numa", s: "Numa", ic: "luggage" },
-    { k: "valijas_pocket", t: "Valijas Pocket", s: "Pocket", ic: "luggage" },
-    { k: "exhibidores", t: "Exhibidores", ic: "storefront" },
-    { k: "merch", t: "Merch", ic: "redeem" },
-  ];
-  // "valijas" a secas fue la categoría antes de dividirla en Pocket y Numa (2026-12-03).
-  // Si quedó algo cargado ahí, se muestra aparte para que lo repartan a mano.
-  const VIEJA = { k: "valijas", t: "Valijas (sin dividir)", s: "Sin dividir", ic: "luggage" };
-  const CAT = Object.fromEntries(CATS.concat(VIEJA).map(c => [c.k, c]));
-  // Desaparece sola cuando la dejan en 0 (ya repartieron el número entre Pocket y Numa).
-  const visibles = () => { const c = calcular("valijas"); return !c.nuevo && c.stock !== 0 ? CATS.concat(VIEJA) : CATS; };
-  // Cómo se agrupan en pantalla: Valijas es UNA tarjeta con Numa y Pocket adentro.
+  // Tarjetas de la pantalla. Cada una tiene uno o varios contadores ("subs": [clave, nombre]).
+  // `pre` arma el nombre completo (para el panel y el Excel). `vieja` = la clave que tenía
+  // la tarjeta antes de dividirla: si quedó un número cargado ahí, aparece como
+  // "Sin dividir" hasta que lo dejen en 0 (2026-12-03: Valijas y Merch).
   const TARJETAS = [
-    { g: "linternas", t: "Linternas", ic: "flashlight_on", cats: ["linternas"] },
-    { g: "valijas", t: "Valijas", ic: "luggage", cats: ["valijas_numa", "valijas_pocket"] },
-    { g: "exhibidores", t: "Exhibidores", ic: "storefront", cats: ["exhibidores"] },
-    { g: "merch", t: "Merch", ic: "redeem", cats: ["merch"] },
+    { g: "linternas", t: "Linternas", ic: "flashlight_on", subs: [["linternas"]] },
+    { g: "valijas", t: "Valijas", ic: "luggage", pre: "Valijas ", vieja: "valijas", subs: [
+      ["valijas_numa", "Numa"], ["valijas_pocket", "Pocket"]] },
+    { g: "exhibidores", t: "Exhibidores", ic: "storefront", subs: [["exhibidores"]] },
+    { g: "merch", t: "Merch", ic: "redeem", vieja: "merch", subs: [
+      ["merch_bolsas_leuk_grises", "Bolsas Leuk Iluminación - Grises"],
+      ["merch_bolsas_leuk_negras", "Bolsas Leuk Iluminación - Negras"],
+      ["merch_bolsas_esseci", "Bolsas Esse-Ci"],
+      ["merch_lapices_leuk", "Lápices Leuk Iluminación"],
+      ["merch_lapices_group_esseci", "Lápices Leuk Group + Esse-Ci"],
+      ["merch_lapiceras_group_esseci", "Lapiceras Leuk Group + Esse-Ci"],
+      ["merch_lapiceras_leuk", "Lapiceras Leuk Iluminación"],
+      ["merch_pantoneras_leuk", "Pantoneras Leuk Iluminación"],
+      ["merch_juegos_leuk", "Juegos de mesa Leuk Iluminación"],
+      ["merch_anotadores_leuk", "Anotadores Leuk Iluminación"],
+      ["merch_anotadores_experience", "Anotadores Leuk Experience"]] },
+    { g: "tarjetones", t: "Tarjetones", ic: "style", pre: "Tarjetón ", subs: [
+      ["tarj_cielo", "Cielo"], ["tarj_fieltro", "Fieltro"],
+      ["tarj_pocket_1", "Colección Pocket I"], ["tarj_pocket_2", "Colección Pocket II"],
+      ["tarj_polar", "Colección Polar"],
+      ["tarj_foa_1", "Casa FOA I"], ["tarj_foa_2", "Casa FOA II"], ["tarj_foa_3", "Casa FOA III"]] },
   ];
-  const TARJETA_DE = cat => TARJETAS.find(x => x.cats.includes(cat)) || TARJETAS[1];
+  TARJETAS.forEach(t => { t.cats = t.subs.map(x => x[0]); });
+  const CATS = [], CAT = {};
+  TARJETAS.forEach(t => {
+    t.subs.forEach(([k, sn]) => CATS.push({ k, s: sn, t: sn ? (t.pre || "") + sn : t.t, ic: t.ic, g: t.t }));
+    if (t.vieja) CAT[t.vieja] = { k: t.vieja, s: "Sin dividir", t: `${t.t} (sin dividir)`, ic: t.ic, g: t.t, vieja: true };
+  });
+  CATS.forEach(c => { CAT[c.k] = c; });
+  const viejaVisible = k => { const c = calcular(k); return !c.nuevo && c.stock !== 0; };
+  const catsDe = t => t.vieja && viejaVisible(t.vieja) ? t.cats.concat(t.vieja) : t.cats;
+  const visibles = () => TARJETAS.flatMap(t => catsDe(t).map(k => CAT[k]));
+  const TARJETA_DE = cat => TARJETAS.find(x => x.cats.includes(cat) || x.vieja === cat) || TARJETAS[0];
   const TIPOS = {
     ingreso: { t: "Ingreso", signo: "+", motivos: ["Compra / producción", "Devolución", "Otro"] },
     salida: { t: "Salida", signo: "−", motivos: ["Evento", "Distribuidor", "Cliente / profesional", "Showroom", "Uso interno", "Otro"] },
@@ -135,7 +152,7 @@
       (it && it.minimo != null ? ` · mín. ${n(it.minimo)}` : ""); };
 
   function tarjeta(t) {
-    const cats = t.g === "valijas" && visibles().includes(VIEJA) ? t.cats.concat("valijas") : t.cats;
+    const cats = catsDe(t);
     const rep = cats.some(aReponer);
     if (cats.length === 1) {                        // un solo número
       const k = CAT[cats[0]];
@@ -146,12 +163,12 @@
       </article>`;
     }
     const tot = cats.reduce((s, c) => s + (mostrar(c) || 0), 0);
-    return `<article class="mt-cont mt-cont-sub${rep ? " rep" : ""}" data-g="${t.g}">
+    return `<article class="mt-cont mt-cont-sub${cats.length > 3 ? " mt-ancha" : ""}${rep ? " rep" : ""}" data-g="${t.g}">
       <h2><span class="msi">${t.ic}</span>${t.t}<span class="mt-tot">${n(tot)} en total</span></h2>
-      ${cats.map(c => { const k = CAT[c];
+      <div class="mt-subs">${cats.map(c => { const k = CAT[c];
         return `<div class="mt-sub${aReponer(c) ? " rep" : ""}">
           <button class="mt-sub-nom" data-a="abrir" data-cat="${c}" title="Ver cambios de ${esc(k.t)}">${k.s}${aReponer(c) ? `<span class="mt-tag no">Reponer</span>` : ""}<small>Ver cambios ›</small></button>
-          ${stepper(k, mostrar(c))}</div>`; }).join("")}
+          ${stepper(k, mostrar(c))}</div>`; }).join("")}</div>
     </article>`;
   }
   function repintar(cat) {
@@ -287,10 +304,10 @@
   function excel() {
     if (!window.XLSX) { lkAviso("No se pudo armar el Excel."); return; }
     const stock = visibles().map(k => { const c = calcular(k.k);
-      return { "Material": k.t, "Cantidad": c.nuevo ? "" : c.stock, "Avisar cuando queden": c.it && c.it.minimo != null ? c.it.minimo : "" }; });
+      return { "Grupo": k.g, "Material": k.t, "Cantidad": c.nuevo ? "" : c.stock, "Avisar cuando queden": c.it && c.it.minimo != null ? c.it.minimo : "" }; });
     const movs = [];
     visibles().forEach(k => calcular(k.k).hist.forEach(m => movs.push({
-      "Fecha": m.fecha, "Material": k.t, "Cambio": m.tipo === "conteo" ? (m.dif == null || m.dif === m.cantidad ? "Cantidad inicial" : "Corrección") : m.tipo === "ingreso" ? "Entraron" : "Salieron",
+      "Fecha": m.fecha, "Grupo": k.g, "Material": k.t, "Cambio": m.tipo === "conteo" ? (m.dif == null || m.dif === m.cantidad ? "Cantidad inicial" : "Corrección") : m.tipo === "ingreso" ? "Entraron" : "Salieron",
       "Cantidad": m.tipo === "conteo" ? (m.dif == null ? m.cantidad : m.dif) : (m.tipo === "salida" ? -m.cantidad : m.cantidad),
       "Quedaron": m.saldo, "Motivo": m.motivo, "Detalle": m.detalle, "Cargó": m.autor || m.autor_email || "",
     })));

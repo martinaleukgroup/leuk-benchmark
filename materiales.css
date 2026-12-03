@@ -13,6 +13,10 @@
 .mt-conts{align-items:start}
 .mt-tot{margin-left:auto;font-size:12px;font-weight:600;color:var(--gray-soft)}
 .mt-cont-sub{gap:10px;padding-bottom:16px}
+.mt-subs{align-self:stretch;display:flex;flex-direction:column;gap:10px}
+.mt-ancha{grid-column:1/-1}
+.mt-ancha .mt-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));column-gap:32px;row-gap:10px}
+.mt-ancha .mt-sub-nom{font-size:14px;font-weight:600}
 .mt-sub{display:flex;align-items:center;gap:10px;align-self:stretch;padding-top:10px;border-top:1px solid var(--line)}
 .mt-sub-nom{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:15px}
 .mt-sub-nom .mt-tag{align-self:flex-start}
@@ -99,6 +103,8 @@
   .mt-sub .mt-step button{width:38px;height:46px}
   .mt-sub .mt-cant{width:56px;height:46px}
   .mt-tot{display:none}
+  .mt-ancha .mt-sub{flex-direction:row;align-items:center}
+  .mt-ancha .mt-sub-nom{flex-direction:column;align-items:flex-start;gap:2px;font-size:13.5px}
   .mt-panel{padding:12px 16px 28px}
   .mt-dos{grid-template-columns:1fr}
 }

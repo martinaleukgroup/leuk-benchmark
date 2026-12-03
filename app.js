@@ -2818,7 +2818,7 @@
       "Escribí <b>@</b> en un comentario o en un paso del checklist para <b>mencionar</b> a alguien del equipo.",
       "El número al lado de <b>Tareas</b> en el menú son las tuyas que vencen hoy o ya vencieron, más las menciones nuevas."] },
     { t: "Stock de materiales", ic: "luggage", pages: ["materiales"], pasos: [
-      "Hay un contador para <b>Linternas, Exhibidores y Merch</b>, y la tarjeta <b>Valijas</b> tiene dos adentro: <b>Numa</b> y <b>Pocket</b>. Tocá <b>−</b> o <b>+</b>, o tocá el número y escribí cuántas hay. <b>Se guarda solo.</b>",
+      "Hay un contador para <b>Linternas</b> y <b>Exhibidores</b>; <b>Valijas</b> (Numa y Pocket), <b>Merch</b> (bolsas, lápices, lapiceras, pantoneras, juegos y anotadores) y <b>Tarjetones</b> tienen un contador por cada cosa adentro. Tocá <b>−</b> o <b>+</b>, o tocá el número y escribí cuántas hay. <b>Se guarda solo.</b>",
       "En <b>Ver cambios</b> está el historial (quién cambió qué y cuándo) y podés poner <b>Avisar cuando queden</b>: el contador se pinta de rojo con <b>Reponer</b> al llegar a ese número.",
       "Si querés anotar a qué evento, distribuidor o cliente fueron, usá <b>Salida con detalle</b> dentro de Ver cambios. Es opcional.",
       "Con <b>Descargar Excel</b> bajás los números y todos los cambios."] },

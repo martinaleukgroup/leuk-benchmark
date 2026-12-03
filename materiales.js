@@ -31,11 +31,17 @@
 
   const CATS = [
     { k: "linternas", t: "Linternas", ic: "flashlight_on" },
-    { k: "valijas", t: "Valijas", ic: "luggage" },
+    { k: "valijas_pocket", t: "Valijas Pocket", ic: "luggage" },
+    { k: "valijas_numa", t: "Valijas Numa", ic: "luggage" },
     { k: "exhibidores", t: "Exhibidores", ic: "storefront" },
     { k: "merch", t: "Merch", ic: "redeem" },
   ];
-  const CAT = Object.fromEntries(CATS.map(c => [c.k, c]));
+  // "valijas" a secas fue la categoría antes de dividirla en Pocket y Numa (2026-12-03).
+  // Si quedó algo cargado ahí, se muestra aparte para que lo repartan a mano.
+  const VIEJA = { k: "valijas", t: "Valijas (sin dividir)", ic: "luggage" };
+  const CAT = Object.fromEntries(CATS.concat(VIEJA).map(c => [c.k, c]));
+  // Desaparece sola cuando la dejan en 0 (ya repartieron el número entre Pocket y Numa).
+  const visibles = () => { const c = calcular("valijas"); return !c.nuevo && c.stock !== 0 ? CATS.concat(VIEJA) : CATS; };
   const TIPOS = {
     ingreso: { t: "Ingreso", signo: "+", motivos: ["Compra / producción", "Devolución", "Otro"] },
     salida: { t: "Salida", signo: "−", motivos: ["Evento", "Distribuidor", "Cliente / profesional", "Showroom", "Uso interno", "Otro"] },
@@ -136,7 +142,7 @@
     if (ERROR === "sql") { cu.innerHTML = `<div class="mt-vacio"><b>Falta activar la sección en la base.</b><p>Hay que correr una vez el SQL <code>2026-12-03-stock-materiales.sql</code> en Supabase.</p></div>`; return; }
     if (ERROR && !CARGADO) { cu.innerHTML = `<div class="mt-vacio"><b>No se pudo cargar el stock.</b><p>Revisá la conexión y volvé a entrar.</p></div>`; return; }
     if (!CARGADO) { cu.innerHTML = `<div class="mt-vacio"><p>Cargando…</p></div>`; return; }
-    cu.innerHTML = `<div class="mt-conts">${CATS.map(tarjeta).join("")}</div>`;
+    cu.innerHTML = `<div class="mt-conts">${visibles().map(tarjeta).join("")}</div>`;
   }
 
   function pintarPanel() {
@@ -258,10 +264,10 @@
   /* ---- Excel ---- */
   function excel() {
     if (!window.XLSX) { lkAviso("No se pudo armar el Excel."); return; }
-    const stock = CATS.map(k => { const c = calcular(k.k);
+    const stock = visibles().map(k => { const c = calcular(k.k);
       return { "Material": k.t, "Cantidad": c.nuevo ? "" : c.stock, "Avisar cuando queden": c.it && c.it.minimo != null ? c.it.minimo : "" }; });
     const movs = [];
-    CATS.forEach(k => calcular(k.k).hist.forEach(m => movs.push({
+    visibles().forEach(k => calcular(k.k).hist.forEach(m => movs.push({
       "Fecha": m.fecha, "Material": k.t, "Cambio": m.tipo === "conteo" ? (m.dif == null || m.dif === m.cantidad ? "Cantidad inicial" : "Corrección") : m.tipo === "ingreso" ? "Entraron" : "Salieron",
       "Cantidad": m.tipo === "conteo" ? (m.dif == null ? m.cantidad : m.dif) : (m.tipo === "salida" ? -m.cantidad : m.cantidad),
       "Quedaron": m.saldo, "Motivo": m.motivo, "Detalle": m.detalle, "Cargó": m.autor || m.autor_email || "",

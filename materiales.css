@@ -9,7 +9,7 @@
 .mt-nota.on{opacity:1}
 
 .mt-conts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;max-width:760px}
-@media(min-width:1280px){.mt-conts{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}}
+@media(min-width:1100px){.mt-conts{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1140px}}
 .mt-cont{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 10px;
   display:flex;flex-direction:column;align-items:center;gap:14px}
 .mt-cont.rep{border-color:var(--no-line);background:linear-gradient(var(--no-bg),var(--card) 70%)}

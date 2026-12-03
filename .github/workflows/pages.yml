@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -29,6 +30,18 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+      # 2026-12-03: el deploy fallaba con "No artifacts named github-pages were found"
+      # aunque el paquete se había subido bien (GitHub tardaba en mostrarlo). Esperamos a verlo.
+      - name: Esperar a que el paquete esté disponible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 24); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '[.artifacts[]|select(.name=="github-pages")]|length' || echo 0)
+            if [ "$n" -gt 0 ]; then echo "Paquete visible (intento $i)"; sleep 15; exit 0; fi
+            sleep 5
+          done
+          echo "El paquete no apareció en 2 minutos; se intenta publicar igual"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

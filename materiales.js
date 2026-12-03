@@ -31,17 +31,25 @@
 
   const CATS = [
     { k: "linternas", t: "Linternas", ic: "flashlight_on" },
-    { k: "valijas_pocket", t: "Valijas Pocket", ic: "luggage" },
-    { k: "valijas_numa", t: "Valijas Numa", ic: "luggage" },
+    { k: "valijas_numa", t: "Valijas Numa", s: "Numa", ic: "luggage" },
+    { k: "valijas_pocket", t: "Valijas Pocket", s: "Pocket", ic: "luggage" },
     { k: "exhibidores", t: "Exhibidores", ic: "storefront" },
     { k: "merch", t: "Merch", ic: "redeem" },
   ];
   // "valijas" a secas fue la categoría antes de dividirla en Pocket y Numa (2026-12-03).
   // Si quedó algo cargado ahí, se muestra aparte para que lo repartan a mano.
-  const VIEJA = { k: "valijas", t: "Valijas (sin dividir)", ic: "luggage" };
+  const VIEJA = { k: "valijas", t: "Valijas (sin dividir)", s: "Sin dividir", ic: "luggage" };
   const CAT = Object.fromEntries(CATS.concat(VIEJA).map(c => [c.k, c]));
   // Desaparece sola cuando la dejan en 0 (ya repartieron el número entre Pocket y Numa).
   const visibles = () => { const c = calcular("valijas"); return !c.nuevo && c.stock !== 0 ? CATS.concat(VIEJA) : CATS; };
+  // Cómo se agrupan en pantalla: Valijas es UNA tarjeta con Numa y Pocket adentro.
+  const TARJETAS = [
+    { g: "linternas", t: "Linternas", ic: "flashlight_on", cats: ["linternas"] },
+    { g: "valijas", t: "Valijas", ic: "luggage", cats: ["valijas_numa", "valijas_pocket"] },
+    { g: "exhibidores", t: "Exhibidores", ic: "storefront", cats: ["exhibidores"] },
+    { g: "merch", t: "Merch", ic: "redeem", cats: ["merch"] },
+  ];
+  const TARJETA_DE = cat => TARJETAS.find(x => x.cats.includes(cat)) || TARJETAS[1];
   const TIPOS = {
     ingreso: { t: "Ingreso", signo: "+", motivos: ["Compra / producción", "Devolución", "Otro"] },
     salida: { t: "Salida", signo: "−", motivos: ["Evento", "Distribuidor", "Cliente / profesional", "Showroom", "Uso interno", "Otro"] },
@@ -117,32 +125,46 @@
   }
   function pintar() { pintarCuerpo(); pintarPanel(); }
 
-  function tarjeta(k) {
-    const c = calcular(k.k), v = mostrar(k.k), it = c.it;
-    const rep = it && it.minimo != null && v != null && v <= it.minimo;
-    const u = c.ultimo;
-    return `<article class="mt-cont${rep ? " rep" : ""}" data-cat="${k.k}">
-      <h2><span class="msi">${k.ic}</span>${k.t}${rep ? `<span class="mt-tag no">Reponer</span>` : ""}</h2>
-      <div class="mt-step">
-        <button data-a="menos" data-cat="${k.k}" aria-label="Restar una ${k.t.toLowerCase()}"${!v ? " disabled" : ""}>−</button>
+  const stepper = (k, v) => `<div class="mt-step">
+        <button data-a="menos" data-cat="${k.k}" aria-label="Restar una"${!v ? " disabled" : ""}>−</button>
         <input class="mt-cant" data-cat="${k.k}" type="text" inputmode="numeric" pattern="[0-9]*" value="${v == null ? "" : v}" placeholder="?" aria-label="Cantidad de ${k.t.toLowerCase()}">
-        <button data-a="mas" data-cat="${k.k}" aria-label="Sumar una">+</button>
-      </div>
-      <button class="mt-ver" data-a="abrir" data-cat="${k.k}">
-        ${u ? `Último cambio: ${fecha(u.fecha)}${u.autor ? ` · ${esc(u.autor.split(" ")[0])}` : ""}` : v == null ? "Escribí cuántas hay" : ""}
-        ${it && it.minimo != null ? ` · mín. ${n(it.minimo)}` : ""}<span class="mt-ver-l">Ver cambios ›</span></button>
+        <button data-a="mas" data-cat="${k.k}" aria-label="Sumar una">+</button></div>`;
+  const aReponer = cat => { const it = principal(cat), v = mostrar(cat); return !!(it && it.minimo != null && v != null && v <= it.minimo); };
+  const ultimoTxt = cat => { const u = calcular(cat).ultimo, it = principal(cat);
+    return (u ? `Último cambio: ${fecha(u.fecha)}${u.autor ? ` · ${esc(u.autor.split(" ")[0])}` : ""}` : mostrar(cat) == null ? "Escribí cuántas hay" : "") +
+      (it && it.minimo != null ? ` · mín. ${n(it.minimo)}` : ""); };
+
+  function tarjeta(t) {
+    const cats = t.g === "valijas" && visibles().includes(VIEJA) ? t.cats.concat("valijas") : t.cats;
+    const rep = cats.some(aReponer);
+    if (cats.length === 1) {                        // un solo número
+      const k = CAT[cats[0]];
+      return `<article class="mt-cont${rep ? " rep" : ""}" data-g="${t.g}">
+        <h2><span class="msi">${t.ic}</span>${t.t}${rep ? `<span class="mt-tag no">Reponer</span>` : ""}</h2>
+        ${stepper(k, mostrar(k.k))}
+        <button class="mt-ver" data-a="abrir" data-cat="${k.k}">${ultimoTxt(k.k)}<span class="mt-ver-l">Ver cambios ›</span></button>
+      </article>`;
+    }
+    const tot = cats.reduce((s, c) => s + (mostrar(c) || 0), 0);
+    return `<article class="mt-cont mt-cont-sub${rep ? " rep" : ""}" data-g="${t.g}">
+      <h2><span class="msi">${t.ic}</span>${t.t}<span class="mt-tot">${n(tot)} en total</span></h2>
+      ${cats.map(c => { const k = CAT[c];
+        return `<div class="mt-sub${aReponer(c) ? " rep" : ""}">
+          <button class="mt-sub-nom" data-a="abrir" data-cat="${c}" title="Ver cambios de ${esc(k.t)}">${k.s}${aReponer(c) ? `<span class="mt-tag no">Reponer</span>` : ""}<small>Ver cambios ›</small></button>
+          ${stepper(k, mostrar(c))}</div>`; }).join("")}
     </article>`;
   }
   function repintar(cat) {
-    const el = caja().querySelector(`.mt-cont[data-cat="${cat}"]`);
-    if (el) el.outerHTML = tarjeta(CAT[cat]);
+    const t = TARJETA_DE(cat);
+    const el = caja().querySelector(`.mt-cont[data-g="${t.g}"]`);
+    if (el) el.outerHTML = tarjeta(t);
   }
   function pintarCuerpo() {
     const cu = caja() && caja().querySelector(".mt-cuerpo"); if (!cu) return;
     if (ERROR === "sql") { cu.innerHTML = `<div class="mt-vacio"><b>Falta activar la sección en la base.</b><p>Hay que correr una vez el SQL <code>2026-12-03-stock-materiales.sql</code> en Supabase.</p></div>`; return; }
     if (ERROR && !CARGADO) { cu.innerHTML = `<div class="mt-vacio"><b>No se pudo cargar el stock.</b><p>Revisá la conexión y volvé a entrar.</p></div>`; return; }
     if (!CARGADO) { cu.innerHTML = `<div class="mt-vacio"><p>Cargando…</p></div>`; return; }
-    cu.innerHTML = `<div class="mt-conts">${visibles().map(tarjeta).join("")}</div>`;
+    cu.innerHTML = `<div class="mt-conts">${TARJETAS.map(tarjeta).join("")}</div>`;
   }
 
   function pintarPanel() {

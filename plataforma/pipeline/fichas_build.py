@@ -401,6 +401,8 @@ def notas_comentario(variants, calado, switch_cct):
     for v in variants:
         for linea in str(v.get("Comentarios") or "").split("\n"):
             t = re.sub(r"\s+", " ", linea).strip()
+            # notas internas del Maestro ("tmb va en FichaTec SINTRA…", "Va en FichaTec RIELES…")
+            t = re.sub(r"\b(tmb|tambi[eé]n)?\s*va en fichatec\b.*$", "", t, flags=re.I).strip()
             if switch_cct:
                 # solo la frase suelta "Selector de temperatura 3CCT." (la nota del switch ya lo dice)
                 t = re.sub(r"(^|(?<=[.|]))\s*Selector de temperatura 3CCT\.?\s*(?=$|\|)", "", t, flags=re.I).strip(" |")

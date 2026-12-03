@@ -161,11 +161,6 @@
    "ficha": "POCKET IV"
   },
   {
-   "sku": "7448",
-   "nombre": "POCKET MODULO III BLBL 2CCT",
-   "ficha": "POCKET MODULO III BLBL 2CCT"
-  },
-  {
    "sku": "7186",
    "nombre": "POCKET VI BLNG 3000K TRIAC",
    "ficha": "POCKET VI"
@@ -250,7 +245,6 @@
   "LAMPY DE PIE",
   "LOA",
   "LUKA",
-  "POCKET MODULO III BLBL 2CCT",
   "SINTRA SQ"
  ]
 }

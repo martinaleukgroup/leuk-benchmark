@@ -33,9 +33,9 @@ def resolver(v):
     if not isinstance(v, str): return v
     if v.startswith("assets/ficha/fotos/"):
         p = ref / v.split("?")[0]
-        return data_uri(p) or v
+        return data_uri(p, 700) or v
     if v in mapa:
-        return data_uri(ref / mapa[v], 1100) or v
+        return data_uri(ref / mapa[v], 1000) or v
     return v
 
 IMG_KEYS = re.compile(r"^(foto_url|dibujo_url|curva_[a-z]+_url)$")
@@ -53,6 +53,35 @@ for f in fichas:
 
 if out.exists(): shutil.rmtree(out)
 (out / "d").mkdir(parents=True)
+(out / "c").mkdir(parents=True)
+
+# Fotos candidatas de Drive (las deja ficha_fotos.py): para elegir la foto de cada hoja en el generador.
+FD = ref / "assets/ficha/fotos"
+try:
+    CAND = json.loads((FD / "candidatas.json").read_text(encoding="utf-8"))
+except Exception:
+    CAND = {}
+def mini(fid):
+    p = FD / "cand" / f"{fid}.webp"
+    return "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode() if p.exists() else None
+def foto_sku(f):
+    m = re.search(r"assets/ficha/fotos/(\d+)\.", f.get("foto_url") or "")
+    return m.group(1) if m else ""
+def candidatas_doc(fs):
+    hojas = []
+    for f in fs:
+        if f.get("tipo") or not f.get("sku"): continue
+        skus = [str(f["sku"])] + [str(c.get("sku")) for c in (f.get("colores") or []) if c.get("sku")]
+        skus = list(dict.fromkeys(skus))
+        cs, vistos = [], set()
+        for s_ in skus:
+            for c in CAND.get(s_, []):
+                if c["id"] in vistos: continue
+                vistos.add(c["id"])
+                cs.append({"id": c["id"], "sku": s_, "nombre": c["nombre"], "origen": c["origen"],
+                           "actual": bool(c.get("actual")) and s_ == foto_sku(f), "img": mini(c["id"])})
+        hojas.append({"titulo": f.get("titulo"), "sku": str(f["sku"]), "foto_sku": foto_sku(f), "cands": cs})
+    return hojas
 slug = lambda ag: re.sub(r"[^a-z0-9]+", "-", ag.lower()).strip("-")[:50] + "-" + hashlib.sha1(ag.encode()).hexdigest()[:6]
 indice = []
 for ag in sorted(docs, key=lambda s: s.lower()):
@@ -60,8 +89,11 @@ for ag in sorted(docs, key=lambda s: s.lower()):
     s = slug(ag)
     (out / "d" / f"{s}.json").write_text(json.dumps(recorrer(fs), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     skus = sorted({x for f in fs for x in (f.get("skus") or [f.get("sku")]) if x})
+    hojas = candidatas_doc(fs)
+    (out / "c" / f"{s}.json").write_text(json.dumps(hojas, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     indice.append({"ag": ag, "f": s, "v": fs[0].get("vertical", ""), "l": fs[0].get("linea", ""), "n": len(fs),
-                   "skus": skus, "sinfoto": any(not f.get("foto_url") and not f.get("items") for f in fs)})
+                   "skus": skus, "sinfoto": any(not f.get("foto_url") and not f.get("items") for f in fs),
+                   "varias": sum(1 for h in hojas if len(h["cands"]) > 1)})
 (out / "indice.json").write_text(json.dumps({"etiqueta": etiqueta, "cambiadas": cambiadas, "docs": indice}, ensure_ascii=False), encoding="utf-8")
 
 shutil.copy(Path(__file__).parent / "index.html", out / "index.html")

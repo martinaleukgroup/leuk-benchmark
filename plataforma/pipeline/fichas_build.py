@@ -1284,6 +1284,11 @@ def main():
     except Exception:
         FOTO_VER = {}
 
+    def foto_rel(s):
+        """WebP liviana si está (la deja ficha_fotos.py), si no el PNG."""
+        ext = "webp" if (FOTOS_DIR / f"{s}.webp").exists() else "png"
+        return f"assets/ficha/fotos/{s}.{ext}" + (f"?v={FOTO_VER[s]}" if FOTO_VER.get(s) else "")
+
     def mejor_foto(f):
         sku = str(f["sku"])
         if sku in FOTO_OVERRIDE:
@@ -1291,7 +1296,7 @@ def main():
         # probar la SKU representativa y luego cualquier variante de color
         for s in [sku] + [str(x) for x in (f.get("skus") or [])]:
             if (FOTOS_DIR / f"{s}.png").exists():   # foto de la carpeta > foto del benchmark
-                return f"assets/ficha/fotos/{s}.png" + (f"?v={FOTO_VER[s]}" if FOTO_VER.get(s) else "")
+                return foto_rel(s)
         return photo.get(sku)
 
     # Fotos con mucho aire alrededor del producto: se agrandan dentro del recuadro (la
@@ -1311,8 +1316,7 @@ def main():
         for c in cols:
             s = str(c.get("sku") or "")
             if s and (FOTOS_DIR / f"{s}.png").exists():
-                out.append({"sku": s, "foto_url": f"assets/ficha/fotos/{s}.png"
-                            + (f"?v={FOTO_VER[s]}" if FOTO_VER.get(s) else "")})
+                out.append({"sku": s, "foto_url": foto_rel(s)})
         return out if len(out) > 1 else []
 
     con_foto = de_drive = 0

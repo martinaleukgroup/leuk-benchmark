@@ -1,5 +1,7 @@
 /* ============================================================================
-   STOCK DE MATERIALES (materiales.js) — cuatro contadores · prefijo mt-
+   STOCK DE MATERIALES (materiales.js) — prefijo mt-
+   Arriba tres tarjetas parejas (Linternas, Exhibidores, Valijas); abajo, a lo ancho,
+   Merch y Tarjetones agrupados por tipo. Cada fila: nombre a la izquierda, contador a la derecha.
    ========================================================================== */
 .mt-btn{border:1px solid var(--olive-soft);background:var(--card);color:var(--olive);padding:9px 14px;border-radius:10px;font-size:13.5px;
   cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body)}
@@ -7,53 +9,62 @@
 .mt-btn .msi{font-size:18px}
 .mt-nota{font-size:13px;color:var(--ok);opacity:0;transition:opacity .2s}
 .mt-nota.on{opacity:1}
-
-.mt-conts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;max-width:760px}
-@media(min-width:1280px){.mt-conts{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}}
-.mt-conts{align-items:start}
-.mt-tot{margin-left:auto;font-size:12px;font-weight:600;color:var(--gray-soft)}
-.mt-cont-sub{gap:10px;padding-bottom:16px}
-.mt-subs{align-self:stretch;display:flex;flex-direction:column;gap:10px}
-.mt-ancha{grid-column:1/-1}
-.mt-ancha .mt-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));column-gap:32px;row-gap:10px}
-.mt-ancha .mt-sub-nom{font-size:14px;font-weight:600}
-.mt-sub{display:flex;align-items:center;gap:10px;align-self:stretch;padding-top:10px;border-top:1px solid var(--line)}
-.mt-sub-nom{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:15px}
-.mt-sub-nom .mt-tag{align-self:flex-start}
-.mt-sub-nom small{font-size:11.5px;font-weight:600;color:var(--gray-soft)}
-.mt-sub-nom:hover small{color:var(--olive);text-decoration:underline}
-.mt-sub-nom:focus-visible{outline:2px solid var(--olive-mid);outline-offset:2px;border-radius:6px}
-.mt-sub .mt-step button{width:42px;height:48px;font-size:22px}
-.mt-sub .mt-cant{width:60px;height:48px;font-size:26px}
-.mt-cont{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 10px;
-  display:flex;flex-direction:column;align-items:center;gap:14px}
-.mt-cont.rep{border-color:var(--no-line);background:linear-gradient(var(--no-bg),var(--card) 70%)}
-.mt-cont h2{margin:0;font-size:16px;display:flex;align-items:center;gap:7px;align-self:stretch}
-.mt-cont h2 .msi{font-size:20px}
-.mt-cont h2 .mt-tag{margin-left:auto}
-.mt-tag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--olive-pale);color:var(--gray);font-weight:600}
+.mt-tag{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--olive-pale);color:var(--gray);font-weight:600;white-space:nowrap}
 .mt-tag.no{background:var(--no-bg);color:var(--no)}
 
-.mt-step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
-.mt-step button{width:56px;height:64px;border:0;background:transparent;font-size:28px;line-height:1;color:var(--olive);cursor:pointer;
+/* ---- Grilla ---- */
+.mt-conts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px;max-width:1180px}
+.mt-ancha{grid-column:1/-1}
+.mt-cont{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 16px;
+  display:flex;flex-direction:column;gap:14px;min-width:0}
+.mt-cont h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.mt-cont h2 .msi{font-size:20px;color:var(--gray)}
+.mt-cont h2 .mt-tag{margin-left:auto}
+.mt-tot{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--gray-soft)}
+
+/* ---- Contador ---- */
+.mt-step{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.mt-step button{width:48px;height:56px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--olive);cursor:pointer;
   font-family:var(--font-body);touch-action:manipulation;user-select:none}
 .mt-step button:hover{background:var(--olive-pale)}
 .mt-step button:active{background:var(--olive-soft)}
 .mt-step button:disabled{color:var(--olive-soft);cursor:default;background:transparent}
-.mt-cant{width:96px;height:64px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;
-  font-family:var(--font-title);font-size:36px;font-weight:700;color:var(--ink);background:transparent;outline:none;padding:0}
+.mt-cant{width:84px;height:56px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;
+  font-family:var(--font-title);font-size:30px;font-weight:700;color:var(--ink);background:transparent;outline:none;padding:0;
+  font-variant-numeric:tabular-nums}
 .mt-cant:focus{background:var(--olive-pale)}
-.mt-cant::placeholder{color:var(--olive-soft)}
+.mt-cant::placeholder{color:var(--olive-soft);font-weight:500}
 
-.mt-ver{border:0;background:transparent;font-family:var(--font-body);font-size:12px;color:var(--gray-soft);cursor:pointer;
-  align-self:stretch;display:flex;justify-content:space-between;gap:8px;padding:8px 2px 2px;border-top:1px solid var(--line);text-align:left}
-.mt-ver-l{color:var(--gray);font-weight:600;white-space:nowrap;margin-left:auto}
-.mt-ver:hover .mt-ver-l{color:var(--olive);text-decoration:underline}
+/* Tarjeta de un solo número */
+.mt-uno .mt-step{align-self:center;margin:6px 0}
+.mt-uno.rep{border-color:var(--no-line);background:linear-gradient(var(--no-bg),var(--card) 65%)}
+.mt-ver{margin-top:auto;border:0;border-top:1px solid var(--line);background:transparent;font-family:var(--font-body);font-size:12px;
+  color:var(--gray-soft);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0 0;text-align:left}
+.mt-ver-l{color:var(--gray);font-weight:600;white-space:nowrap}
+.mt-ver:hover .mt-ver-l{color:var(--olive);text-decoration:underline;text-underline-offset:3px}
+
+/* Tarjeta con varios: filas */
+.mt-grupos{display:flex;flex-direction:column;gap:14px}
+.mt-ancha .mt-grupos{display:block;columns:3 260px;column-gap:40px}
+.mt-gr{break-inside:avoid;margin-bottom:16px}
+.mt-gr:last-child{margin-bottom:0}
+.mt-gr h3{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-soft)}
+.mt-fila{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.mt-gr .mt-fila:last-child{border-bottom:0}
+.mt-fila.rep .mt-nom>span:first-child{color:var(--no)}
+.mt-fila.vieja .mt-nom>span:first-child{color:var(--gray-soft);font-style:italic}
+.mt-nom{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;font-weight:500;
+  color:var(--ink);line-height:1.3}
+.mt-nom:hover>span:first-child{text-decoration:underline;text-underline-offset:3px}
+.mt-nom:focus-visible{outline:2px solid var(--olive-mid);outline-offset:2px;border-radius:6px}
+.mt-fila .mt-step{border-radius:10px}
+.mt-fila .mt-step button{width:34px;height:36px;font-size:19px}
+.mt-fila .mt-cant{width:50px;height:36px;font-size:18px}
 
 .mt-vacio{text-align:center;padding:40px 16px;color:var(--gray)}
 .mt-vacio b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
 
-/* Panel de una categoría */
+/* ---- Panel de historial ---- */
 .mt-velo{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:40}
 .mt-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);z-index:41;
   box-shadow:-10px 0 40px rgba(0,0,0,.15);overflow-y:auto;padding:16px 22px 28px}
@@ -89,22 +100,18 @@
 .mt-dlg-campos{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .mt-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
+/* ---- Pantallas más chicas ---- */
+@media(max-width:1000px){
+  .mt-conts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mt-varios{grid-column:1/-1}
+}
 @media(max-width:640px){
-  .mt-conts{grid-template-columns:1fr 1fr;gap:10px}
-  .mt-cont{padding:14px 10px 8px;gap:10px}
-  .mt-cont h2{font-size:14px}
-  .mt-step button{width:38px;height:52px;font-size:24px}
-  .mt-cant{width:62px;height:52px;font-size:28px}
-  .mt-ver{flex-direction:column;gap:2px}
-  .mt-ver-l{margin-left:0}
-  .mt-sub{flex-direction:column;align-items:stretch;gap:6px}
-  .mt-sub-nom{flex-direction:row;align-items:center;gap:6px}
-  .mt-sub .mt-step{align-self:center}
-  .mt-sub .mt-step button{width:38px;height:46px}
-  .mt-sub .mt-cant{width:56px;height:46px}
-  .mt-tot{display:none}
-  .mt-ancha .mt-sub{flex-direction:row;align-items:center}
-  .mt-ancha .mt-sub-nom{flex-direction:column;align-items:flex-start;gap:2px;font-size:13.5px}
+  .mt-conts{gap:10px}
+  .mt-cont{padding:14px 14px 12px;gap:10px}
+  .mt-uno .mt-step button{width:38px;height:50px;font-size:22px}
+  .mt-uno .mt-cant{width:60px;height:50px;font-size:26px}
+  .mt-ver{flex-direction:column;align-items:flex-start;gap:2px}
+  .mt-ancha .mt-grupos{columns:1}
   .mt-panel{padding:12px 16px 28px}
   .mt-dos{grid-template-columns:1fr}
 }

@@ -34,33 +34,38 @@
   // la tarjeta antes de dividirla: si quedó un número cargado ahí, aparece como
   // "Sin dividir" hasta que lo dejen en 0 (2026-12-03: Valijas y Merch).
   const TARJETAS = [
+    // subs: [clave, nombre en pantalla, grupo dentro de la tarjeta, nombre completo (panel y Excel)]
     { g: "linternas", t: "Linternas", ic: "flashlight_on", subs: [["linternas"]] },
-    { g: "valijas", t: "Valijas", ic: "luggage", pre: "Valijas ", vieja: "valijas", subs: [
-      ["valijas_numa", "Numa"], ["valijas_pocket", "Pocket"]] },
     { g: "exhibidores", t: "Exhibidores", ic: "storefront", subs: [["exhibidores"]] },
-    { g: "merch", t: "Merch", ic: "redeem", vieja: "merch", subs: [
-      ["merch_bolsas_leuk_grises", "Bolsas Leuk Iluminación - Grises"],
-      ["merch_bolsas_leuk_negras", "Bolsas Leuk Iluminación - Negras"],
-      ["merch_bolsas_esseci", "Bolsas Esse-Ci"],
-      ["merch_lapices_leuk", "Lápices Leuk Iluminación"],
-      ["merch_lapices_group_esseci", "Lápices Leuk Group + Esse-Ci"],
-      ["merch_lapiceras_group_esseci", "Lapiceras Leuk Group + Esse-Ci"],
-      ["merch_lapiceras_leuk", "Lapiceras Leuk Iluminación"],
-      ["merch_pantoneras_leuk", "Pantoneras Leuk Iluminación"],
-      ["merch_juegos_leuk", "Juegos de mesa Leuk Iluminación"],
-      ["merch_anotadores_leuk", "Anotadores Leuk Iluminación"],
-      ["merch_anotadores_experience", "Anotadores Leuk Experience"]] },
-    { g: "tarjetones", t: "Tarjetones", ic: "style", pre: "Tarjetón ", subs: [
-      ["tarj_cielo", "Cielo"], ["tarj_fieltro", "Fieltro"],
-      ["tarj_pocket_1", "Colección Pocket I"], ["tarj_pocket_2", "Colección Pocket II"],
-      ["tarj_polar", "Colección Polar"],
-      ["tarj_foa_1", "Casa FOA I"], ["tarj_foa_2", "Casa FOA II"], ["tarj_foa_3", "Casa FOA III"]] },
+    { g: "valijas", t: "Valijas", ic: "luggage", total: true, vieja: "valijas", subs: [
+      ["valijas_numa", "Numa", "", "Valijas Numa"], ["valijas_pocket", "Pocket", "", "Valijas Pocket"]] },
+    { g: "merch", t: "Merch", ic: "redeem", ancha: true, vieja: "merch", subs: [
+      ["merch_bolsas_leuk_grises", "Leuk Iluminación · Grises", "Bolsas", "Bolsas Leuk Iluminación - Grises"],
+      ["merch_bolsas_leuk_negras", "Leuk Iluminación · Negras", "Bolsas", "Bolsas Leuk Iluminación - Negras"],
+      ["merch_bolsas_esseci", "Esse-Ci", "Bolsas", "Bolsas Esse-Ci"],
+      ["merch_lapices_leuk", "Leuk Iluminación", "Lápices", "Lápices Leuk Iluminación"],
+      ["merch_lapices_group_esseci", "Leuk Group + Esse-Ci", "Lápices", "Lápices Leuk Group + Esse-Ci"],
+      ["merch_lapiceras_leuk", "Leuk Iluminación", "Lapiceras", "Lapiceras Leuk Iluminación"],
+      ["merch_lapiceras_group_esseci", "Leuk Group + Esse-Ci", "Lapiceras", "Lapiceras Leuk Group + Esse-Ci"],
+      ["merch_anotadores_leuk", "Leuk Iluminación", "Anotadores", "Anotadores Leuk Iluminación"],
+      ["merch_anotadores_experience", "Leuk Experience", "Anotadores", "Anotadores Leuk Experience"],
+      ["merch_pantoneras_leuk", "Pantoneras", "Otros · Leuk Iluminación", "Pantoneras Leuk Iluminación"],
+      ["merch_juegos_leuk", "Juegos de mesa", "Otros · Leuk Iluminación", "Juegos de mesa Leuk Iluminación"]] },
+    { g: "tarjetones", t: "Tarjetones", ic: "style", ancha: true, subs: [
+      ["tarj_cielo", "Cielo", "Colecciones", "Tarjetón Cielo"],
+      ["tarj_fieltro", "Fieltro", "Colecciones", "Tarjetón Fieltro"],
+      ["tarj_pocket_1", "Pocket I", "Colecciones", "Tarjetón Colección Pocket I"],
+      ["tarj_pocket_2", "Pocket II", "Colecciones", "Tarjetón Colección Pocket II"],
+      ["tarj_polar", "Polar", "Colecciones", "Tarjetón Colección Polar"],
+      ["tarj_foa_1", "Casa FOA I", "Casa FOA", "Tarjetón Casa FOA I"],
+      ["tarj_foa_2", "Casa FOA II", "Casa FOA", "Tarjetón Casa FOA II"],
+      ["tarj_foa_3", "Casa FOA III", "Casa FOA", "Tarjetón Casa FOA III"]] },
   ];
   TARJETAS.forEach(t => { t.cats = t.subs.map(x => x[0]); });
   const CATS = [], CAT = {};
   TARJETAS.forEach(t => {
-    t.subs.forEach(([k, sn]) => CATS.push({ k, s: sn, t: sn ? (t.pre || "") + sn : t.t, ic: t.ic, g: t.t }));
-    if (t.vieja) CAT[t.vieja] = { k: t.vieja, s: "Sin dividir", t: `${t.t} (sin dividir)`, ic: t.ic, g: t.t, vieja: true };
+    t.subs.forEach(([k, sn, gr, completo]) => CATS.push({ k, s: sn || t.t, gr: gr || "", t: completo || t.t, ic: t.ic, g: t.t }));
+    if (t.vieja) CAT[t.vieja] = { k: t.vieja, s: "Sin dividir", gr: "", t: `${t.t} (sin dividir)`, ic: t.ic, g: t.t, vieja: true };
   });
   CATS.forEach(c => { CAT[c.k] = c; });
   const viejaVisible = k => { const c = calcular(k); return !c.nuevo && c.stock !== 0; };
@@ -132,7 +137,7 @@
     caja().innerHTML = `
       <header class="mh">
         <div class="mh-top">
-          <div class="mh-tit"><h1>Stock de materiales</h1><p class="mh-sub">Tocá − o +, o escribí el número. Se guarda solo.</p></div>
+          <div class="mh-tit"><h1>Stock de materiales</h1><p class="mh-sub">Tocá − o +, o escribí el número: se guarda solo. Tocá un nombre para ver su historial.</p></div>
           <div class="mh-acc"><span class="mt-nota" role="status"></span>
             <button class="mt-btn" data-a="excel"><span class="msi">table_chart</span> Descargar Excel</button></div>
         </div>
@@ -151,24 +156,31 @@
     return (u ? `Último cambio: ${fecha(u.fecha)}${u.autor ? ` · ${esc(u.autor.split(" ")[0])}` : ""}` : mostrar(cat) == null ? "Escribí cuántas hay" : "") +
       (it && it.minimo != null ? ` · mín. ${n(it.minimo)}` : ""); };
 
+  function fila(c) {
+    const k = CAT[c], rep = aReponer(c);
+    return `<div class="mt-fila${rep ? " rep" : ""}${k.vieja ? " vieja" : ""}">
+      <button class="mt-nom" data-a="abrir" data-cat="${c}" title="Ver el historial de ${esc(k.t)}">
+        <span>${esc(k.s)}</span>${rep ? `<span class="mt-tag no">Reponer</span>` : ""}</button>
+      ${stepper(k, mostrar(c))}</div>`;
+  }
   function tarjeta(t) {
     const cats = catsDe(t);
     const rep = cats.some(aReponer);
-    if (cats.length === 1) {                        // un solo número
+    if (cats.length === 1) {                        // un solo número, grande
       const k = CAT[cats[0]];
-      return `<article class="mt-cont${rep ? " rep" : ""}" data-g="${t.g}">
+      return `<article class="mt-cont mt-uno${rep ? " rep" : ""}" data-g="${t.g}">
         <h2><span class="msi">${t.ic}</span>${t.t}${rep ? `<span class="mt-tag no">Reponer</span>` : ""}</h2>
         ${stepper(k, mostrar(k.k))}
-        <button class="mt-ver" data-a="abrir" data-cat="${k.k}">${ultimoTxt(k.k)}<span class="mt-ver-l">Ver cambios ›</span></button>
+        <button class="mt-ver" data-a="abrir" data-cat="${k.k}"><span>${ultimoTxt(k.k)}</span><span class="mt-ver-l">Historial ›</span></button>
       </article>`;
     }
-    const tot = cats.reduce((s, c) => s + (mostrar(c) || 0), 0);
-    return `<article class="mt-cont mt-cont-sub${cats.length > 3 ? " mt-ancha" : ""}${rep ? " rep" : ""}" data-g="${t.g}">
-      <h2><span class="msi">${t.ic}</span>${t.t}<span class="mt-tot">${n(tot)} en total</span></h2>
-      <div class="mt-subs">${cats.map(c => { const k = CAT[c];
-        return `<div class="mt-sub${aReponer(c) ? " rep" : ""}">
-          <button class="mt-sub-nom" data-a="abrir" data-cat="${c}" title="Ver cambios de ${esc(k.t)}">${k.s}${aReponer(c) ? `<span class="mt-tag no">Reponer</span>` : ""}<small>Ver cambios ›</small></button>
-          ${stepper(k, mostrar(c))}</div>`; }).join("")}</div>
+    // varios: una lista; si tienen grupo, un bloque por grupo
+    const grupos = [];
+    cats.forEach(c => { const gr = CAT[c].gr; let b = grupos.find(x => x.gr === gr); if (!b) grupos.push(b = { gr, cats: [] }); b.cats.push(c); });
+    const tot = t.total ? cats.reduce((s, c) => s + (mostrar(c) || 0), 0) : null;
+    return `<article class="mt-cont mt-varios${t.ancha ? " mt-ancha" : ""}" data-g="${t.g}">
+      <h2><span class="msi">${t.ic}</span>${t.t}${tot != null ? `<span class="mt-tot">${n(tot)} en total</span>` : ""}</h2>
+      <div class="mt-grupos">${grupos.map(b => `<section class="mt-gr">${b.gr ? `<h3>${esc(b.gr)}</h3>` : ""}${b.cats.map(fila).join("")}</section>`).join("")}</div>
     </article>`;
   }
   function repintar(cat) {

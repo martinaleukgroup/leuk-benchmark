@@ -2818,10 +2818,11 @@
       "Escribí <b>@</b> en un comentario o en un paso del checklist para <b>mencionar</b> a alguien del equipo.",
       "El número al lado de <b>Tareas</b> en el menú son las tuyas que vencen hoy o ya vencieron, más las menciones nuevas."] },
     { t: "Stock de materiales", ic: "luggage", pages: ["materiales"], pasos: [
-      "Cada <b>ítem</b> (una linterna, una valija, un exhibidor, una remera…) tiene su categoría, marca, ubicación y, si querés, un <b>stock mínimo</b>: cuando baja de ahí aparece <b>Reponer</b>.",
-      "El stock se calcula solo con los movimientos: <b>＋ Ingreso</b> suma, <b>− Salida</b> resta (anotá para qué evento, distribuidor o cliente) y <b>Conteo</b> fija lo que contaste físicamente.",
-      "Si un conteo no coincide con lo anotado, queda registrada la diferencia en el historial del ítem.",
-      "Tocá un ítem para ver sus movimientos, editarlo o archivarlo. Con <b>⋯ Más → Descargar Excel</b> bajás el stock y todos los movimientos."] },
+      "Cada ítem tiene su número a la derecha: tocá <b>−</b> o <b>+</b> para restar o sumar, o tocá el número y escribí cuántos hay. <b>Se guarda solo.</b>",
+      "Para sumar un ítem, escribilo en <b>＋ Agregar a…</b> al final de su categoría y tocá Enter.",
+      "Si le ponés un <b>stock mínimo</b>, la fila se pinta de rojo con <b>Reponer</b> cuando llega a ese número.",
+      "Tocá el nombre de un ítem para editar marca, ubicación y mínimo, ver el historial de cambios o anotar una salida con detalle (a qué evento, distribuidor o cliente fue).",
+      "Con <b>⋯ Más → Descargar Excel</b> bajás el stock y todos los cambios."] },
     { t: "Acciones", ic: "campaign", pages: ["acciones"], pasos: [
       "Creá una acción con <b>＋ Nueva acción</b>: tipo, socio, fechas y responsable.",
       "Movela de estado a medida que avanza: <b>idea → evaluación → negociación → aprobada → en curso → finalizada</b>. Cada cambio queda en la línea de tiempo.",

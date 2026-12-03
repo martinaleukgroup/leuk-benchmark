@@ -67,7 +67,7 @@
   }
   async function pedir(ruta, metodo, cuerpo) {
     try {
-      const r = await fetch(url(ruta), { method: metodo, headers: head({ Prefer: "return=representation" }), body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+      const r = await fetch(url(ruta), { method: metodo, keepalive: true, headers: head({ Prefer: "return=representation" }), body: cuerpo ? JSON.stringify(cuerpo) : undefined });
       if (!r.ok) return null;
       const j = await r.json();
       return Array.isArray(j) ? j : [j];
@@ -87,7 +87,7 @@
     });
     return { stock: s, contado, ultConteo, hist, nuevo: !movs.length };
   }
-  const reponer = (it, c) => it.minimo != null && c.contado && c.stock <= it.minimo;
+  const reponer = (it, c) => it.minimo != null && !c.nuevo && c.stock <= it.minimo;
 
   /* ---- Filtros ---- */
   function visibles() {
@@ -100,7 +100,7 @@
     return visibles().filter(it => !CAT_F || it.categoria === CAT_F).filter(it => {
       if (!FILTRO) return true;
       const c = calcular(it.id);
-      return FILTRO === "reponer" ? reponer(it, c) : FILTRO === "sincontar" ? !c.contado : true;
+      return FILTRO === "reponer" ? reponer(it, c) : FILTRO === "sincontar" ? c.nuevo : true;
     });
   }
 
@@ -129,6 +129,7 @@
           </select>
         </div>
         <div class="mh-chips mt-chips"></div>
+        <span class="mt-nota" role="status"></span>
       </div>
       <div class="mt-cuerpo"></div>
       <div class="mt-panel-wrap"></div>`;
@@ -142,14 +143,14 @@
     const calcs = vis.map(it => [it, calcular(it.id)]);
     const unidades = calcs.reduce((s, [, x]) => s + Math.max(0, x.stock), 0);
     const nRep = calcs.filter(([it, x]) => reponer(it, x)).length;
-    const nSin = calcs.filter(([, x]) => !x.contado).length;
+    const nSin = calcs.filter(([, x]) => x.nuevo).length;
     const kpi = (k, v, t, cls) => `<button class="mh-kpi${FILTRO === k ? " on" : ""}" data-a="kpi" data-k="${k}">
       <b class="${v ? cls || "" : "cero"}">${n(v)}</b><span>${t}</span></button>`;
     c.querySelector(".mt-kpis").innerHTML = VER_ARCH ? "" :
       kpi("", vis.length, vis.length === 1 ? "ítem" : "ítems") +
       `<div class="mh-kpi"><b class="${unidades ? "" : "cero"}">${n(unidades)}</b><span>unidades en stock</span></div>` +
       kpi("reponer", nRep, "para reponer", "no") +
-      kpi("sincontar", nSin, "sin contar todavía", "warn");
+      kpi("sincontar", nSin, "sin cantidad cargada", "warn");
     c.querySelector(".mt-chips").innerHTML = [{ k: "", t: "Todo" }].concat(CATS).map(x => {
       const cant = vis.filter(it => !x.k || it.categoria === x.k).length;
       return `<button class="mt-chip${CAT_F === x.k ? " on" : ""}" data-a="cat" data-k="${x.k}">${x.ic ? `<span class="msi">${x.ic}</span>` : ""}${x.t} <span class="c">${cant}</span></button>`;
@@ -158,26 +159,78 @@
     c.querySelector('[data-a="nuevo"]').classList.toggle("hidden", VER_ARCH);
   }
 
-  function tarjeta(it) {
-    const c = calcular(it.id);
-    const rep = reponer(it, c);
+  // Cantidad que se ve: lo que se está tocando (aún sin guardar) o el stock calculado.
+  const mostrar = id => { if (PEND[id] != null) return PEND[id]; const c = calcular(id); return c.nuevo ? null : c.stock; };
+
+  function fila(it) {
+    const v = mostrar(it.id);
+    const rep = it.minimo != null && v != null && v <= it.minimo;
     const meta = [MARCAS[it.marca] || "", it.ubicacion ? `<span class="msi">location_on</span>${esc(it.ubicacion)}` : ""].filter(Boolean).join(" · ");
-    const estado = !c.contado ? `<span class="mt-tag warn">Sin contar</span>`
-      : rep ? `<span class="mt-tag no">Reponer</span>` : "";
-    return `<article class="mt-card${rep ? " rep" : ""}${ABIERTO === it.id ? " on" : ""}" data-id="${it.id}">
-      <button class="mt-card-cab" data-a="abrir" data-id="${it.id}">
-        <span class="mt-card-tit">${esc(it.nombre) || "<i>Sin nombre</i>"}</span>
-        <span class="mt-card-meta">${meta}</span>
-        <span class="mt-num"><b class="${c.contado ? "" : "gris"}">${c.contado || !c.nuevo ? n(c.stock) : "—"}</b>
-          <span>${it.minimo != null ? `mín. ${n(it.minimo)}` : "unidades"}</span></span>
-        <span class="mt-card-est">${estado}${c.ultConteo ? `<span class="mt-ult">Contado el ${fecha(c.ultConteo)}</span>` : ""}</span>
-      </button>
-      ${it.activo ? `<div class="mt-card-acc">
-        <button data-a="mov" data-t="ingreso" data-id="${it.id}" title="Registrar un ingreso">＋ Ingreso</button>
-        <button data-a="mov" data-t="salida" data-id="${it.id}" title="Registrar una salida">− Salida</button>
-        <button data-a="mov" data-t="conteo" data-id="${it.id}" title="Anotar cuántos hay después de contarlos">Conteo</button>
-      </div>` : ""}
-    </article>`;
+    return `<div class="mt-fila${rep ? " rep" : ""}${ABIERTO === it.id ? " on" : ""}" data-id="${it.id}">
+      <button class="mt-fila-nom" data-a="abrir" data-id="${it.id}" title="Ver movimientos y datos">
+        <span>${esc(it.nombre) || "<i>Sin nombre</i>"}</span><small>${meta}</small></button>
+      <span class="mt-fila-est">${rep ? `<span class="mt-tag no">Reponer</span>` : ""}${it.minimo != null ? `<small>mín. ${n(it.minimo)}</small>` : ""}</span>
+      ${it.activo ? `<div class="mt-step">
+        <button data-a="menos" data-id="${it.id}" aria-label="Restar uno"${v === 0 ? " disabled" : ""}>−</button>
+        <input class="mt-cant" data-id="${it.id}" type="text" inputmode="numeric" pattern="[0-9]*" value="${v == null ? "" : v}" placeholder="?" aria-label="Cantidad de ${esc(it.nombre)}">
+        <button data-a="mas" data-id="${it.id}" aria-label="Sumar uno">+</button>
+      </div>` : `<b class="mt-fila-num">${v == null ? "—" : n(v)}</b>`}
+    </div>`;
+  }
+  function repintarFila(id) {
+    const el = caja().querySelector(`.mt-fila[data-id="${id}"]`);
+    const it = ITEMS.find(x => x.id === id);
+    if (el && it) el.outerHTML = fila(it);
+    pintarBarra();
+  }
+
+  /* ---- Tocar − / + : se junta lo que se toca y se guarda solo a los segundos ---- */
+  const PEND = {}, TIMER = {};
+  function tocar(id, d) {
+    const base = mostrar(id);
+    PEND[id] = Math.max(0, (base == null ? 0 : base) + d);
+    repintarFila(id);
+    clearTimeout(TIMER[id]);
+    TIMER[id] = setTimeout(() => volcar(id), 1500);
+  }
+  async function volcar(id) {
+    clearTimeout(TIMER[id]);
+    if (PEND[id] == null) return;
+    const meta = PEND[id]; delete PEND[id];
+    const c = calcular(id);
+    let ok = true;
+    if (c.nuevo) ok = await guardarMov(id, { tipo: "conteo", cantidad: meta });
+    else if (meta !== c.stock) ok = await guardarMov(id, { tipo: meta > c.stock ? "ingreso" : "salida", cantidad: Math.abs(meta - c.stock) });
+    if (!ok) { lkAviso("No se pudo guardar el cambio. Probá de nuevo."); }
+    else nota("Guardado");
+    repintarFila(id);
+    if (ABIERTO === id) pintarPanel();
+  }
+  const volcarTodo = () => Object.keys(PEND).forEach(volcar);
+  async function fijar(id, txt) {
+    clearTimeout(TIMER[id]); delete PEND[id];
+    const v = parseInt(String(txt).replace(/\D/g, ""), 10);
+    const c = calcular(id);
+    if (isNaN(v) || (!c.nuevo && v === c.stock)) { repintarFila(id); return; }
+    if (!(await guardarMov(id, { tipo: "conteo", cantidad: v }))) lkAviso("No se pudo guardar. Probá de nuevo.");
+    else nota("Guardado");
+    repintarFila(id);
+    if (ABIERTO === id) pintarPanel();
+  }
+  let NOTA_T;
+  function nota(t) {
+    const el = caja() && caja().querySelector(".mt-nota"); if (!el) return;
+    el.textContent = "✓ " + t; el.classList.add("on");
+    clearTimeout(NOTA_T); NOTA_T = setTimeout(() => el.classList.remove("on"), 1800);
+  }
+
+  async function altaRapida(cat, nombre) {
+    nombre = nombre.trim(); if (!nombre) return;
+    const it = await pedir("materiales", "POST", { nombre, categoria: cat, marca: MARCA_F || "leuk", autor_email: yo() });
+    if (!it) { lkAviso("No se pudo agregar el ítem."); return; }
+    ITEMS.push(it[0]);
+    pintarBarra(); pintarCuerpo();
+    const inp = caja().querySelector(`.mt-cant[data-id="${it[0].id}"]`); if (inp) inp.focus();
   }
 
   function pintarCuerpo() {
@@ -186,22 +239,17 @@
     if (ERROR === "sql") { cu.innerHTML = `<div class="mt-vacio"><b>Falta activar la sección en la base.</b><p>Hay que correr una vez el SQL <code>2026-12-03-stock-materiales.sql</code> en Supabase.</p></div>`; return; }
     if (ERROR && !CARGADO) { cu.innerHTML = `<div class="mt-vacio"><b>No se pudo cargar el stock.</b><p>Revisá la conexión y volvé a entrar.</p></div>`; return; }
     if (!CARGADO) { cu.innerHTML = `<div class="mt-vacio"><p>Cargando…</p></div>`; return; }
-    if (!ITEMS.some(it => it.activo) && !VER_ARCH) {
-      cu.innerHTML = `<div class="mt-vacio mt-arranque">
-        <b>Empezá cargando los ítems</b>
-        <ol><li>Tocá <b>＋ Nuevo ítem</b> por cada cosa distinta (ej. “Linterna Leuk negra”, “Valija de muestras”, “Taza Laftdren”). Si ya sabés cuántos hay, ponelo ahí mismo.</li>
-        <li>Si no sabés cuántos hay, contalos cuando puedas y anotalo con <b>Conteo</b>.</li>
-        <li>Desde ahí, anotá cada <b>Ingreso</b> y cada <b>Salida</b> (para qué evento, distribuidor o cliente). El stock se calcula solo.</li></ol>
-        <button class="btn-primary" data-a="nuevo">＋ Nuevo ítem</button></div>`;
-      return;
-    }
     const lista = filtrados();
-    if (!lista.length) { cu.innerHTML = `<div class="mt-vacio"><p>${VER_ARCH ? "No hay ítems archivados." : "Nada coincide con el filtro."}</p></div>`; return; }
-    cu.innerHTML = CATS.filter(k => lista.some(it => it.categoria === k.k)).map(k => {
-      const its = lista.filter(it => it.categoria === k.k);
-      return `<section class="mt-grupo"><h2><span class="msi">${k.ic}</span>${k.t} <span class="c">${its.length}</span></h2>
-        <div class="mt-grilla">${its.map(tarjeta).join("")}</div></section>`;
-    }).join("");
+    const filtrando = BUSCA || FILTRO || VER_ARCH;
+    const cats = CATS.filter(k => (!CAT_F || CAT_F === k.k) && (!filtrando || lista.some(it => it.categoria === k.k)));
+    if (!cats.length) { cu.innerHTML = `<div class="mt-vacio"><p>${VER_ARCH ? "No hay ítems archivados." : "Nada coincide con el filtro."}</p></div>`; return; }
+    cu.innerHTML = (!ITEMS.length ? `<p class="mt-ayuda">Escribí cada ítem en su categoría y tocá Enter. Después poné cuántos hay en el número de la derecha, o usá <b>−</b> y <b>+</b>. Se guarda solo.</p>` : "") +
+      cats.map(k => {
+        const its = lista.filter(it => it.categoria === k.k);
+        return `<section class="mt-grupo"><h2><span class="msi">${k.ic}</span>${k.t} <span class="c">${its.length}</span></h2>
+          <div class="mt-lista">${its.map(fila).join("")}
+          ${VER_ARCH ? "" : `<form class="mt-alta" data-cat="${k.k}"><input type="text" placeholder="＋ Agregar a ${k.t.toLowerCase()}…" aria-label="Agregar ítem a ${k.t}" enterkeyhint="done"></form>`}</div></section>`;
+      }).join("");
   }
 
   function pintarPanel() {
@@ -227,9 +275,9 @@
           <button class="mt-x" data-a="cerrar" aria-label="Cerrar">×</button></div>
         <div class="mt-p-stock"><b>${c.contado || !c.nuevo ? n(c.stock) : "—"}</b><span>en stock${c.ultConteo ? ` · contado el ${fecha(c.ultConteo)}` : " · todavía sin contar"}</span></div>
         ${it.activo ? `<div class="mt-card-acc mt-p-acc">
-          <button data-a="mov" data-t="ingreso" data-id="${it.id}">＋ Ingreso</button>
-          <button data-a="mov" data-t="salida" data-id="${it.id}">− Salida</button>
-          <button data-a="mov" data-t="conteo" data-id="${it.id}">Conteo</button></div>` : ""}
+          <button data-a="mov" data-t="salida" data-id="${it.id}">Salida con detalle</button>
+          <button data-a="mov" data-t="ingreso" data-id="${it.id}">Ingreso con detalle</button></div>
+          <p class="mt-p-nota">Para anotar a qué evento, distribuidor o cliente fue. Para sumar o restar rápido alcanza con − y +.</p>` : ""}
         <form class="mt-form" data-id="${it.id}">
           <label class="ancho">Nombre<input name="nombre" value="${esc(it.nombre)}" required></label>
           <label>Categoría<select name="categoria">${opt(Object.fromEntries(CATS.map(x => [x.k, x.t])), it.categoria)}</select></label>
@@ -241,7 +289,7 @@
             <button type="button" class="mt-btn" data-a="archivar" data-id="${it.id}">${it.activo ? "Archivar" : "Volver a activar"}</button></div>
         </form>
         <h3>Movimientos</h3>
-        ${hist ? `<ul class="mt-hist">${hist}</ul>` : `<p class="mt-nada">Todavía no hay movimientos. Empezá con un <b>Conteo</b>.</p>`}
+        ${hist ? `<ul class="mt-hist">${hist}</ul>` : `<p class="mt-nada">Todavía no hay movimientos.</p>`}
       </aside>`;
   }
 
@@ -270,9 +318,10 @@
       <label>Nombre<input name="nombre" required placeholder="Ej. Linterna Leuk negra"></label>
       <div class="mt-dos"><label>Categoría<select name="categoria">${opt(Object.fromEntries(CATS.map(x => [x.k, x.t])))}</select></label>
       <label>Marca<select name="marca">${Object.entries(MARCAS).map(([k, t]) => `<option value="${k}"${k === (MARCA_F || "leuk") ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <label>¿Cuántos hay? <small>(si no sabés, dejalo vacío)</small><input name="cantidad" type="number" min="0" inputmode="numeric"></label>
+      <details class="mt-mas-datos"><summary>Ubicación y stock mínimo (opcional)</summary>
       <div class="mt-dos"><label>Ubicación<input name="ubicacion" placeholder="Oficina, depósito…"></label>
-      <label>Stock mínimo<input name="minimo" type="number" min="0" inputmode="numeric" placeholder="Opcional"></label></div>
-      <label>¿Cuántos hay hoy? <small>(si no sabés, dejalo vacío y hacé el conteo después)</small><input name="cantidad" type="number" min="0" inputmode="numeric"></label>`, "Crear");
+      <label>Stock mínimo<input name="minimo" type="number" min="0" inputmode="numeric" placeholder="Avisa al llegar"></label></div></details>`, "Crear");
     if (!r || !r.nombre.trim()) return;
     const it = await pedir("materiales", "POST", {
       nombre: r.nombre.trim(), categoria: r.categoria, marca: r.marca, ubicacion: r.ubicacion.trim(),
@@ -347,6 +396,7 @@
       const b = ev.target.closest("[data-a]"); if (!b) return;
       const a = b.dataset.a;
       if (a !== "excel" && a !== "archivados") { const m = c.querySelector(".mh-mas[open]"); if (m) m.open = false; }
+      if (a === "mas" || a === "menos") { tocar(b.dataset.id, a === "mas" ? 1 : -1); return; }
       if (a === "nuevo") nuevoItem();
       else if (a === "kpi") { FILTRO = FILTRO === b.dataset.k ? "" : b.dataset.k; pintar(); }
       else if (a === "cat") { CAT_F = b.dataset.k; pintar(); }
@@ -374,10 +424,17 @@
     c.addEventListener("input", ev => {
       if (ev.target.classList.contains("mt-busca")) { BUSCA = ev.target.value; pintarBarra(); pintarCuerpo(); }
     });
+    c.addEventListener("focusin", ev => { if (ev.target.classList.contains("mt-cant")) ev.target.select(); });
+    c.addEventListener("keydown", ev => {
+      if (ev.target.classList.contains("mt-cant") && ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); }
+    });
     c.addEventListener("change", ev => {
+      if (ev.target.classList.contains("mt-cant")) { fijar(ev.target.dataset.id, ev.target.value); return; }
       if (ev.target.dataset.f === "marca") { MARCA_F = ev.target.value; pintarBarra(); pintarCuerpo(); }
     });
     c.addEventListener("submit", async ev => {
+      const al = ev.target.closest(".mt-alta");
+      if (al) { ev.preventDefault(); const inp = al.querySelector("input"); const v = inp.value; inp.value = ""; altaRapida(al.dataset.cat, v); return; }
       const f = ev.target.closest(".mt-form"); if (!f) return;
       ev.preventDefault();
       const it = ITEMS.find(x => x.id === f.dataset.id); if (!it) return;
@@ -388,6 +445,8 @@
       if (!r) { lkAviso("No se pudo guardar."); return; }
       Object.assign(it, r[0]); pintar(); migas();
     });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) volcarTodo(); });
+    window.addEventListener("pagehide", volcarTodo);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && ABIERTO && !document.querySelector(".lk-dlg")) { ABIERTO = null; pintar(); migas(); } });
   }
   function migas() {

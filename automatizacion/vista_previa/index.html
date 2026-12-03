@@ -54,6 +54,10 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
 .item .nf { font-family: var(--mono); font-size: 10px; color: var(--accent); flex: none; }
 .item[aria-current="true"] .nf { color: #fff; }
 .btn { font: 500 13px var(--sans); border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+#bfotos { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; padding: 7px 14px; }
+#ficha-stage .f-photo.elegible { cursor: pointer; position: relative; }
+#ficha-stage .f-photo.elegible::after { content: "Cambiar foto"; position: absolute; right: 8px; bottom: 8px; font: 600 11px var(--sans); background: var(--accent); color: #fff; border-radius: 4px; padding: 3px 8px; }
+.tip { font-size: 12px; background: var(--accent-soft); border-radius: 6px; padding: 8px 10px; line-height: 1.45; }
 .btn:focus-visible, .cand:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #fotos { max-width: 820px; margin: 0 auto 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
 #fotos .hoja { padding: 10px 0; border-top: 1px solid var(--line); }
@@ -86,6 +90,7 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
       <div class="ver" id="ver">Cargando…</div>
     </div>
     <div class="note">Vista previa de la rama en revisión. Nada de esto está publicado en la plataforma ni en Drive.</div>
+    <div class="tip">📷 Para cambiar una foto: abrí la ficha y tocá la foto de la hoja (o el botón azul "Elegir fotos").</div>
     <div id="cambios" hidden>
       <div class="lbl">Cambió en esta versión</div>
       <div class="chips" id="chips"></div>
@@ -95,7 +100,7 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
     <div id="lista" role="list"></div>
   </aside>
   <main>
-    <div class="bar"><h2 id="tit"></h2><span class="meta" id="meta"></span><span class="flag" id="flag" hidden>Sin foto de producto</span><button class="btn" id="bfotos" hidden>Elegir fotos</button></div>
+    <div class="bar"><h2 id="tit"></h2><span class="meta" id="meta"></span><span class="flag" id="flag" hidden>Sin foto de producto</span><button class="btn" id="bfotos" hidden>📷 Elegir fotos</button></div>
     <div id="fotos" hidden></div>
     <div id="zoomwrap"><div id="ficha-stage" class="f-host"><div class="empty">Elegí una ficha de la lista.</div></div></div>
   </main>
@@ -144,7 +149,7 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
       }, () => {});
     } catch (e) { DB = null; }
   })();
-  $("bfotos").onclick = () => { verFotos = !verFotos; $("bfotos").textContent = verFotos ? "Cerrar fotos" : "Elegir fotos"; pintarFotos(); };
+  $("bfotos").onclick = () => { verFotos = !verFotos; $("bfotos").textContent = verFotos ? "Cerrar fotos" : "📷 Elegir fotos"; pintarFotos(); };
   function pintarFotos() {
     const box = $("fotos"); box.hidden = !verFotos; if (!verFotos) return;
     const aviso = DB ? "Tocá la foto que quieras para cada hoja. Queda guardada acá y se ve en la ficha (en baja resolución). Cuando termines, avisame en el chat y la paso al generador."
@@ -158,7 +163,7 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
           ${c.img ? `<img src="${c.img}" alt="">` : `<div class="ph">Miniatura en la próxima corrida</div>`}
           <span class="tag">${tag}</span><span class="cn">${esc(c.nombre)}${c.origen === "arbol" ? " · carpeta del producto" : ""}</span></button>`;
       }).join("");
-      return `<div class="hoja"><div class="ht">${esc(h.titulo)} <span class="meta">SKU ${esc(h.sku)} · ${h.cands.length} foto${h.cands.length === 1 ? "" : "s"} en Drive</span>
+      return `<div class="hoja" data-hoja="${esc(h.sku)}"><div class="ht">${esc(h.titulo)} <span class="meta">SKU ${esc(h.sku)} · ${h.cands.length} foto${h.cands.length === 1 ? "" : "s"} en Drive</span>
         ${el && DB ? `<button class="btn" data-auto="${esc(h.sku)}">Volver a la automática</button>` : ""}</div>
         ${cs ? `<div class="cands">${cs}</div>` : `<div class="sin">No hay fotos de esta hoja en Drive.</div>`}</div>`;
     }).join("") : '<div class="aviso">Esta ficha no tiene hojas con foto para elegir.</div>');
@@ -182,8 +187,22 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
       const h = HOJAS.find(x => x.sku === String(f.sku)), c = h && h.cands.find(x => x.id === el.id);
       return c && c.img ? Object.assign({}, f, { foto_url: c.img, foto_zoom: undefined }) : f;
     });
-    $("ficha-stage").innerHTML = fs.map(window._fichaHTML).join("");
+    const htmls = fs.map(window._fichaHTML);
+    $("ficha-stage").innerHTML = htmls.join("");
     window.FichasDoc.autofit($("ficha-stage"));
+    // La foto de cada hoja de producto se puede tocar para elegir otra.
+    const pags = [...$("ficha-stage").querySelectorAll(".f-page")];
+    let i = 0;
+    FS.forEach((f, k) => {
+      const pg = pags[i]; i += Math.max(1, (htmls[k].match(/class="f-page[ "]/g) || []).length);
+      if (!pg || f.tipo || !f.sku) return;
+      const h = HOJAS.find(x => x.sku === String(f.sku));
+      const ph = pg.querySelector(".f-photo");
+      if (!h || !ph) return;
+      ph.classList.add("elegible");
+      ph.onclick = () => { verFotos = true; $("bfotos").textContent = "Cerrar fotos"; pintarFotos();
+        const el = $("fotos").querySelector(`[data-hoja="${CSS.escape(h.sku)}"]`); (el || $("fotos")).scrollIntoView({ behavior: "smooth", block: "start" }); };
+    });
   }
   function escala() {
     const disp = document.querySelector("main").clientWidth - 32;

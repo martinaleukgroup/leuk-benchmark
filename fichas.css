@@ -81,6 +81,8 @@
 .f-host .f-calado{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:9.6px}
 .f-host .f-cal-ic{width:20px;height:auto;flex:none;display:block}
 .f-host .f-calado-nota{font-size:8px;color:var(--gray);line-height:1.45;margin-top:6px}
+.f-host .f-comentarios{margin-top:6px}
+.f-host .f-comentarios .f-calado-nota{margin-top:1px}
 .f-host .f-pblock{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:center;margin-bottom:16px}
 /* aire debajo de la raya (igual al que hay entre el título y su línea) */
 .f-host .f-h + .f-pblock{margin-top:9px}

@@ -933,7 +933,9 @@ def split_accesorios(fichas):
         es_acc = (ag.upper().startswith(ACC_GRUPOS) and ag.upper() not in ACC_EXCLUIR
                   and fmt(f.get("subcat")).lower() == "accesorio")
         if _acc(f) and ag.upper() in ACC_SOLO_GRILLA:
-            es_acc = True
+            # Los módulos llevan su ficha con tabla; lentes y HONEY van a la grilla de
+            # accesorios al final (Dai, 03/12/2026).
+            es_acc = not re.search(r"\bM[OÓ]DULO\b", fmt(f.get("titulo")), re.I)
         if (ACC_TODOS and _acc(f) and ag in con_productos and ag.upper() not in ACC_EXCLUIR
                 and not ag.upper().startswith(ACC_NO_TOCAR) and not es_union(f)):
             es_acc = True

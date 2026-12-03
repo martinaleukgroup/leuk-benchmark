@@ -823,9 +823,24 @@ def build_acc_page(ag, accs):
         "titulo": ag,
         "agrupacion": ag,
         "linea": (f"{vert} | ACCESORIOS" if vert else "ACCESORIOS").upper(),
-        "items": [{"foto_url": a.get("foto_url") or "", "lineas": acc_lineas(a)} for a in accs],
+        "items": [it for a in accs for it in acc_items(a)],
         "filas": [], "colores": [], "assets": {},
     }
+
+
+def acc_items(a):
+    """Un recuadro por color cuando cada color tiene su foto (Dai, 03/12/2026: el kit blanco y
+    el negro se muestran los dos). Si hay una sola foto, un recuadro con todos los SKU."""
+    lineas = acc_lineas(a)
+    fc = a.get("fotos_color") or []
+    if len(fc) > 1:
+        por_sku = {str(l["sku"]): l for l in lineas}
+        items = [{"foto_url": x["foto_url"], "lineas": [por_sku[x["sku"]]]} for x in fc if x["sku"] in por_sku]
+        resto = [l for l in lineas if str(l["sku"]) not in {x["sku"] for x in fc}]
+        if resto:
+            items.append({"foto_url": a.get("foto_url") or "", "lineas": resto})
+        return items
+    return [{"foto_url": a.get("foto_url") or "", "lineas": lineas}]
 
 
 # Mismo producto en otro largo = misma hoja (Dai, 02/12/2026: "los rieles de 1/2/3 metros,

@@ -26,20 +26,20 @@
     box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
-  // Tamaño de la grilla de accesorios según cuántos hay, para que las fotos llenen la hoja
-  // (Dai, 02/12/2026: "los accesorios se vean más grandes"). Alto útil de la hoja ≈ 880 px.
-  function accLayout(n) {
-    const cols = n === 1 ? 1 : ((n <= 2 || n === 4) ? 2 : (n <= 12 ? 3 : 4));
-    const filas = Math.max(1, Math.ceil(n / cols));
-    const alto = Math.min(n === 1 ? 520 : 300, Math.floor((860 - (filas - 1) * 22) / filas));
-    const cap = n > 12 ? 30 : 38;
-    return `grid-template-columns:repeat(${cols},minmax(0,1fr));--acc-img:${alto - cap}px`;
+  // Hoja de accesorios. Todas las fotos del mismo tamaño grande, haya uno o veinte accesorios
+  // (Dai, 03/12/2026: "se debería mostrar de esta manera, sea una foto o 20"). Se reparten en
+  // hojas de ACC_POR_HOJA recuadros; una hoja con menos no agranda ni achica las fotos.
+  const ACC_POR_HOJA = 2;
+  function accLayout() {
+    const cols = ACC_POR_HOJA >= 4 ? 2 : 1;
+    const filas = Math.ceil(ACC_POR_HOJA / cols);
+    const alto = Math.min(520, Math.floor((860 - (filas - 1) * 22) / filas));
+    return `grid-template-columns:repeat(${cols},minmax(0,1fr));align-content:start;--acc-img:${alto - 38}px`;
   }
 
-  // Hoja de accesorios: grilla de 3 columnas con foto + SKUs (Chill / Rieles / Dyna)
   function accHTML(f) {
     const items = f.items || [];
-    const cells = items.map(it => {
+    const cell = it => {
       const img = it.foto_url
         ? `<img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this,'SIN FOTO','')">`
         : "";
@@ -47,16 +47,18 @@
         : `<div class="f-acc-img f-ph"><div class="f-ic"><span class="msi">image</span></div><div>SIN FOTO</div></div>`;
       const caps = (it.lineas || []).map(l => `<div>SKU ${esc(l.sku)} - ${esc(l.nombre)}</div>`).join("");
       return `<div class="f-acc-cell">${box}<div class="f-acc-cap">${caps}</div></div>`;
-    }).join("");
-    return `<div class="f-page f-page-acc">
+    };
+    const hojas = [];
+    for (let i = 0; i < Math.max(1, items.length); i += ACC_POR_HOJA) hojas.push(items.slice(i, i + ACC_POR_HOJA));
+    return hojas.map(h => `<div class="f-page f-page-acc">
       <div class="f-head">
         <div><div class="f-name">${esc(f.titulo)}</div><div class="f-sub">${esc(f.linea)}</div></div>
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-acc-grid" style="${accLayout(items.length)}">${cells}</div>
+      <div class="f-acc-grid" style="${accLayout()}">${h.map(cell).join("")}</div>
       <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
-    </div>`;
+    </div>`).join("");
   }
 
   // Hoja de texto "Equipo de emergencia" (DYNA): intro + una columna por proveedor

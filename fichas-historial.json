@@ -153,10 +153,9 @@
    }
   },
   "BELA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / BELA / Ficha Técnica",
@@ -240,10 +239,9 @@
    }
   },
   "BONY": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / BONY / Ficha Técnica",
@@ -281,10 +279,9 @@
    }
   },
   "CAMBOYA AP": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CAMBOYA AP / Ficha Técnica",
@@ -306,10 +303,9 @@
    }
   },
   "CARAMEL": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CARAMEL / Ficha Técnica",
@@ -332,7 +328,7 @@
    }
   },
   "CATEN IP44": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
     "Foto"
    ],
@@ -344,10 +340,9 @@
    }
   },
   "CHESTER": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CHESTER / Ficha Técnica",
@@ -420,10 +415,9 @@
    }
   },
   "DAKOTA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / DAKOTA / Ficha Técnica",
@@ -633,9 +627,9 @@
    }
   },
   "FACH": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / FACH / Ficha Técnica",
@@ -687,10 +681,10 @@
    }
   },
   "GALIA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Dibujo técnico",
-    "CAD"
+    "Marca Driver",
+    "Factor de potencia"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1045,10 +1039,9 @@
    }
   },
   "MARLEY": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / MARLEY / Ficha Técnica",
@@ -1313,10 +1306,9 @@
    }
   },
   "NICHI": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / NICHI / Ficha Técnica",
@@ -2088,10 +2080,9 @@
    }
   },
   "SMOKY": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / SMOKY / Ficha Técnica",
@@ -2158,9 +2149,9 @@
    }
   },
   "SUNSET": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Foto"
+    "Material"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2183,10 +2174,9 @@
    }
   },
   "SWEET": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / SWEET / Ficha Técnica",
@@ -2196,25 +2186,9 @@
    }
   },
   "TERRA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Material",
-    "Color producto",
-    "Índice de protección",
-    "Garantía",
-    "Fijación",
-    "Dimensión producto",
-    "Foto",
-    "Dibujo técnico",
-    "Curvas fotométricas",
-    "LDT",
-    "CAD",
-    "Manual de instalación",
-    "Colores",
-    "Nombre",
-    "SKU 2 m",
-    "SKU 3 m"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2426,10 +2400,9 @@
    }
   },
   "XAPO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-04",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Variantes"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / XAPO / Ficha Técnica",

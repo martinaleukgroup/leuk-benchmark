@@ -1309,6 +1309,18 @@ def main():
         "7701": 2.2,   # RISE
     }
 
+    # Zoom y corrimiento de la foto elegidos en el generador (pipeline/fotos_elegidas.json).
+    AJUSTES = {}
+    try:
+        _el = json.loads((P.ROOT / "pipeline" / "fotos_elegidas.json").read_text())
+    except Exception:
+        _el = {}
+    for _k, _v in _el.items():
+        if isinstance(_v, dict):
+            _a = {c: round(float(_v[c]), 3) for c in ("zoom", "x", "y") if isinstance(_v.get(c), (int, float))}
+            if _a and (_a.get("zoom", 1) != 1 or _a.get("x") or _a.get("y")):
+                AJUSTES[str(_k)] = _a
+
     def fotos_color(f):
         """Una foto por color (para la hoja de uniones): solo las que están en la carpeta."""
         cols = f.get("colores") or []
@@ -1328,6 +1340,9 @@ def main():
         _z = FOTO_ZOOM.get(str(f.get("sku")))
         if _z and f["foto_url"]:
             f["foto_zoom"] = _z
+        _aj = AJUSTES.get(str(f.get("sku")))
+        if _aj and f["foto_url"]:
+            f["foto_ajuste"] = _aj
         if f["foto_url"]:
             con_foto += 1
             de_drive += f["foto_url"].startswith("assets/ficha/fotos/")

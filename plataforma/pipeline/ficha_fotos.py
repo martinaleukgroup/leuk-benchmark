@@ -332,7 +332,12 @@ def main():
 
     # La foto que Dai eligió en el generador le gana a la automática.
     try:
-        elegidas = {str(k): str(v) for k, v in json.loads(ELEGIDAS.read_text()).items()}
+        # {SKU: id} o {SKU: {"id": …, "zoom": …, "x": …, "y": …}} (el ajuste lo usa fichas_build.py)
+        elegidas = {}
+        for k, v in json.loads(ELEGIDAS.read_text()).items():
+            fid = v.get("id") if isinstance(v, dict) else v
+            if fid:
+                elegidas[str(k)] = str(fid)
     except Exception:
         elegidas = {}
     usadas = 0

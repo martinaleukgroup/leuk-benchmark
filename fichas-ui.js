@@ -222,19 +222,25 @@
           </div>` : "";
     const fotoBlock = (polarBlock || conoBlock) ? `<div class="f-h">Datos Fotométricos</div>${polarBlock}${conoBlock}` : "";
 
+    // Comentarios del Hub: cada renglón va como nota con asterisco debajo de la tabla.
+    // Si un comentario ya dice lo mismo que una nota fija (calado, switch, lentes), manda el del Hub.
+    const notas = Array.isArray(f.notas) ? f.notas : [];
+    const dice = re => notas.some(n => re.test(n.t));
+    const notasBlock = notas.map(n => `<div class="f-calado-nota">${esc(n.m)} ${esc(n.t)}</div>`).join("");
+
     // Calado: ícono + "Ø80-85 x 70 mm*" debajo de la tabla, con la nota al pie si hay asterisco
     const caladoBlock = f.calado ? `
           <div class="f-calado">${CALADO_SVG}<span>${esc(f.calado.txt)}</span></div>` +
-      (f.calado.nota ? `<div class="f-calado-nota">* Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.</div>` : "")
+      (f.calado.nota && !dice(/calado/i) ? `<div class="f-calado-nota">* Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.</div>` : "")
       : "";
 
     // Switch de temperatura de color: nota al pie de la tabla (dispara el asterisco del valor)
-    const switchBlock = f.switch_cct
+    const switchBlock = f.switch_cct && !dice(/switch|selector|cct/i)
       ? `<div class="f-calado-nota">* Incluye switch para cambio de temperatura de color.</div>`
       : "";
 
-    // Lentes intercambiables (CHILL / MEX): nota al pie, tomada de Comentarios del maestro
-    const lenteBlock = f.lente
+    // Lentes intercambiables (CHILL / MEX): nota al pie
+    const lenteBlock = f.lente && !dice(/lente/i)
       ? `<div class="f-calado-nota">* ${esc(f.lente)}</div>`
       : "";
 
@@ -266,6 +272,7 @@
           ${caladoBlock}
           ${switchBlock}
           ${lenteBlock}
+          ${notasBlock}
         </div>
         <div>
           ${fotoBlock}

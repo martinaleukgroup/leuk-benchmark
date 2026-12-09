@@ -475,6 +475,31 @@ def calado_info(p):
     return {"txt": tidy_square(txt + ("*" if nota else "")), "nota": nota}
 
 
+def notas_info(variantes):
+    """Comentarios de Base (col. J del Hub) → notas al pie de la tabla, con asterisco.
+    Cada renglón es una nota. Si ya trae sus asteriscos (*, **, ***) se respetan; si no,
+    se le pone uno. Los colores de una misma hoja suman sus notas sin repetir.
+    'Kit de suspensión: …' no va: es la marca de compatibilidad para la hoja de accesorios."""
+    out, vistos = [], set()
+    for v in variantes:
+        for ln in re.split(r"[\r\n]+", fmt(v.get("_coment_base"))):
+            ln = ln.strip().rstrip(",;").strip()
+            if not ln or re.search(r"kit\s+de\s+suspensi", ln, re.I):
+                continue
+            m = re.match(r"^(\*+)\s*(.*)$", ln)
+            marca, txt = (m.group(1), m.group(2).strip()) if m else ("*", ln)
+            if not txt:
+                continue
+            if not re.search(r"[.!?)]$", txt):
+                txt += "."
+            clave = re.sub(r"\W+", "", txt.lower())
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+            out.append({"m": marca, "t": txt})
+    return out
+
+
 def badge(dim):
     m = re.search(r"Ø?\s?\d+[.,]?\d*", dim or "")
     return m.group(0).replace(" ", "") if m else ""
@@ -610,7 +635,8 @@ def build_ficha(variants, blue, MAN):
         "filas": filas,
         "switch_cct": switch_cct,
         "clase_aisl": clase_aisl,   # I/II/III → sello al pie: círculo / cuadrado / rombo
-        "lente": lente_info(p.get("Comentarios")),
+        "lente": lente_info(p.get("Comentarios") or p.get("_coment_base")),
+        "notas": notas_info([p] + [v for v in variants if v is not p]),
         # El maestro marca en Comentarios qué plafones aceptan el kit de suspensión
         # ("Kit de suspensión: Opcional"). Es la única fuente de compatibilidad.
         "kit_susp": any(re.search(r"kit\s+de\s+suspensi", " ".join((fmt(v.get("Comentarios")), fmt(v.get("_coment_base")))), re.I)

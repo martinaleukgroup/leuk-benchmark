@@ -490,7 +490,7 @@ def notas_info(variantes):
             marca, txt = (m.group(1), m.group(2).strip()) if m else ("*", ln)
             if not txt:
                 continue
-            if not re.search(r"[.!?)]$", txt):
+            if not re.search(r"[.!?):]$", txt):
                 txt += "."
             clave = re.sub(r"\W+", "", txt.lower())
             if clave in vistos:

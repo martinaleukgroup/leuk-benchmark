@@ -40,7 +40,9 @@ def agrupar(fichas):
 
 
 def firma(lista):
-    return json.dumps(lista, ensure_ascii=False, sort_keys=True)
+    # La misma foto en WebP en vez de PNG (03/12/2026) no es un cambio de la ficha.
+    return re.sub(r'(assets/ficha/fotos/\d+)\.(?:webp|png)', r'\1.img',
+                  json.dumps(lista, ensure_ascii=False, sort_keys=True))
 
 
 ETIQ_ASSETS = [("foto", "Foto"), ("dibujo", "Dibujo técnico"), ("curva", "Curvas fotométricas"),
@@ -128,7 +130,9 @@ def fotos_cambiadas(repo):
     nombres = set()
     for linea in r.stdout.splitlines():
         ruta = linea[3:].strip().strip('"')
-        nombres.add(Path(ruta).stem.lower())
+        # Solo el PNG cuenta como foto cambiada: la WebP sale de él y cand/ son miniaturas para elegir.
+        if ruta.lower().endswith(".png") and "/cand/" not in ruta:
+            nombres.add(Path(ruta).stem.lower())
     return nombres
 
 

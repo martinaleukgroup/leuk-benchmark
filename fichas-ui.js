@@ -22,14 +22,19 @@
   const CALADO_SVG = `<img class="f-cal-ic" src="${"assets/ficha/"}calado.png" alt="">`;
 
   window._fichaImgErr = function (img, label, fname) {
-    const box = img.parentNode; box.classList.add("f-ph");
+    const box = img.parentNode; box.classList.add("f-ph", "f-err");  // f-err: la imagen no cargó (lo mira exportar_pdfs.py)
     box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
-  // Hoja de accesorios: grilla de 3 columnas con foto + SKUs (Chill / Rieles / Dyna)
+  // Hoja de accesorios: siempre 3 por ancho de hoja, fotos chicas y del mismo tamaño; si hay más
+  // de 3 pasan a la fila de abajo y si hay menos el lugar que ocupa cada uno es el mismo
+  // (Dai, 03/12/2026). Tamaño fijo en CSS (.f-acc-img); cuando se llena la hoja sigue en otra.
+  const ACC_POR_HOJA = 12;
+  function accLayout() { return ""; }
+
   function accHTML(f) {
     const items = f.items || [];
-    const cells = items.map(it => {
+    const cell = it => {
       const img = it.foto_url
         ? `<img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this,'SIN FOTO','')">`
         : "";
@@ -37,16 +42,18 @@
         : `<div class="f-acc-img f-ph"><div class="f-ic"><span class="msi">image</span></div><div>SIN FOTO</div></div>`;
       const caps = (it.lineas || []).map(l => `<div>SKU ${esc(l.sku)} - ${esc(l.nombre)}</div>`).join("");
       return `<div class="f-acc-cell">${box}<div class="f-acc-cap">${caps}</div></div>`;
-    }).join("");
-    return `<div class="f-page f-page-acc">
+    };
+    const hojas = [];
+    for (let i = 0; i < Math.max(1, items.length); i += ACC_POR_HOJA) hojas.push(items.slice(i, i + ACC_POR_HOJA));
+    return hojas.map(h => `<div class="f-page f-page-acc">
       <div class="f-head">
         <div><div class="f-name">${esc(f.titulo)}</div><div class="f-sub">${esc(f.linea)}</div></div>
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-acc-grid${items.length > 12 ? " is-dense" : ""}">${cells}</div>
+      <div class="f-acc-grid" style="${accLayout()}">${h.map(cell).join("")}</div>
       <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
-    </div>`;
+    </div>`).join("");
   }
 
   // Hoja de texto "Equipo de emergencia" (DYNA): intro + una columna por proveedor
@@ -81,8 +88,67 @@
     </div>`;
   }
 
+  // Íconos de color de una ficha (anillo + disco; bicolores partidos al medio).
+  function dotsHTML(f) {
+    return (f.colores || []).map(c => {
+      const hs = (c.hexes && c.hexes.length) ? c.hexes : (c.hex ? [c.hex] : []);
+      if (!hs.length) return "";
+      const fill = hs.length > 1
+        ? `background:linear-gradient(90deg,${esc(hs[0])} 0 50%,${esc(hs[1])} 50% 100%)`
+        : `background:${esc(hs[0])}`;
+      return `<span class="f-dot"><span class="f-dot-in${c.light ? " is-light" : ""}" style="${fill}"></span></span>`;
+    }).join("");
+  }
+
+  // Hoja de uniones / conectores: tres por hoja (POLAR, TERRA, DYNA, RIELES), con la
+  // estructura de la "Plantilla de uniones" de Dai (02/12/2026): a la izquierda nombre +
+  // colores + CAD, tabla fija de 8 datos y una foto por color; a la derecha el dibujo técnico.
+  const UNION_FILAS = [
+    ["SKU", "SKU"], ["Material", "Material:"],
+    ["Dimensión producto", "Medidas <small>(ancho x prof. x alto)</small>"],
+    ["Alimentación", "Alimentación"], ["Frecuencia", "Frecuencia"], ["Garantía", "Garantía"],
+    ["Clase de aislación", "Clase de Aislación"], ["Índice de protección", "Índice de Protección"],
+  ];
+  function duoHTML(d) {
+    const ph = label => `<div class="f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>`;
+    const img = (url, cls, label) => url
+      ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this,'${label}','')"></div>`
+      : `<div class="f-imgbox ${cls} f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>`;
+    const bloque = f => {
+      const a = f.assets || {};
+      const val = {};
+      (f.filas || []).forEach(r => { val[r.k] = r.v; });
+      const rows = UNION_FILAS.map(([k, rot]) => `<div class="f-row"><div class="k">${rot}</div><div class="v">${esc(val[k] == null ? "-" : val[k])}</div></div>`).join("");
+      const cad = (a.cad_files && a.cad_files.length) ? a.cad_files[0].url : a.cad_url;
+      const fotos = (f.fotos_color && f.fotos_color.length) ? f.fotos_color.slice(0, 2)
+        : [{ foto_url: f.foto_url }];
+      return `<div class="f-un">
+        <div class="f-un-izq">
+          <div class="f-un-tit"><span class="f-un-nom">${esc(f.titulo)}</span><span class="f-dots">${dotsHTML(f)}</span>
+            ${cad ? `<a class="f-un-cad" href="${esc(cad)}" download><img src="${ICON}cad.png" alt="CAD"></a>` : ""}</div>
+          <div class="f-spec">${rows}</div>
+          <div class="f-un-fotos">${fotos.map(x => img(x.foto_url, "f-un-foto", "FOTO DE PRODUCTO")).join("")}</div>
+        </div>
+        ${img(a.dibujo_url, "f-un-dib", "DIBUJO TÉCNICO")}
+      </div>`;
+    };
+    const fs = d.fichas || [];
+    // Siempre 3 lugares por hoja: si quedan 1 o 2 uniones, el resto queda vacío y no se estiran
+    // (Dai, 02/12/2026: "por más que sea una sola en una hoja, no debe romper el orden").
+    return `<div class="f-page f-page-duo">
+      <div class="f-head">
+        <div><div class="f-name">${esc(d.agrupacion)}</div><div class="f-sub">${esc(d.linea)}</div></div>
+        <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
+      </div>
+      <div class="f-hr"></div>
+      <div class="f-duo">${fs.map(bloque).join("")}${'<div class="f-un f-un-vacia"></div>'.repeat(Math.max(0, 3 - fs.length))}</div>
+      <div class="f-foot"><div class="f-web">www.leukiluminacion.com</div></div>
+    </div>`;
+  }
+
   function fichaHTML(f) {
     if (f.tipo === "accesorios") return accHTML(f);
+    if (f.tipo === "duo") return duoHTML(f);
     if (f.tipo === "emergencia") return emergenciaHTML(f);
     // etiqueta puede traer <small>…</small> del builder → no escapar la etiqueta
     const rows = f.filas.map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(r.v)}</div></div>`).join("");
@@ -92,7 +158,9 @@
     const media = (url, cls, label, fname) => url
       ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this,'${label}','${esc(fname || "")}')"></div>`
       : `<div class="f-imgbox ${cls} f-ph">${ph(label, fname)}</div>`;
-    const foto = media(f.foto_url, "f-photo", "FOTO DE PRODUCTO", a.foto);
+    let foto = media(f.foto_url, "f-photo", "FOTO DE PRODUCTO", a.foto);
+    // foto con mucho aire: se agranda dentro del recuadro (fichas_build.py → FOTO_ZOOM)
+    if (f.foto_url && f.foto_zoom) foto = foto.replace('<img ', `<img style="transform:scale(${Number(f.foto_zoom)})" `);
     // si no hay dibujo técnico no se muestra el recuadro: la foto queda sola
     const dibujo = a.dibujo_url ? media(a.dibujo_url, "f-drawing", "DIBUJO TÉCNICO", a.dibujo) : "";
     const polar = media(a.curva_polar_url, "f-curve", "", a.curva_polar);
@@ -174,6 +242,13 @@
       ? `<img class="f-seal" src="${ICON}${SELLO[f.clase_aisl]}" alt="Clase ${f.clase_aisl}">`
       : "";
 
+    // Pocos accesorios (kit de suspensión…): recuadro en esta hoja en vez de una hoja aparte
+    const accMini = (f.acc_mini && f.acc_mini.length) ? `<div class="f-accmini"><div class="f-h">Accesorios</div>
+          <div class="f-accmini-grid">${f.acc_mini.map(it => `<div class="f-acc-cell">${it.foto_url
+            ? `<div class="f-acc-img"><img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this,'SIN FOTO','')"></div>`
+            : `<div class="f-acc-img f-ph"><div class="f-ic"><span class="msi">image</span></div><div>SIN FOTO</div></div>`}
+            <div class="f-acc-cap">${(it.lineas || []).map(l => `<div>SKU ${esc(l.sku)} - ${esc(l.nombre)}</div>`).join("")}</div></div>`).join("")}</div></div>` : "";
+
     return `<div class="f-page">
       <div class="f-head">
         <div><div class="f-name">${esc(f.titulo)}</div><div class="f-sub">${esc(f.linea)}</div></div>
@@ -192,6 +267,7 @@
         <div>
           ${fotoBlock}
           ${infoComp}
+          ${accMini}
         </div>
       </div>
       <div class="f-foot">

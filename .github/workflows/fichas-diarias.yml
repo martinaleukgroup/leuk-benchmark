@@ -27,6 +27,10 @@ on:
         description: "Freno: máximo de fichas a imprimir"
         required: false
         default: "30"
+      subir_drive:
+        description: "Subir los PDF a la carpeta del producto en Drive (si no, solo muestra adónde irían)"
+        type: boolean
+        default: false
       permitir_caida:
         description: "Aceptar que las fichas bajen más de 5% (ej. variantes unificadas por color). Revisá antes el Hub"
         type: boolean
@@ -69,6 +73,7 @@ jobs:
           MAX_PDFS: ${{ inputs.max_pdfs || '30' }}
           PERMITIR_QUITAR_STOCK: ${{ inputs.permitir_quitar_stock && 'true' || 'false' }}
           PERMITIR_CAIDA: ${{ inputs.permitir_caida && 'true' || 'false' }}
+          SUBIR_DRIVE: ${{ inputs.subir_drive && 'true' || 'false' }}
           SALIDA: ${{ runner.temp }}/salida
           GH_TOKEN: ${{ github.token }}
           N8N_FICHAS_URL: ${{ secrets.N8N_FICHAS_URL }}
@@ -83,3 +88,25 @@ jobs:
           path: ${{ runner.temp }}/salida
           retention-days: 7
           if-no-files-found: ignore
+
+      # Vista previa (corridas de prueba a mano): deja el generador armado (fichas-data.js recién
+      # generado + fichas-ui.js + fichas.css + assets/ficha) y los PDF en una referencia aparte del repo
+      # (refs/vista-previa/fichas-<corrida>, no es una rama ni toca el PR), para mirarlos antes de publicar.
+      - name: Vista previa
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.modo == 'prueba'
+        env:
+          SALIDA: ${{ runner.temp }}/salida
+        run: |
+          V="$RUNNER_TEMP/vista"; rm -rf "$V"; mkdir -p "$V/assets"
+          cp fichas-data.js fichas-ui.js fichas.css "$V/" && cp -r assets/ficha "$V/assets/ficha"
+          [ -d "$SALIDA/pdfs" ] && cp -r "$SALIDA/pdfs" "$V/pdfs" || true
+          python3 automatizacion/ci/vista_previa_ext.py fichas-data.js "$V" || true
+          export GIT_DIR="$GITHUB_WORKSPACE/.git" GIT_INDEX_FILE="$RUNNER_TEMP/vista.idx" GIT_WORK_TREE="$V"
+          cd "$V"
+          git add -A -- .
+          T=$(git write-tree)
+          C=$(git -c user.name="fichas-bot" -c user.email="fichas-bot@users.noreply.github.com" commit-tree "$T" -m "Vista previa fichas, corrida ${{ github.run_number }}")
+          unset GIT_INDEX_FILE GIT_WORK_TREE
+          cd "$GITHUB_WORKSPACE"
+          git push origin "$C:refs/vista-previa/fichas-${{ github.run_number }}"
+          echo "Vista previa: refs/vista-previa/fichas-${{ github.run_number }}"

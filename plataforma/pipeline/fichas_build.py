@@ -1256,6 +1256,12 @@ def main():
     # Antes eso armaba un documento nuevo con ese nombre; ahora va a cada documento nombrado
     # (y no a los que no llevan ficha).
     _multi = []
+    # Documentos que tienen al menos un producto (no accesorio). Un accesorio compartido va
+    # solo a esos: si el producto de una ficha ya no está (discontinuado o sin stock), no se
+    # arma un documento con el accesorio solo (Dai, 09/12/2026: "no tiene ficha por sí solo").
+    con_prod = {fmt(f.get("agrupacion")).strip().upper() for f in fichas
+                if fmt(f.get("subcat")).lower() != "accesorio"}
+    sin_prod = []
     for f in fichas:
         ag = f.get("agrupacion") or ""
         # "|" siempre separa; " y " y "," solo en accesorios (Dai, 02/12/2026: "siempre que
@@ -1269,10 +1275,18 @@ def main():
                 partes.append(a)
         if not partes:
             continue
+        if fmt(f.get("subcat")).lower() == "accesorio":
+            quedan = [a for a in partes if a.upper() in con_prod]
+            fuera = [a for a in partes if a.upper() not in con_prod]
+            if fuera and quedan:
+                sin_prod.append(f"{f.get('titulo')} ({', '.join(fuera)})")
+                partes = quedan
         f["agrupacion"] = partes[0]
         for a in partes[1:]:
             copia = dict(f); copia["agrupacion"] = a; _multi.append(copia)
         print(f"  ficha en varios documentos: {f.get('titulo')} → {', '.join(partes)}")
+    if sin_prod:
+        print(f"  accesorio no va a fichas sin producto: {len(sin_prod)} · " + "; ".join(sin_prod))
     fichas += _multi
     fichas = unir_por_medida(fichas)
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)

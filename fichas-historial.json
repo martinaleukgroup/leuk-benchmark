@@ -20,8 +20,8 @@
    "drive": {
     "destino": "Interior / De Pared / Embutidos / ACRU / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1VIdOmgx2R5qxtqCTtide6SjTAefP3ztq/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1-m7VHuTVfN6H4ulILj1V0TyqEMMwfYtJ/view"
    }
   },
   "AKE": {
@@ -64,7 +64,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Apliques / ANTON / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1tToEN9kKUhKRZvvAJ5c6ndHG0ZKkPMIU/view"
+   }
   },
   "ARKANSAS": {
    "actualizada": "2026-12-10",
@@ -161,7 +167,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Apliques / BERDY / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1nx-utPXpqIEfovxe5tqFs71Qb0iIwJL0/view"
+   }
   },
   "BERSH": {
    "actualizada": "2026-12-10",
@@ -183,8 +195,8 @@
    "drive": {
     "destino": "Exterior / De Pared / Apliques / BIG SKOTE / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1QmbrjvV1kuv0cDCF8DzTb6bk9sBV-dTh/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1meqDz8MG3X5n5fvxbwALeDwSC-k6rRML/view"
    }
   },
   "BILUNE": {
@@ -204,19 +216,38 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "aviso": "Se deja «Ficha técnica - BIZ UNIVERSAL.pdf» en la carpeta: no está claro de qué ficha es.",
+    "destino": "Interior / De Techo / Cabezales / BIZ / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1kz6GRQiWycryFFAAt-RbFmdiUafALXFJ/view"
+   }
   },
   "BIZ 1EF": {
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / Rieles / Cabezales / BIZ 1 EF / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1qnttjw8xMiqBy6txyKADU_2gAY4VKQSf/view"
+   }
   },
   "BIZ 3EF": {
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / Rieles / Cabezales / BIZ 3 EF / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1gb8DAY9IGmxPGVZXBSo8jGK3wj3xMTO5/view"
+   }
   },
   "BOG": {
    "actualizada": "2026-12-10",
@@ -499,8 +530,8 @@
    "drive": {
     "destino": "Interior / Lineales / Lineal / DYNA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-12-02",
-    "url": "https://drive.google.com/file/d/165C3rOQyZCTI6OZOliKKjXbh8yNOYXW2/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/19Oxazc6HRHbqUwPUbLxx8l1-TCFUoo5g/view"
    }
   },
   "DYNA EM": {
@@ -616,7 +647,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Cabezales / FOCO DICRO / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1FJp77V6kmcqsXvCcVgfJRPdx7rVcWRkh/view"
+   }
   },
   "FORTE": {
    "actualizada": "2026-12-10",
@@ -707,7 +744,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / KAROL / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1MkK0faY8PM0LujE9gIiKjTD-VY9YEKxS/view"
+   }
   },
   "KARTIO": {
    "actualizada": "2026-12-10",
@@ -848,7 +891,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / LARU / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1Mx4jOWdmt3Hcl46Q0aSGiRxPOLOer-ck/view"
+   }
   },
   "LAZU": {
    "actualizada": "2026-12-10",
@@ -987,7 +1036,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / MAG / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1TbbxheiSuQHAljVihDvGuyIcUPS42el3/view"
+   }
   },
   "MARDAI": {
    "actualizada": "2026-12-10",
@@ -1065,7 +1120,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / MILA / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1ahS1DmsfiMWluNkrBYO9Wj-rsTy81jnR/view"
+   }
   },
   "MINI POCKET VI": {
    "actualizada": "2026-12-10",
@@ -1103,8 +1164,8 @@
    "drive": {
     "destino": "Interior / De Techo / Embutidos / OPTIC / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1uytbPqYxQSHs5S8fkalIaO_xbGTBglMV/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/16v6YgcYH84Xyy5YeigVSc_UEYgCsSPlr/view"
    }
   },
   "MINI SPY": {
@@ -1215,7 +1276,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / NAT / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1csuO7JFtnZhYmXD8B2R1EuFBR0xoFEkf/view"
+   }
   },
   "NEMA": {
    "actualizada": "2026-12-10",
@@ -1287,7 +1354,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / NIK / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1WOnXAmAfB8CLVMj_Wr9LUK_BUsMfuAGj/view"
+   }
   },
   "NODO": {
    "actualizada": "2026-12-10",
@@ -1349,8 +1422,8 @@
    "drive": {
     "destino": "Exterior / De Pared / Apliques / OKTA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1rTTerbNkmrHOvM8az2nUesrJyfmoPO7X/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1zZX1Xid-r2SvlxGXCBXzKD-Ng5cP5Tb3/view"
    }
   },
   "OLU": {
@@ -1773,7 +1846,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / PRA / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1PID6EYWCOjHm9RJfKojo-VMO0SHU5PtH/view"
+   }
   },
   "PRISMA": {
    "actualizada": "2026-12-10",
@@ -1791,7 +1870,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / RAMI / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1XS7mynZzbtR9c81hcrOA0I16qTxmfC3D/view"
+   }
   },
   "REN": {
    "actualizada": "2026-12-10",
@@ -1814,8 +1899,8 @@
    "drive": {
     "destino": "Interior / Rieles / Uniones / RIELES 1EF / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-23",
-    "url": "https://drive.google.com/file/d/10a1Jghu03RzAluxrBbcRdQjleiwZSFAB/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1wEpQg1wmFXagmIQYcDMIKLrL7T-4ayqK/view"
    }
   },
   "RIELES 3EF": {
@@ -1826,8 +1911,8 @@
    "drive": {
     "destino": "Interior / Rieles / Uniones / RIELES 3EF / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-23",
-    "url": "https://drive.google.com/file/d/1rxO9fp_VCd88fbxPkOvJGu7F7JpfbSZi/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1m-cXzAKhfYb7FC-l_kRr-nZpYS3vYRNe/view"
    }
   },
   "RISE": {
@@ -1851,8 +1936,8 @@
    "drive": {
     "destino": "Interior / De Techo / Embutidos / RITA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-05",
-    "url": "https://drive.google.com/file/d/1H7Iucllcu4NgSsoaJFo6BfS4oE8THE5e/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1ldc5PGrxx0DIUrUpgyRWEwy7teHTe3HJ/view"
    }
   },
   "RIU": {
@@ -1883,7 +1968,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / ROY / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/10YYEPDku__DnnWgX70WQM3FGSPrjBDBT/view"
+   }
   },
   "RUFFO": {
    "actualizada": "2026-12-10",
@@ -1893,8 +1984,8 @@
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / RUFFO / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1WuywyEN1p0zE-gAc1LXxPxodOcK73tEG/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1Ax4tztjtGGtX8XqrtoQWkSqAkfM8r_ol/view"
    }
   },
   "RUFFO GU10": {
@@ -1929,8 +2020,8 @@
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / SCALA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/1MrA21rBHP07eSCPU6h31hifT4MubWf79/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1aW_TLyXLV6X9I5ZMNw1AtFfenGgd3YAq/view"
    }
   },
   "SEB": {
@@ -1941,8 +2032,8 @@
    "drive": {
     "destino": "Interior / De Techo / Embutidos / SEB / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-23",
-    "url": "https://drive.google.com/file/d/1M6Q6sv_Kb_uNchpMJAV4-grik3OlnPYP/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1XT6VdhUrJoO2q7z2iH-qFX00HYvgXcDg/view"
    }
   },
   "SHIR": {
@@ -2211,8 +2302,8 @@
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / TOTEM / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-17",
-    "url": "https://drive.google.com/file/d/121D-0xI7o2163kOc5ibj5CtjYKHGrTBm/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1M-wGTLPboxUTM9LOMUsfwrz4wTW0sKqI/view"
    }
   },
   "TRAKKE": {
@@ -2244,7 +2335,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / Perfiles / Perfiles / TULA / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1PKoMmzyXQWmVit1oLf9Ltuhe2IKaPFSN/view"
+   }
   },
   "UKI": {
    "actualizada": "2026-12-10",
@@ -2357,8 +2454,8 @@
    "drive": {
     "destino": "Interior / De Techo / Apliques / YANA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-05",
-    "url": "https://drive.google.com/file/d/1ineSV-byJpWAK_NyOZ4KfjoSR9yxEbUm/view"
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1YlT0BX8U2jnfbPyDrC1piMDEra9MC5A2/view"
    }
   },
   "YORK": {
@@ -2403,7 +2500,13 @@
    "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
-   ]
+   ],
+   "drive": {
+    "destino": "Interior / De Techo / Embutidos / ZALO / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-10",
+    "url": "https://drive.google.com/file/d/1_91TQ6V1S37-tXCTZ8zos_k18MkibhlA/view"
+   }
   },
   "ZAR": {
    "actualizada": "2026-12-10",

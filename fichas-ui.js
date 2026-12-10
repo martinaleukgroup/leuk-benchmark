@@ -164,7 +164,14 @@
     // etiqueta puede traer <small>…</small> del builder → no escapar la etiqueta
     // Sin asteriscos en los valores: las notas van en un párrafo separado por "|" (Dai, 10/12/2026)
     const sinAst = v => String(v == null ? "" : v).replace(/\s*\*+\s*$/, "");
-    const rows = f.filas.map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(sinAst(r.v))}</div></div>`).join("");
+    // Una nota que habla de la garantía va junto al dato de Garantía en la tabla (Dai, 10/12/2026)
+    const notasGar = (Array.isArray(f.notas) ? f.notas : []).filter(n => /^garant[ií]a/i.test(n.t)).map(n => n.t);
+    const hayFilaGar = f.filas.some(r => /^garant[ií]a/i.test(String(r.k)));
+    const rows = f.filas.map(r => {
+      const extra = (hayFilaGar && /^garant[ií]a/i.test(String(r.k)) && notasGar.length)
+        ? notasGar.map(t => `<div class="f-v-nota">${esc(t)}</div>`).join("") : "";
+      return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(sinAst(r.v))}${extra}</div></div>`;
+    }).join("");
 
     const a = f.assets || {};
     const ph = (label, fname) => `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>${fname ? `<code>${esc(fname)}</code>` : ""}`;
@@ -238,7 +245,8 @@
     // Notas (Dai, 10/12/2026, opción B): todos los comentarios del Hub en un solo párrafo chico
     // debajo de la tabla, separados por "|", sin asteriscos. Si un comentario ya dice lo mismo
     // que una nota fija (calado, switch, lentes), manda el del Hub.
-    let notas = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t);
+    let notas = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t)
+      .filter(t => !(hayFilaGar && /^garant[ií]a/i.test(t)));
     const dice = re => notas.some(t => re.test(t));
     // La nota del calado va al lado del ícono de calado, no en el párrafo (Dai, 10/12/2026)
     let notaCalado = "";

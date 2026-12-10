@@ -178,3 +178,6 @@
 .f-host .f-spec .f-sep{font-style:normal;margin:0 5px;color:var(--ink)}
 .f-host .f-spec .f-v-main{white-space:nowrap}
 .f-host .f-spec .f-v-nota.f-v-larga{white-space:normal;display:block;margin:1px 0 0}
+/* Sin viudas (Dai, 10/12/2026): nunca una palabra sola en la última línea */
+.f-host .f-notas,.f-host .f-calado .f-calado-txt{text-wrap:balance}
+.f-host .f-spec .v{text-wrap:balance}

@@ -183,8 +183,7 @@ TECH = [(h, h) for h in TECH_COLS]
 EXCLUDE = {"Tolerancia Cromática"}
 ALIAS_HUB = {"Material": "Materialidad", "Índice de deslumbramiento unificado (UGR)": "UGR", "Situación": "Estado"}
 # De la hoja "Referencia" (cruce por SKU): columna BD = Nombre Ficha Técnica, D = EAN, H = Marca Driver.
-REF_HUB = {"Agrupación de fichas técnicas": "Nombre Ficha Técnica", "EAN": "EAN", "Marca Driver": "Marca Driver",
-           "_reemplazo": "Reemplazo", "_estado_ref": "Estado"}
+REF_HUB = {"Agrupación de fichas técnicas": "Nombre Ficha Técnica", "EAN": "EAN", "Marca Driver": "Marca Driver"}
 # Columnas técnicas ("azules"). El export de Google Sheets NO conserva el color, así que
 # se usan como config; si el archivo trae el color azul (theme 4), ese detecta y manda.
 BLUE_COLS = {"Medida", "Fuente Lumínica", "Marca LED", "Marca Driver", "Control", "Alimentación", "Frecuencia",
@@ -1030,7 +1029,7 @@ def main():
     for _r in _wr.iter_rows(min_row=2, values_only=True):
         _sku = fmt(_r[_hr["SKU"] - 1])
         if _sku:
-            REF[_sku] = {k: _r[_hr[v] - 1] for k, v in REF_HUB.items() if v in _hr}
+            REF[_sku] = {k: _r[_hr[v] - 1] for k, v in REF_HUB.items()}
 
     rows = []
     for row in ws.iter_rows(min_row=2):
@@ -1139,19 +1138,6 @@ def main():
             "skus": sorted(quitadas, key=lambda q: (q["ficha"], q["sku"])),
             "fichas_fuera": fichas_fuera,
         }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-
-    # SKU reemplazado (cambió de SKU, columna Reemplazo del Hub): sale de la ficha cuando su
-    # reemplazo ya está entre las filas que quedan, así no se ven el viejo y el nuevo juntos.
-    # Si el nuevo todavía no está, el viejo se queda (Dai, 10/12/2026).
-    _vivos = {fmt(o.get("SKU")) for o in rows}
-    def _reemplazado(o):
-        est = (fmt(o.get("_estado_ref")) or fmt(o.get("Estado")) or fmt(o.get("Situación"))).lower()
-        nuevos = re.findall(r"\d{3,}", fmt(o.get("_reemplazo")))
-        return est.startswith("reemplaz") and any(n in _vivos and n != fmt(o.get("SKU")) for n in nuevos)
-    _fuera_r = sorted({fmt(o.get("SKU")) for o in rows if _reemplazado(o)})
-    if _fuera_r:
-        rows = [o for o in rows if fmt(o.get("SKU")) not in _fuera_r]
-        print(f"  reemplazados con el nuevo SKU ya en ficha: {len(_fuera_r)} SKU fuera ({', '.join(_fuera_r)})")
 
     # dedupe por (SKU, Color): quedarnos con la fila que tenga MÁS datos (padre o hija según el caso)
     def richness(o):

@@ -1358,7 +1358,9 @@ def main():
     for _k, _v in _el.items():
         if isinstance(_v, dict):
             _a = {c: round(float(_v[c]), 3) for c in ("zoom", "x", "y") if isinstance(_v.get(c), (int, float))}
-            if _a and (_a.get("zoom", 1) != 1 or _a.get("x") or _a.get("y")):
+            if _v.get("espejo") is True:
+                _a["espejo"] = True
+            if _a and (_a.get("zoom", 1) != 1 or _a.get("x") or _a.get("y") or _a.get("espejo")):
                 AJUSTES[str(_k)] = _a
 
     def fotos_color(f):

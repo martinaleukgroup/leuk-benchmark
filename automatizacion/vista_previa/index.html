@@ -178,7 +178,7 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
     const a = e.target.closest("[data-auto]");
     if (a) { try {
       const el = Object.assign({}, ELEG[a.dataset.auto] || {}); delete el.id; delete el.sku_foto; delete el.nombre;
-      if (typeof el.zoom === "number" || typeof el.x === "number") await DB.collection("fotos").doc(a.dataset.auto).set(el);
+      if (typeof el.zoom === "number" || typeof el.x === "number" || el.espejo) await DB.collection("fotos").doc(a.dataset.auto).set(el);
       else await DB.collection("fotos").doc(a.dataset.auto).delete();
     } catch (x) {} return; }
     const b = e.target.closest(".cand"); if (!b) return;
@@ -198,8 +198,8 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
         const h = HOJAS.find(x => x.sku === String(f.sku)), c = h && h.cands.find(x => x.id === el.id);
         if (c && c.img) { g.foto_url = c.img; g.foto_zoom = undefined; }
       }
-      if (typeof el.zoom === "number" || typeof el.x === "number" || typeof el.y === "number")
-        g.foto_ajuste = { zoom: el.zoom || 1, x: el.x || 0, y: el.y || 0 };
+      if (typeof el.zoom === "number" || typeof el.x === "number" || typeof el.y === "number" || el.espejo)
+        g.foto_ajuste = { zoom: el.zoom || 1, x: el.x || 0, y: el.y || 0, espejo: !!el.espejo };
       return g;
     });
     const htmls = fs.map(window._fichaHTML);
@@ -217,12 +217,12 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
       if (!ph || !img) return;
       ph.classList.add("elegible");
       const aj0 = fs[k].foto_ajuste || {};
-      const st = { zoom: Number(aj0.zoom || f.foto_zoom || 1), x: Number(aj0.x || 0), y: Number(aj0.y || 0) };
-      const aplicar = () => { img.style.transform = `translate(${st.x}%,${st.y}%) scale(${st.zoom})`; };
+      const st = { zoom: Number(aj0.zoom || f.foto_zoom || 1), x: Number(aj0.x || 0), y: Number(aj0.y || 0), espejo: !!aj0.espejo };
+      const aplicar = () => { img.style.transform = `translate(${st.x}%,${st.y}%) scale(${st.zoom})${st.espejo ? " scaleX(-1)" : ""}`; };
       const bar = document.createElement("div");
       bar.className = "ajuste";
       bar.innerHTML = `<button data-a="menos" title="Achicar">−</button><button data-a="mas" title="Agrandar">+</button>
-        <button data-a="reset" title="Volver al encuadre original">↺</button>${h ? '<button data-a="cambiar">Cambiar foto</button>' : ""}`;
+        <button data-a="espejo" title="Espejar la foto">⇋</button><button data-a="reset" title="Volver al encuadre original">↺</button>${h ? '<button data-a="cambiar">Cambiar foto</button>' : ""}`;
       ph.appendChild(bar);
       bar.onpointerdown = e => e.stopPropagation();
       bar.onclick = e => {
@@ -232,7 +232,8 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
           const el = $("fotos").querySelector(`[data-hoja="${CSS.escape(sku)}"]`); (el || $("fotos")).scrollIntoView({ behavior: "smooth", block: "start" }); return; }
         if (a === "mas") st.zoom = Math.min(4, +(st.zoom + 0.1).toFixed(2));
         if (a === "menos") st.zoom = Math.max(0.4, +(st.zoom - 0.1).toFixed(2));
-        if (a === "reset") { st.zoom = 1; st.x = 0; st.y = 0; }
+        if (a === "espejo") st.espejo = !st.espejo;
+        if (a === "reset") { st.zoom = 1; st.x = 0; st.y = 0; st.espejo = false; }
         aplicar(); guardarAjuste(sku, st);
       };
       // arrastrar para mover (el corrimiento se guarda en % del tamaño de la foto)
@@ -252,7 +253,7 @@ main { overflow: auto; min-width: 0; padding-block: 20px; padding-right: max(16p
     const prev = cola[sku] || Promise.resolve();
     cola[sku] = prev.then(async () => {
       const el = Object.assign({}, ELEG[sku] || {});
-      Object.assign(el, { zoom: st.zoom, x: st.x, y: st.y, ag: actual, t: new Date().toISOString() });
+      Object.assign(el, { zoom: st.zoom, x: st.x, y: st.y, espejo: !!st.espejo, ag: actual, t: new Date().toISOString() });
       try { await DB.collection("fotos").doc(sku).set(el); } catch (x) {}
     });
   }

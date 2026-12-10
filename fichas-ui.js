@@ -234,8 +234,9 @@
     // adjudicado"): zoom y corrimiento en % del recuadro. foto_ajuste le gana a foto_zoom.
     const aj = f.foto_ajuste || {};
     const z = Number(aj.zoom || f.foto_zoom || 1), dx = Number(aj.x || 0), dy = Number(aj.y || 0);
-    if (f.foto_url && (z !== 1 || dx || dy))
-      foto = foto.replace('<img ', `<img style="transform:translate(${dx}%,${dy}%) scale(${z})" `);
+    const esp = !!aj.espejo;   // espejar la foto (Dai, 10/12/2026)
+    if (f.foto_url && (z !== 1 || dx || dy || esp))
+      foto = foto.replace('<img ', `<img style="transform:translate(${dx}%,${dy}%) scale(${z})${esp ? " scaleX(-1)" : ""}" `);
     // si no hay dibujo técnico no se muestra el recuadro: la foto queda sola
     const dibujo = a.dibujo_url ? media(a.dibujo_url, "f-drawing", "DIBUJO TÉCNICO", a.dibujo) : "";
     const polar = media(a.curva_polar_url, "f-curve", "", a.curva_polar);

@@ -20,12 +20,14 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 import uuid
 from pathlib import Path
 
 TIMEOUT_PLAN = 300
 TIMEOUT_SUBIR = 180
+PAUSA = 2          # segundos entre subidas
 
 
 def safe(name):
@@ -140,13 +142,20 @@ def main():
                     r["estado"] = "simulado"
                     print(f"  ◌ {ag}: iría a {r['destino']}" + (f" (reemplaza {', '.join(r['reemplazados'])})" if r["reemplazados"] else ""))
                 else:
-                    try:
-                        res = post_pdf(url, token, {"accion": "subir", "modo": a.modo, "ag": ag, "nombre": f.get("archivo"),
-                                                    "destino": f.get("destino", ""), "fechaId": plan.get("fechaId", ""),
-                                                    "reemplazar": json.dumps(f.get("reemplazar") or [], ensure_ascii=False)},
-                                       ruta_de[ag], TIMEOUT_SUBIR)
-                    except Exception as e:
-                        res = {"ok": False, "estado": "error", "error": f"n8n no respondió ({e})"}
+                    # Drive corta con 403 si se suben muchos seguidos (cuota por minuto, 10/12/2026):
+                    # pausa entre subidas y, si corta, se espera y se reintenta la misma.
+                    for espera in (0, 60, 120):
+                        time.sleep(espera or PAUSA)
+                        try:
+                            res = post_pdf(url, token, {"accion": "subir", "modo": a.modo, "ag": ag, "nombre": f.get("archivo"),
+                                                        "destino": f.get("destino", ""), "fechaId": plan.get("fechaId", ""),
+                                                        "reemplazar": json.dumps(f.get("reemplazar") or [], ensure_ascii=False)},
+                                           ruta_de[ag], TIMEOUT_SUBIR)
+                        except Exception as e:
+                            res = {"ok": False, "estado": "error", "error": f"n8n no respondió ({e})"}
+                        if res.get("ok") or not re.search(r"403|Forbidden|rate|quota", str(res.get("error", "")), re.I):
+                            break
+                        print(f"  … {ag}: Drive frenó ({res.get('error')}); espero y reintento", flush=True)
                     r["estado"] = res.get("estado", "error")
                     r["url"] = res.get("url", "")
                     if not res.get("ok"):

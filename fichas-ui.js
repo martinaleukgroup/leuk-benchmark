@@ -23,6 +23,17 @@
 
   window._fichaImgErr = function (img, label, fname) {
     const box = img.parentNode; box.classList.add("f-ph", "f-err");  // f-err: la imagen no cargó (lo mira exportar_pdfs.py)
+    // Dibujo o curva que no cargó: no se deja el hueco (Dai, 10/12/2026: "simplemente no lo pongas").
+    // Queda oculto con f-err, así exportar_pdfs.py igual lo ve y reintenta.
+    if (box.classList.contains("f-drawing")) {
+      box.style.display = "none";
+      const top = box.closest(".f-top"); if (top) top.classList.add("f-top-solo");
+      return;
+    }
+    if (box.classList.contains("f-curve")) {
+      const blk = box.closest(".f-pblock") || box; blk.style.display = "none";
+      return;
+    }
     box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
@@ -151,7 +162,9 @@
     if (f.tipo === "duo") return duoHTML(f);
     if (f.tipo === "emergencia") return emergenciaHTML(f);
     // etiqueta puede traer <small>…</small> del builder → no escapar la etiqueta
-    const rows = f.filas.map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(r.v)}</div></div>`).join("");
+    // Sin asteriscos en los valores: las notas van en un párrafo separado por "|" (Dai, 10/12/2026)
+    const sinAst = v => String(v == null ? "" : v).replace(/\s*\*+\s*$/, "");
+    const rows = f.filas.map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(sinAst(r.v))}</div></div>`).join("");
 
     const a = f.assets || {};
     const ph = (label, fname) => `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>${fname ? `<code>${esc(fname)}</code>` : ""}`;
@@ -222,27 +235,23 @@
           </div>` : "";
     const fotoBlock = (polarBlock || conoBlock) ? `<div class="f-h">Datos Fotométricos</div>${polarBlock}${conoBlock}` : "";
 
-    // Comentarios del Hub: cada renglón va como nota con asterisco debajo de la tabla.
-    // Si un comentario ya dice lo mismo que una nota fija (calado, switch, lentes), manda el del Hub.
-    const notas = Array.isArray(f.notas) ? f.notas : [];
-    const dice = re => notas.some(n => re.test(n.t));
-    const notasBlock = notas.map(n => `<div class="f-calado-nota">${esc(n.m)} ${esc(n.t)}</div>`).join("");
+    // Notas (Dai, 10/12/2026, opción B): todos los comentarios del Hub en un solo párrafo chico
+    // debajo de la tabla, separados por "|", sin asteriscos. Si un comentario ya dice lo mismo
+    // que una nota fija (calado, switch, lentes), manda el del Hub.
+    const notas = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t);
+    const dice = re => notas.some(t => re.test(t));
+    const textos = [];
+    if (f.calado && f.calado.nota && !dice(/calado/i)) textos.push("Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.");
+    if (f.switch_cct && !dice(/switch|selector|cct/i)) textos.push("Incluye switch para cambio de temperatura de color.");
+    if (f.lente && !dice(/lente/i)) textos.push(f.lente);
+    textos.push(...notas);
+    const notasBlock = textos.length
+      ? `<div class="f-notas">${textos.map(t => `<span>${esc(t)}</span>`).join('<i class="f-sep">|</i>')}</div>` : "";
 
-    // Calado: ícono + "Ø80-85 x 70 mm*" debajo de la tabla, con la nota al pie si hay asterisco
+    // Calado: ícono + "Ø80-85 x 70 mm" debajo de la tabla
     const caladoBlock = f.calado ? `
-          <div class="f-calado">${CALADO_SVG}<span>${esc(f.calado.txt)}</span></div>` +
-      (f.calado.nota && !dice(/calado/i) ? `<div class="f-calado-nota">* Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.</div>` : "")
-      : "";
-
-    // Switch de temperatura de color: nota al pie de la tabla (dispara el asterisco del valor)
-    const switchBlock = f.switch_cct && !dice(/switch|selector|cct/i)
-      ? `<div class="f-calado-nota">* Incluye switch para cambio de temperatura de color.</div>`
-      : "";
-
-    // Lentes intercambiables (CHILL / MEX): nota al pie
-    const lenteBlock = f.lente && !dice(/lente/i)
-      ? `<div class="f-calado-nota">* ${esc(f.lente)}</div>`
-      : "";
+          <div class="f-calado">${CALADO_SVG}<span>${esc(sinAst(f.calado.txt))}</span></div>` : "";
+    const switchBlock = "", lenteBlock = "";
 
     // Sello de Clase de aislación: I = círculo (tierra), II = cuadrado, III = rombo.
     // Sin clase cargada → no se muestra sello.
@@ -264,8 +273,8 @@
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-top">${foto}${dibujo}</div>
-      <div class="f-cols">
+      <div class="f-top${dibujo ? "" : " f-top-solo"}">${foto}${dibujo}</div>
+      <div class="f-cols${(fotoBlock || infoComp || accMini) ? "" : " f-cols-solo"}">
         <div>
           <div class="f-h">Especificaciones Técnicas <span class="f-dots">${dots}</span></div>
           <div class="f-spec">${rows}</div>

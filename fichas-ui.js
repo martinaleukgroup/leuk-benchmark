@@ -177,6 +177,9 @@
           const nota = t.replace(/\.\s*$/, "");
           // Un solo paréntesis (Dai, 10/12/2026): "Policarbonato (PC)" + "PC con protección…"
           // → "Policarbonato (PC con protección…)"
+          // Garantía de amarillamiento (Dai, 10/12/2026): "8 años contra el amarillamiento del policarbonato"
+          const am = nota.match(/^garant[ií]a\s+de\s+(\d+)\s+a[ñn]os\s+(?:de|contra\s+el)\s+amarillamiento/i);
+          if (am) { v = `${am[1]} años contra el amarillamiento del policarbonato`; return; }
           const m = v.match(/^(.*)\(([^()]*)\)\s*$/);
           if (m && nota.toLowerCase().startsWith(m[2].trim().toLowerCase())) v = `${m[1]}(${nota})`;
           else v = `${v} (${nota})`;

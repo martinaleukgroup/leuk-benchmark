@@ -169,7 +169,7 @@
     const hayFilaGar = f.filas.some(r => /^garant[ií]a/i.test(String(r.k)));
     const rows = f.filas.map(r => {
       const extra = (hayFilaGar && /^garant[ií]a/i.test(String(r.k)) && notasGar.length)
-        ? notasGar.map(t => `<div class="f-v-nota">${esc(t)}</div>`).join("") : "";
+        ? notasGar.map(t => `<i class="f-sep">|</i><span class="f-v-nota">${esc(t)}</span>`).join("") : "";
       return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(sinAst(r.v))}${extra}</div></div>`;
     }).join("");
 

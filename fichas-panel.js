@@ -101,6 +101,7 @@
                placeholder="Buscá por nombre de ficha o por SKU…">
         <button id="fpZip" class="btn-desc" title="Genera un ZIP con todas las fichas en PDF">⬇ Todas (ZIP)</button>
         <button id="fpGH" class="btn-desc" hidden title="Vuelve a leer el Hub, regenera las fichas y sus PDF (corre en GitHub)">⟳ Regenerar fichas</button>
+        <button id="fpTodo" class="btn-desc" hidden title="Regenera todas las fichas y sus PDF, los sube a Drive (reemplazando los anteriores) y después a la web">⇪ Subir todo a Drive y web</button>
         <button id="fpWeb" class="btn-desc" hidden title="Sube a la web los PDF de fichas que estén en el Hub y reemplaza los viejos (Proceso 7 de n8n)">⇪ Actualizar fichas en la web</button>
         <span class="intg-stat" id="fpMeta"></span>
       </div>
@@ -122,6 +123,8 @@
     $("#fpZip").onclick = ev => window.FichasDoc.descargarTodas(ev.currentTarget, $("#fpMeta"));
     $("#fpGH").onclick = () => pedirGH("");
     if (puedeGH()) { $("#fpGH").hidden = false; refrescarGH(); }
+    $("#fpTodo").onclick = () => pedirSubida("");
+    if (puedeGH()) $("#fpTodo").hidden = false;
     $("#fpWeb").onclick = () => pedirWeb();
     if (puedeGH()) $("#fpWeb").hidden = false;
     $("#fpChips").onclick = ev => {
@@ -231,10 +234,14 @@
         ${dv.estado === "error" ? "Se vuelve a intentar en la próxima actualización." :
           "Creá la carpeta del producto (con sus fotos, nombradas con el SKU) y la ficha se sube sola en la próxima actualización."}</div>` : ""}
       ${lineas.length ? `<div class="fp-fecha">${lineas.join(" · ")}</div>` : ""}
+      ${puedeGH() && pendienteSubir(h) ? `<div class="fp-motivo fe-actualizada">Esta ficha cambió y todavía no está
+        actualizada en Drive ni en la web. Con <b>⇪ Actualizar en Drive y web</b> se sube ahora.</div>` : ""}
       <div class="fp-acc">
         <button class="btn-ghost" data-pdf="1">⬇ Descargar PDF</button>
         ${puedeGH() ? `<button class="btn-ghost" data-gh="1"
                title="Vuelve a generar esta ficha desde el Hub y su PDF, aunque no haya cambiado">⟳ Reimprimir</button>` : ""}
+        ${puedeGH() ? `<button class="${pendienteSubir(h) ? "btn-primary" : "btn-ghost"}" data-subir="1"
+               title="Genera el PDF de esta ficha, lo sube a su carpeta de Drive (el anterior va a Reemplazados) y después a la web">⇪ Actualizar en Drive y web</button>` : ""}
         <button class="btn-ghost" data-ampliar="1">${AMPLIADO ? "⤡ Volver a la lista" : "⤢ Ampliar"}</button>
       </div>
     </div>`;
@@ -268,6 +275,7 @@
     if (ev.target.closest("[data-pdf]")) { window.FichasDoc.imprimir(x.ag); return; }
     if (ev.target.closest("[data-ampliar]")) { ampliar(!AMPLIADO); return; }
     if (ev.target.closest("[data-gh]")) { pedirGH(x.ag); return; }
+    if (ev.target.closest("[data-subir]")) { pedirSubida(x.ag); return; }
   }
 
   function ampliar(si) {
@@ -331,12 +339,12 @@
     // Recién pedida y GitHub todavía no la muestra: seguir esperando
     const vieja = GH_PEDIDO && new Date(c.inicio).getTime() < GH_PEDIDO - 15000;
     if (enCurso || vieja) {
-      pintarGH(`⟳ Regenerando fichas… ${enCurso ? `desde las ${esc(hora(c.inicio))}` : "arrancando"} (tarda unos 5 minutos)${enCurso ? link : ""}`, "px-run");
+      pintarGH(`⟳ Regenerando fichas… ${enCurso ? `desde las ${esc(hora(c.inicio))}` : "arrancando"} (unos 5 minutos; si es «Subir todo», entre 1 y 2 horas)${enCurso ? link : ""}`, "px-run");
       GH_TIMER = setTimeout(refrescarGH, 15000);
       return;
     }
     const recien = !!GH_PEDIDO; GH_PEDIDO = 0;
-    const btn = $("#fpGH"); if (btn) btn.disabled = false;
+    ["#fpGH", "#fpTodo"].forEach(id => { const b = $(id); if (b) b.disabled = false; });
     if (c.resultado === "success") {
       const publicada = /plataforma: publicada/.test(c.resumen || "");
       pintarGH(`✓ Última corrida (${esc(c.origen)}, ${esc(hora(c.fin || c.inicio))}): ${esc(c.resumen || "terminó bien")}${link}${
@@ -397,6 +405,65 @@
     ov.querySelector("#fpProbar").onclick = () => correr("prueba");
     ov.querySelector("#fpPublicar").onclick = () => correr("real");
     const bd = ov.querySelector("#fpDrive"); if (bd) bd.onclick = () => correr("real", true);
+  }
+
+  /* ================= SUBIR A DRIVE Y WEB (Dai, 10/12/2026) =================
+     Por ficha: genera su PDF, lo sube a la carpeta "Ficha Técnica" del producto en Drive
+     (el anterior pasa a Reemplazados), el Proceso 2 pone el chip en el Hub y el Proceso 7
+     lo sube a la web. General ("Subir todo"): lo mismo con todas las fichas, como reemplazo
+     completo. Todo en una corrida de GitHub (inputs subir_drive, subir_web y todas). */
+
+  // La ficha cambió (o es nueva) después de la última vez que se subió a Drive.
+  function pendienteSubir(h) {
+    const ultimo = [h.creada || "", h.actualizada || ""].sort().pop();
+    if (!ultimo || (h.falta_foto || []).length) return false;
+    const dv = h.drive || {};
+    return dv.estado !== "subida" || (dv.fecha || "") < ultimo;
+  }
+
+  function pedirSubida(ag) {
+    if (!puedeGH()) return;
+    const ov = document.createElement("div");
+    ov.className = "detail"; ov.id = "fpModal";
+    ov.innerHTML = `<div class="detail-inner fp-modal fp-modal-lote">
+      <button class="detail-close" id="fpClose">✕</button>
+      <h2>${ag ? `Actualizar ${esc(ag)} en Drive y web` : "Subir todas las fichas a Drive y web"}</h2>
+      <div class="fp-conflicto"><div>${ag
+        ? `Vuelve a leer el Hub, genera el PDF de esta ficha y lo sube a la carpeta "Ficha Técnica"
+           del producto en Drive (el anterior pasa a Reemplazados). Después se pone el chip en el Hub
+           y se sube a la web. Tarda unos 10 minutos.`
+        : `<b>Reemplazo general.</b> Vuelve a leer el Hub, genera el PDF de <b>todas</b> las fichas y
+           los sube a Drive reemplazando los anteriores. Después se ponen los chips en el Hub y se
+           suben a la web. Tarda entre 1 y 2 horas; mientras corre no se puede pedir otra.`}
+        Las fichas a las que les falta la foto de producto no se suben.</div></div>
+      <div class="us-msg" id="fpModalMsg"></div>
+      <div class="desc-actions">
+        <button class="btn-ghost" id="fpCancel">Cancelar</button>
+        <button class="btn-primary" id="fpSubir">${ag ? "Actualizar en Drive y web" : "Subir todo"}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const cerrar = () => ov.remove();
+    ov.querySelector("#fpClose").onclick = cerrar;
+    ov.querySelector("#fpCancel").onclick = cerrar;
+    ov.addEventListener("click", e => { if (e.target === ov) cerrar(); });
+    ov.querySelector("#fpSubir").onclick = async () => {
+      const msg = ov.querySelector("#fpModalMsg");
+      ov.querySelectorAll("button").forEach(b => b.disabled = true);
+      msg.className = "us-msg"; msg.textContent = "Pidiéndoselo a GitHub…";
+      const d = await fnGH({ accion: "correr", modo: "real", solo: ag || "", subir_drive: true, subir_web: true, todas: !ag });
+      if (d.error) {
+        ov.querySelectorAll("button").forEach(b => b.disabled = false);
+        msg.className = "us-msg px-err";
+        msg.innerHTML = esc(d.error) + (d.url ? ` · <a href="${esc(d.url)}" target="_blank" rel="noopener">ver la que está corriendo</a>` : "");
+        return;
+      }
+      cerrar();
+      GH_PEDIDO = Date.now();
+      ["#fpGH", "#fpTodo"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
+      pintarGH(`⇪ Subiendo ${ag ? esc(ag) : "todas las fichas"} a Drive y web… arrancando`, "px-run");
+      GH_TIMER = setTimeout(refrescarGH, 8000);
+    };
   }
 
   /* ================= FICHAS → WEB (n8n, Proceso 7) =================

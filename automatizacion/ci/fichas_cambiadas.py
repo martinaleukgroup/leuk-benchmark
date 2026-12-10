@@ -143,6 +143,8 @@ def main():
     ap.add_argument("--solo", default="")
     ap.add_argument("--historial", default="")
     ap.add_argument("--fecha", default="")
+    ap.add_argument("--todas", action="store_true",
+                    help="todas las agrupaciones (o todas las de --solo), aunque no hayan cambiado")
     ap.add_argument("--antes", default="", help="fichas-data.js de referencia (por defecto, el de HEAD)")
     a = ap.parse_args()
     repo = Path(a.repo)
@@ -204,7 +206,12 @@ def main():
     # antes se sumaban a todas las cambiadas y el freno de MAX_PDFS frenaba la ficha pedida.
     # Las demás no se pierden: siguen pendientes y salen en la próxima corrida normal.
     lista = []
-    for ag in (forzadas if forzadas else nuevas + cambiadas + por_foto + pendientes_drive):
+    base = forzadas if forzadas else nuevas + cambiadas + por_foto + pendientes_drive
+    if a.todas and not forzadas:
+        # reemplazo general (botón "Subir todo a Drive y web"). SINTRA y YORK los arma Dai a
+        # mano: no se pisan (se suben solo con su botón propio).
+        base = [ag for ag in ahora if ag.upper() not in ("SINTRA", "YORK")]
+    for ag in base:
         if ag not in lista:
             lista.append(ag)
 

@@ -31,6 +31,14 @@ on:
         description: "Subir los PDF a la carpeta del producto en Drive (si no, solo muestra adónde irían)"
         type: boolean
         default: false
+      subir_web:
+        description: "Después de Drive, subir esas fichas a la web (Proceso 7 de n8n). Solo con subir_drive"
+        type: boolean
+        default: false
+      todas:
+        description: "Reimprimir todas las fichas (o todas las de 'solo'), aunque no hayan cambiado: reemplazo general"
+        type: boolean
+        default: false
       permitir_caida:
         description: "Aceptar que las fichas bajen más de 5% (ej. variantes unificadas por color). Revisá antes el Hub"
         type: boolean
@@ -51,7 +59,7 @@ concurrency:
 jobs:
   fichas:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150   # reemplazo general: ~200 PDF
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,6 +82,8 @@ jobs:
           PERMITIR_QUITAR_STOCK: ${{ inputs.permitir_quitar_stock && 'true' || 'false' }}
           PERMITIR_CAIDA: ${{ inputs.permitir_caida && 'true' || 'false' }}
           SUBIR_DRIVE: ${{ inputs.subir_drive && 'true' || 'false' }}
+          SUBIR_WEB: ${{ inputs.subir_web && 'true' || 'false' }}
+          TODAS: ${{ inputs.todas && 'true' || 'false' }}
           SALIDA: ${{ runner.temp }}/salida
           GH_TOKEN: ${{ github.token }}
           N8N_FICHAS_URL: ${{ secrets.N8N_FICHAS_URL }}

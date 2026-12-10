@@ -175,6 +175,18 @@
       if (m) notasAll.push(m[1] + ".", m[2].charAt(0).toUpperCase() + m[2].slice(1));
       else notasAll.push(n.t);
     });
+    // "Selector de temperatura 3CCT" va en la fila Temperatura color: "3000/4000/6000 K (selector 3CCT)"
+    // y sale del párrafo; el resto de la nota queda (Dai, 10/12/2026).
+    let sel3cct = false;
+    if (f.filas.some(r => /^temperatura\s+color/i.test(String(r.k)))) {
+      for (let i = notasAll.length - 1; i >= 0; i--) {
+        const t = String(notasAll[i]);
+        if (!/\bselector de temperatura 3cct\b/i.test(t)) continue;
+        sel3cct = true;
+        const resto = t.replace(/\s*\bselector de temperatura 3cct\b\.?\s*/i, " ").replace(/\s+/g, " ").trim();
+        if (resto) notasAll[i] = resto; else notasAll.splice(i, 1);
+      }
+    }
     const usadas = new Set();
     // Datos técnicos que vienen como comentario "Dato: valor" después de un renglón
     // "Especificaciones del …:" (POLAR SOUND, parlante) van como filas de la tabla (Dai, 10/12/2026).
@@ -191,6 +203,7 @@
     }
     const rows = [...f.filas, ...filasExtra].map(r => {
       let v = sinAst(r.v);
+      if (sel3cct && /^temperatura\s+color/i.test(String(r.k))) v = `${v} (selector 3CCT)`;
       for (const [rk, rn] of JUNTO) {
         if (!rk.test(String(r.k))) continue;
         notasAll.forEach(t => { if (!rn.test(t) || usadas.has(t)) return; usadas.add(t);
@@ -293,7 +306,7 @@
       else if (f.calado.nota) notaCalado = "Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.";
     }
     const textos = [];
-    if (f.switch_cct && !dice(/switch|selector|cct/i)) textos.push("Incluye switch para cambio de temperatura de color.");
+    if (f.switch_cct && !sel3cct && !dice(/switch|selector|cct/i)) textos.push("Incluye switch para cambio de temperatura de color.");
     if (f.lente && !dice(/lente/i)) textos.push(f.lente);
     textos.push(...notas);
     const notasBlock = textos.length

@@ -238,19 +238,25 @@
     // Notas (Dai, 10/12/2026, opción B): todos los comentarios del Hub en un solo párrafo chico
     // debajo de la tabla, separados por "|", sin asteriscos. Si un comentario ya dice lo mismo
     // que una nota fija (calado, switch, lentes), manda el del Hub.
-    const notas = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t);
+    let notas = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t);
     const dice = re => notas.some(t => re.test(t));
+    // La nota del calado va al lado del ícono de calado, no en el párrafo (Dai, 10/12/2026)
+    let notaCalado = "";
+    if (f.calado) {
+      const i = notas.findIndex(t => /calado/i.test(t));
+      if (i >= 0) { notaCalado = notas[i]; notas = notas.filter((_, k) => k !== i); }
+      else if (f.calado.nota) notaCalado = "Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.";
+    }
     const textos = [];
-    if (f.calado && f.calado.nota && !dice(/calado/i)) textos.push("Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.");
     if (f.switch_cct && !dice(/switch|selector|cct/i)) textos.push("Incluye switch para cambio de temperatura de color.");
     if (f.lente && !dice(/lente/i)) textos.push(f.lente);
     textos.push(...notas);
     const notasBlock = textos.length
       ? `<div class="f-notas">${textos.map(t => `<span>${esc(t)}</span>`).join('<i class="f-sep">|</i>')}</div>` : "";
 
-    // Calado: ícono + "Ø80-85 x 70 mm" debajo de la tabla
+    // Calado: ícono + "Ø80-85 x 70 mm" y al lado su nota
     const caladoBlock = f.calado ? `
-          <div class="f-calado">${CALADO_SVG}<span>${esc(sinAst(f.calado.txt))}</span></div>` : "";
+          <div class="f-calado">${CALADO_SVG}<span>${esc(sinAst(f.calado.txt))}</span>${notaCalado ? `<span class="f-calado-txt">${esc(notaCalado)}</span>` : ""}</div>` : "";
     const switchBlock = "", lenteBlock = "";
 
     // Sello de Clase de aislación: I = círculo (tierra), II = cuadrado, III = rombo.

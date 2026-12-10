@@ -176,7 +176,20 @@
       else notasAll.push(n.t);
     });
     const usadas = new Set();
-    const rows = f.filas.map(r => {
+    // Datos técnicos que vienen como comentario "Dato: valor" después de un renglón
+    // "Especificaciones del …:" (POLAR SOUND, parlante) van como filas de la tabla (Dai, 10/12/2026).
+    const filasExtra = [];
+    {
+      const iEsp = notasAll.findIndex(t => /^especificaciones\b.*:\s*$/i.test(t));
+      if (iEsp >= 0) {
+        usadas.add(notasAll[iEsp]);
+        notasAll.slice(iEsp + 1).forEach(t => {
+          const m = String(t).match(/^([^:]{2,40}):\s*(.+)$/);
+          if (m) { usadas.add(t); filasExtra.push({ k: esc(m[1].trim()), v: m[2].trim().replace(/\.\s*$/, "") }); }
+        });
+      }
+    }
+    const rows = [...f.filas, ...filasExtra].map(r => {
       let v = sinAst(r.v);
       for (const [rk, rn] of JUNTO) {
         if (!rk.test(String(r.k))) continue;

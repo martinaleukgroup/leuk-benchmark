@@ -167,7 +167,14 @@
     // Notas que van junto a su dato en la tabla, en la misma línea (Dai, 10/12/2026):
     // la de garantía en Garantía, la de rayos UV en Material.
     const JUNTO = [[/^garant[ií]a/i, /^garant[ií]a/i], [/^material/i, /rayos\s*uv/i]];
-    const notasAll = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t);
+    // "PC con protección contra rayos UV y retardador de incendios: …" se parte en dos: lo de UV
+    // va a Material y lo de incendios al párrafo, igual que en AKE (Dai, 10/12/2026).
+    const notasAll = [];
+    (Array.isArray(f.notas) ? f.notas : []).forEach(n => {
+      const m = String(n.t).match(/^(.*rayos\s*uv)\s+y\s+(retardador de incendios.*)$/i);
+      if (m) notasAll.push(m[1] + ".", m[2].charAt(0).toUpperCase() + m[2].slice(1));
+      else notasAll.push(n.t);
+    });
     const usadas = new Set();
     const rows = f.filas.map(r => {
       let v = sinAst(r.v);
@@ -180,6 +187,8 @@
           // Garantía de amarillamiento (Dai, 10/12/2026): "8 años contra el amarillamiento del policarbonato"
           const am = nota.match(/^garant[ií]a\s+de\s+(\d+)\s+a[ñn]os\s+(?:de|contra\s+el)\s+amarillamiento/i);
           if (am) { v = `${am[1]} años contra el amarillamiento del policarbonato`; return; }
+          // La nota ya empieza con el dato ("ABS" + "ABS y PC resistentes…"): queda solo la nota
+          if (nota.toLowerCase().startsWith(v.trim().toLowerCase())) { v = nota; return; }
           const m = v.match(/^(.*)\(([^()]*)\)\s*$/);
           if (m && nota.toLowerCase().startsWith(m[2].trim().toLowerCase())) v = `${m[1]}(${nota})`;
           else v = `${v} (${nota})`;
@@ -260,7 +269,7 @@
     // Notas (Dai, 10/12/2026, opción B): todos los comentarios del Hub en un solo párrafo chico
     // debajo de la tabla, separados por "|", sin asteriscos. Si un comentario ya dice lo mismo
     // que una nota fija (calado, switch, lentes), manda el del Hub.
-    let notas = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t)
+    let notas = notasAll.slice()
       .filter(t => !usadas.has(t));
     const dice = re => notas.some(t => re.test(t));
     // La nota del calado va al lado del ícono de calado, no en el párrafo (Dai, 10/12/2026)

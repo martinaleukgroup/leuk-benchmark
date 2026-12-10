@@ -167,3 +167,17 @@
 .f-host .f-accmini .f-acc-img{height:118px}
 .f-host .f-accmini .f-acc-cap{margin-top:4px;padding-top:4px}
 .f-host .f-accmini .f-h{margin-bottom:0}
+
+/* Notas del Hub en un párrafo, separadas por "|" (Dai, 10/12/2026) */
+.f-host .f-notas{font-size:7.6px;color:var(--gray);line-height:1.55;margin-top:10px;border-top:1px solid var(--hair);padding-top:6px}
+.f-host .f-notas .f-sep{font-style:normal;color:var(--ink);margin:0 5px}
+/* Lo que falta no se muestra, pero el resto conserva su medida (Dai, 10/12/2026: no estirar de margen a margen) */
+.f-host .f-calado .f-calado-txt{font-size:7.6px;color:var(--gray);line-height:1.4;margin-left:8px}
+.f-host .f-calado>span:not(.f-calado-txt){white-space:nowrap;flex:none}
+.f-host .f-spec .f-v-nota{font-size:7px;color:var(--gray);white-space:nowrap;margin-left:5px}
+.f-host .f-spec .f-sep{font-style:normal;margin:0 5px;color:var(--ink)}
+.f-host .f-spec .f-v-main{white-space:nowrap}
+.f-host .f-spec .f-v-nota.f-v-larga{white-space:normal;display:block;margin:1px 0 0}
+/* Sin viudas (Dai, 10/12/2026): nunca una palabra sola en la última línea */
+.f-host .f-notas,.f-host .f-calado .f-calado-txt{text-wrap:balance}
+.f-host .f-spec .v{text-wrap:balance}

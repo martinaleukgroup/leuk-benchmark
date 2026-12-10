@@ -85,6 +85,40 @@ def catalog_skus():
     return skus
 
 
+# Que un archivo sea foto se decide por el TIPO, no por el nombre (Dai, 04/12/2026: "no solo en el
+# nombre te das cuenta que es jpg o png, lo ves en el tipo de imagen"). En Drive hay fotos subidas
+# sin extensión ("7509FotoProducto0", tipo image/png). La vista embebida muestra el tipo en el ícono;
+# si no lo trae, un archivo sin extensión cuenta como posible foto y la miniatura lo confirma.
+EXT_FOTO = (".png", ".jpg", ".jpeg", ".webp")
+TIPO_RE = re.compile(r"/type/(image/[\w.+-]+)|\b(image/(?:png|jpe?g|webp))\b")
+
+
+def es_foto(nombre, tipo=""):
+    if tipo:
+        return tipo.lower() in ("image/png", "image/jpeg", "image/jpg", "image/webp")
+    low = nombre.lower().strip()
+    if low.endswith(EXT_FOTO):
+        return True
+    return not re.search(r"\.[a-z0-9]{2,4}$", low)      # sin extensión: puede ser foto
+
+
+def _bloques(texto):
+    """[(id, href, nombre, modificado, tipo)] de una vista embebida de carpeta."""
+    out = []
+    for b in texto.split('id="entry-')[1:]:
+        m_id = re.match(r"([-\w]{25,})", b)
+        m_t = re.search(r'flip-entry-title">([^<]*)<', b)
+        if not (m_id and m_t):
+            continue
+        m_h = re.search(r'href="([^"]*)"', b)
+        m_m = re.search(r'flip-entry-last-modified"><div>([^<]*)<', b)
+        m_ty = TIPO_RE.search(b)
+        tipo = (m_ty.group(1) or m_ty.group(2)) if m_ty else ""
+        out.append((m_id.group(1), m_h.group(1) if m_h else "", html.unescape(m_t.group(1)),
+                    html.unescape(m_m.group(1)).strip() if m_m else "", tipo))
+    return out
+
+
 def listar(intentos=3):
     """[(id, nombre, modificado)] de la carpeta pública. La vista embebida trae todo en una sola
     página, con la fecha de modificación de cada archivo (gdown la descarta)."""
@@ -93,11 +127,9 @@ def listar(intentos=3):
         try:
             r = requests.get(url, timeout=60, headers={"Accept-Language": "en-US"})
             r.raise_for_status()
-            out = re.findall(
-                r'id="entry-([-\w]{25,})".*?flip-entry-title">([^<]*)<.*?flip-entry-last-modified"><div>([^<]*)<',
-                r.text, re.S)
+            out = _bloques(r.text)
             if out:
-                return [(fid, html.unescape(n), html.unescape(m).strip()) for fid, n, m in out]
+                return [(fid, n, m, t) for fid, h, n, m, t in out]
             raise RuntimeError("la carpeta vino sin archivos")
         except Exception as e:
             print(f"  ⚠ intento {i+1} falló ({str(e)[:70]}…)", flush=True)
@@ -110,10 +142,7 @@ def _entradas(fid):
     r = requests.get(f"https://drive.google.com/embeddedfolderview?id={fid}", timeout=30,
                      headers={"Accept-Language": "en-US"})
     r.raise_for_status()
-    out = re.findall(
-        r'id="entry-([-\w]{25,})".*?href="([^"]*)".*?flip-entry-title">([^<]*)<.*?flip-entry-last-modified"><div>([^<]*)<',
-        r.text, re.S)
-    return [(i, html.unescape(n), html.unescape(m).strip(), "/folders/" in h) for i, h, n, m in out]
+    return [(i, n, m, "/folders/" in h, t) for i, h, n, m, t in _bloques(r.text)]
 
 
 def listar_arbol(hilos=12, tope_seg=900):
@@ -135,18 +164,19 @@ def listar_arbol(hilos=12, tope_seg=900):
                     fallas += 1
                     continue
                 vistas += 1
-                for i, nombre, mod, carpeta in ents:
+                for i, nombre, mod, carpeta, tipo in ents:
                     if carpeta:
                         if prof < 8 and not ARBOL_SALTEAR.match(nombre) and time.time() - inicio < tope_seg:
                             vivos[ex.submit(_entradas, i)] = (f"{ruta}/{nombre}", prof + 1)
-                    elif "/fotos" in ruta.lower():
-                        fotos.append((i, nombre, mod))
+                    elif es_foto(nombre, tipo):
+                        # cualquier foto del árbol, esté o no en una carpeta "Fotos" (Dai, 04/12/2026)
+                        fotos.append((i, nombre, mod, ruta))
             if time.time() - inicio > tope_seg + 120:
                 print("  ⚠ árbol de fotos: se pasó del tiempo; sigo con lo leído.", flush=True)
                 for f in vivos:
                     f.cancel()
                 break
-    print(f"  árbol de fotos: {vistas} carpetas ({fallas} sin leer) · {len(fotos)} archivos en carpetas Fotos"
+    print(f"  árbol de fotos: {vistas} carpetas ({fallas} sin leer) · {len(fotos)} fotos (png/jpg por tipo)"
           f" · {time.time() - inicio:.0f}s", flush=True)
     return fotos
 
@@ -161,9 +191,9 @@ def puntaje(low):
     """Cuál elegir cuando hay varias fotos de la misma SKU."""
     if "copia" in low:
         return 0
-    if "detalle" in low:
+    if "detalle" in low or "contexto" in low or "ambiente" in low:
         return 1
-    if re.fullmatch(r"\d+\.\w+", low) or re.search(r"producto\s*0?\.\w+$", low):
+    if re.fullmatch(r"\d+(\.\w+)?", low) or re.search(r"producto\s*0?(\.\w+)?$", low):
         return 3
     return 2
 
@@ -254,7 +284,8 @@ def candidatas_y_miniaturas(candidatas, elegida, skus):
         act = (elegida.get(sku) or {}).get("id")
         out[sku] = [{"id": c["id"], "nombre": c["nombre"], "origen": c["origen"], "actual": c["id"] == act} for c in cs]
         if len(cs) > 1:      # con una sola foto no hay nada que elegir: no hace falta miniatura
-            faltan += [c["id"] for c in cs if not (CAND_DIR / f"{c['id']}.webp").exists()]
+            faltan += [c["id"] for c in cs if not (CAND_DIR / f"{c['id']}.webp").exists()
+                       and not (CAND_DIR / f"{c['id']}.no").exists()]
     faltan = list(dict.fromkeys(faltan))
     from concurrent.futures import ThreadPoolExecutor
     inicio = time.time()
@@ -267,6 +298,9 @@ def candidatas_y_miniaturas(candidatas, elegida, skus):
                 r = requests.get(f"https://drive.google.com/thumbnail?id={fid}&sz=w{CAND_W * 2}", timeout=25,
                                  headers={"User-Agent": "Mozilla/5.0"})
                 r.raise_for_status()
+                if not r.headers.get("content-type", "").startswith("image/"):
+                    (CAND_DIR / f"{fid}.no").write_text("")      # no es una imagen
+                    return False
                 im = Image.open(io.BytesIO(r.content)).convert("RGBA")
                 im.thumbnail((CAND_W, CAND_W), Image.LANCZOS)
                 im.save(CAND_DIR / f"{fid}.webp", "WEBP", quality=72, method=4)
@@ -277,6 +311,8 @@ def candidatas_y_miniaturas(candidatas, elegida, skus):
 
     with ThreadPoolExecutor(max_workers=6) as ex:     # en paralelo: de a una tardaba ~2 s cada miniatura
         bajadas = sum(ex.map(una, faltan[:CAND_TOPE]))
+    out = {k: [c for c in v if not (CAND_DIR / f"{c['id']}.no").exists()] for k, v in out.items()}
+    out = {k: v for k, v in out.items() if v}
     (DEST / "candidatas.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     varias = sum(1 for v in out.values() if len(v) > 1)
     print(f"  candidatas: {len(out)} SKU con foto · {varias} con más de una · miniaturas nuevas {bajadas}"
@@ -299,10 +335,10 @@ def main():
 
     # una foto por SKU
     elegida, candidatas = {}, {}
-    for fid, nombre, mod in archivos:
+    for fid, nombre, mod, tipo in archivos:
         low = nombre.lower()
         m = re.match(r"(\d{3,})", low)
-        if not m or not low.endswith((".png", ".jpg", ".jpeg", ".webp")):
+        if not m or not es_foto(nombre, tipo):
             continue
         sku, pts = m.group(1), puntaje(low)
         candidatas.setdefault(sku, []).append({"id": fid, "nombre": nombre, "mod": firma_fecha(mod), "pts": pts, "origen": "carpeta"})
@@ -312,15 +348,21 @@ def main():
     # SKU sin foto en la carpeta única: buscarlas en el árbol de diseño (productos Nuevo).
     extra = {}
     try:
-        for fid, nombre, mod in listar_arbol():
+        arbol = listar_arbol()
+        # Fotos sin SKU en el nombre: toman las SKU de las otras fotos de la misma carpeta.
+        por_carpeta = {}
+        for fid, nombre, mod, ruta in arbol:
+            por_carpeta.setdefault(ruta, set()).update(skus_del_nombre(nombre.lower()))
+        for fid, nombre, mod, ruta in arbol:
             low = nombre.lower()
-            if "fotoproducto" not in low.replace(" ", "") or not low.endswith((".png", ".jpg", ".jpeg", ".webp")):
-                continue
             pts = puntaje(re.sub(r"^[\d\s-]+", "0", low))
-            for sku in skus_del_nombre(low):
+            skus_f = skus_del_nombre(low) or sorted(por_carpeta.get(ruta, ()))
+            # la elección automática sigue siendo una foto de producto; las demás quedan como opción
+            auto = "fotoproducto" in low.replace(" ", "")
+            for sku in skus_f:
                 if not any(c["id"] == fid for c in candidatas.get(sku, [])):
                     candidatas.setdefault(sku, []).append({"id": fid, "nombre": nombre, "mod": firma_fecha(mod), "pts": pts, "origen": "arbol"})
-                if sku in elegida:
+                if sku in elegida or not auto:
                     continue
                 if sku not in extra or pts > extra[sku]["pts"] or (pts == extra[sku]["pts"] and nombre < extra[sku]["nombre"]):
                     extra[sku] = {"id": fid, "nombre": nombre, "mod": firma_fecha(mod), "pts": pts}
@@ -332,7 +374,12 @@ def main():
 
     # La foto que Dai eligió en el generador le gana a la automática.
     try:
-        elegidas = {str(k): str(v) for k, v in json.loads(ELEGIDAS.read_text()).items()}
+        # {SKU: id} o {SKU: {"id": …, "zoom": …, "x": …, "y": …}} (el ajuste lo usa fichas_build.py)
+        elegidas = {}
+        for k, v in json.loads(ELEGIDAS.read_text()).items():
+            fid = v.get("id") if isinstance(v, dict) else v
+            if fid:
+                elegidas[str(k)] = str(fid)
     except Exception:
         elegidas = {}
     usadas = 0

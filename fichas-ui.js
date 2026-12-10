@@ -23,6 +23,17 @@
 
   window._fichaImgErr = function (img, label, fname) {
     const box = img.parentNode; box.classList.add("f-ph", "f-err");  // f-err: la imagen no cargó (lo mira exportar_pdfs.py)
+    // Dibujo o curva que no cargó: no se deja el hueco (Dai, 10/12/2026: "simplemente no lo pongas").
+    // Queda oculto con f-err, así exportar_pdfs.py igual lo ve y reintenta.
+    if (box.classList.contains("f-drawing")) {
+      box.style.display = "none";
+      const top = box.closest(".f-top"); if (top) top.classList.add("f-top-solo");
+      return;
+    }
+    if (box.classList.contains("f-curve")) {
+      const blk = box.closest(".f-pblock") || box; blk.style.display = "none";
+      return;
+    }
     box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
@@ -151,7 +162,66 @@
     if (f.tipo === "duo") return duoHTML(f);
     if (f.tipo === "emergencia") return emergenciaHTML(f);
     // etiqueta puede traer <small>…</small> del builder → no escapar la etiqueta
-    const rows = f.filas.map(r => `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(r.v)}</div></div>`).join("");
+    // Sin asteriscos en los valores: las notas van en un párrafo separado por "|" (Dai, 10/12/2026)
+    const sinAst = v => String(v == null ? "" : v).replace(/\s*\*+\s*$/, "");
+    // Notas que van junto a su dato en la tabla, en la misma línea (Dai, 10/12/2026):
+    // la de garantía en Garantía, la de rayos UV en Material.
+    const JUNTO = [[/^garant[ií]a/i, /^garant[ií]a/i], [/^material/i, /rayos\s*uv/i]];
+    // "PC con protección contra rayos UV y retardador de incendios: …" se parte en dos: lo de UV
+    // va a Material y lo de incendios al párrafo, igual que en AKE (Dai, 10/12/2026).
+    const notasAll = [];
+    (Array.isArray(f.notas) ? f.notas : []).forEach(n => {
+      const m = String(n.t).match(/^(.*rayos\s*uv)\s+y\s+(retardador de incendios.*)$/i);
+      if (m) notasAll.push(m[1] + ".", m[2].charAt(0).toUpperCase() + m[2].slice(1));
+      else notasAll.push(n.t);
+    });
+    // "Selector de temperatura 3CCT" va en la fila Temperatura color: "3000/4000/6000 K (selector 3CCT)"
+    // y sale del párrafo; el resto de la nota queda (Dai, 10/12/2026).
+    let sel3cct = false;
+    if (f.filas.some(r => /^temperatura\s+color/i.test(String(r.k)))) {
+      for (let i = notasAll.length - 1; i >= 0; i--) {
+        const t = String(notasAll[i]);
+        if (!/\bselector de temperatura 3cct\b/i.test(t)) continue;
+        sel3cct = true;
+        const resto = t.replace(/\s*\bselector de temperatura 3cct\b\.?\s*/i, " ").replace(/\s+/g, " ").trim();
+        if (resto) notasAll[i] = resto; else notasAll.splice(i, 1);
+      }
+    }
+    const usadas = new Set();
+    // Datos técnicos que vienen como comentario "Dato: valor" después de un renglón
+    // "Especificaciones del …:" (POLAR SOUND, parlante) van como filas de la tabla (Dai, 10/12/2026).
+    const filasExtra = [];
+    {
+      const iEsp = notasAll.findIndex(t => /^especificaciones\b.*:\s*$/i.test(t));
+      if (iEsp >= 0) {
+        usadas.add(notasAll[iEsp]);
+        notasAll.slice(iEsp + 1).forEach(t => {
+          const m = String(t).match(/^([^:]{2,40}):\s*(.+)$/);
+          if (m) { usadas.add(t); filasExtra.push({ k: esc(m[1].trim()), v: m[2].trim().replace(/\.\s*$/, "") }); }
+        });
+      }
+    }
+    const rows = [...f.filas, ...filasExtra].map(r => {
+      let v = sinAst(r.v);
+      if (sel3cct && /^temperatura\s+color/i.test(String(r.k))) v = `${v} (selector 3CCT)`;
+      for (const [rk, rn] of JUNTO) {
+        if (!rk.test(String(r.k))) continue;
+        notasAll.forEach(t => { if (!rn.test(t) || usadas.has(t)) return; usadas.add(t);
+          const nota = t.replace(/\.\s*$/, "");
+          // Un solo paréntesis (Dai, 10/12/2026): "Policarbonato (PC)" + "PC con protección…"
+          // → "Policarbonato (PC con protección…)"
+          // Garantía de amarillamiento (Dai, 10/12/2026): "8 años contra el amarillamiento del policarbonato"
+          const am = nota.match(/^garant[ií]a\s+de\s+(\d+)\s+a[ñn]os\s+(?:de|contra\s+el)\s+amarillamiento/i);
+          if (am) { v = `${am[1]} años contra el amarillamiento del policarbonato`; return; }
+          // La nota ya empieza con el dato ("ABS" + "ABS y PC resistentes…"): queda solo la nota
+          if (nota.toLowerCase().startsWith(v.trim().toLowerCase())) { v = nota; return; }
+          const m = v.match(/^(.*)\(([^()]*)\)\s*$/);
+          if (m && nota.toLowerCase().startsWith(m[2].trim().toLowerCase())) v = `${m[1]}(${nota})`;
+          else v = `${v} (${nota})`;
+        });
+      }
+      return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(v)}</div></div>`;
+    }).join("");
 
     const a = f.assets || {};
     const ph = (label, fname) => `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>${fname ? `<code>${esc(fname)}</code>` : ""}`;
@@ -160,7 +230,13 @@
       : `<div class="f-imgbox ${cls} f-ph">${ph(label, fname)}</div>`;
     let foto = media(f.foto_url, "f-photo", "FOTO DE PRODUCTO", a.foto);
     // foto con mucho aire: se agranda dentro del recuadro (fichas_build.py → FOTO_ZOOM)
-    if (f.foto_url && f.foto_zoom) foto = foto.replace('<img ', `<img style="transform:scale(${Number(f.foto_zoom)})" `);
+    // Ajuste elegido en el generador (Dai, 04/12/2026: "agrandar o mover la imagen en el espacio
+    // adjudicado"): zoom y corrimiento en % del recuadro. foto_ajuste le gana a foto_zoom.
+    const aj = f.foto_ajuste || {};
+    const z = Number(aj.zoom || f.foto_zoom || 1), dx = Number(aj.x || 0), dy = Number(aj.y || 0);
+    const esp = !!aj.espejo;   // espejar la foto (Dai, 10/12/2026)
+    if (f.foto_url && (z !== 1 || dx || dy || esp))
+      foto = foto.replace('<img ', `<img style="transform:translate(${dx}%,${dy}%) scale(${z})${esp ? " scaleX(-1)" : ""}" `);
     // si no hay dibujo técnico no se muestra el recuadro: la foto queda sola
     const dibujo = a.dibujo_url ? media(a.dibujo_url, "f-drawing", "DIBUJO TÉCNICO", a.dibujo) : "";
     const polar = media(a.curva_polar_url, "f-curve", "", a.curva_polar);
@@ -217,21 +293,30 @@
           </div>` : "";
     const fotoBlock = (polarBlock || conoBlock) ? `<div class="f-h">Datos Fotométricos</div>${polarBlock}${conoBlock}` : "";
 
-    // Calado: ícono + "Ø80-85 x 70 mm*" debajo de la tabla, con la nota al pie si hay asterisco
+    // Notas (Dai, 10/12/2026, opción B): todos los comentarios del Hub en un solo párrafo chico
+    // debajo de la tabla, separados por "|", sin asteriscos. Si un comentario ya dice lo mismo
+    // que una nota fija (calado, switch, lentes), manda el del Hub.
+    let notas = notasAll.slice()
+      .filter(t => !usadas.has(t));
+    const dice = re => notas.some(t => re.test(t));
+    // La nota del calado va al lado del ícono de calado, no en el párrafo (Dai, 10/12/2026)
+    let notaCalado = "";
+    if (f.calado) {
+      const i = notas.findIndex(t => /calado/i.test(t));
+      if (i >= 0) { notaCalado = notas[i]; notas = notas.filter((_, k) => k !== i); }
+      else if (f.calado.nota) notaCalado = "Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.";
+    }
+    const textos = [];
+    if (f.switch_cct && !sel3cct && !dice(/switch|selector|cct/i)) textos.push("Incluye switch para cambio de temperatura de color.");
+    if (f.lente && !dice(/lente/i)) textos.push(f.lente);
+    textos.push(...notas);
+    const notasBlock = textos.length
+      ? `<div class="f-notas">${textos.map(t => `<span>${esc(t)}</span>`).join('<i class="f-sep">|</i>')}</div>` : "";
+
+    // Calado: ícono + "Ø80-85 x 70 mm" y al lado su nota
     const caladoBlock = f.calado ? `
-          <div class="f-calado">${CALADO_SVG}<span>${esc(f.calado.txt)}</span></div>` +
-      (f.calado.nota ? `<div class="f-calado-nota">* Profundidad de calado total aproximada. Considera dicroica y zócalo estándar.</div>` : "")
-      : "";
-
-    // Switch de temperatura de color: nota al pie de la tabla (dispara el asterisco del valor)
-    const switchBlock = f.switch_cct
-      ? `<div class="f-calado-nota">* Incluye switch para cambio de temperatura de color.</div>`
-      : "";
-
-    // Lentes intercambiables (CHILL / MEX): nota al pie, tomada de Comentarios del maestro
-    const lenteBlock = f.lente
-      ? `<div class="f-calado-nota">* ${esc(f.lente)}</div>`
-      : "";
+          <div class="f-calado">${CALADO_SVG}<span>${esc(sinAst(f.calado.txt))}</span>${notaCalado ? `<span class="f-calado-txt">${esc(notaCalado)}</span>` : ""}</div>` : "";
+    const switchBlock = "", lenteBlock = "";
 
     // Sello de Clase de aislación: I = círculo (tierra), II = cuadrado, III = rombo.
     // Sin clase cargada → no se muestra sello.
@@ -253,14 +338,15 @@
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-top">${foto}${dibujo}</div>
-      <div class="f-cols">
+      <div class="f-top${dibujo ? "" : " f-top-solo"}">${foto}${dibujo}</div>
+      <div class="f-cols${(fotoBlock || infoComp || accMini) ? "" : " f-cols-solo"}">
         <div>
           <div class="f-h">Especificaciones Técnicas <span class="f-dots">${dots}</span></div>
           <div class="f-spec">${rows}</div>
           ${caladoBlock}
           ${switchBlock}
           ${lenteBlock}
+          ${notasBlock}
         </div>
         <div>
           ${fotoBlock}

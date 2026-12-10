@@ -475,6 +475,31 @@ def calado_info(p):
     return {"txt": tidy_square(txt + ("*" if nota else "")), "nota": nota}
 
 
+def notas_info(variantes):
+    """Comentarios de Base (col. J del Hub) → notas al pie de la tabla, con asterisco.
+    Cada renglón es una nota. Si ya trae sus asteriscos (*, **, ***) se respetan; si no,
+    se le pone uno. Los colores de una misma hoja suman sus notas sin repetir.
+    'Kit de suspensión: …' no va: es la marca de compatibilidad para la hoja de accesorios."""
+    out, vistos = [], set()
+    for v in variantes:
+        for ln in re.split(r"[\r\n]+", fmt(v.get("_coment_base"))):
+            ln = ln.strip().rstrip(",;").strip()
+            if not ln or re.search(r"kit\s+de\s+suspensi", ln, re.I):
+                continue
+            m = re.match(r"^(\*+)\s*(.*)$", ln)
+            marca, txt = (m.group(1), m.group(2).strip()) if m else ("*", ln)
+            if not txt:
+                continue
+            if not re.search(r"[.!?):]$", txt):
+                txt += "."
+            clave = re.sub(r"\W+", "", txt.lower())
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+            out.append({"m": marca, "t": txt})
+    return out
+
+
 def badge(dim):
     m = re.search(r"Ø?\s?\d+[.,]?\d*", dim or "")
     return m.group(0).replace(" ", "") if m else ""
@@ -602,15 +627,18 @@ def build_ficha(variants, blue, MAN):
         # accesorio dado de baja no siga apareciendo en la grilla de accesorios
         # (ver split_accesorios). Un producto discontinuado SÍ conserva su ficha:
         # se sigue consultando por instalaciones ya hechas.
+        # "Reemplazado" cuenta igual (Dai, 10/12/2026: ALIMENTACION CENTRAL 1EF 6688/6689
+        # reemplazada por la II 7606/7607).
         "discontinuado": all(
-            str(v.get("Situación") or "").strip().lower().startswith("discontinu")
+            str(v.get("Situación") or "").strip().lower().startswith(("discontinu", "reemplaz"))
             for v in variants),
         "badge": badge(fmt(p.get("Dimensión producto"))),
         "descripcion": fmt(p.get("Descripción corta")),
         "filas": filas,
         "switch_cct": switch_cct,
         "clase_aisl": clase_aisl,   # I/II/III → sello al pie: círculo / cuadrado / rombo
-        "lente": lente_info(p.get("Comentarios")),
+        "lente": lente_info(p.get("Comentarios") or p.get("_coment_base")),
+        "notas": notas_info([p] + [v for v in variants if v is not p]),
         # El maestro marca en Comentarios qué plafones aceptan el kit de suspensión
         # ("Kit de suspensión: Opcional"). Es la única fuente de compatibilidad.
         "kit_susp": any(re.search(r"kit\s+de\s+suspensi", " ".join((fmt(v.get("Comentarios")), fmt(v.get("_coment_base")))), re.I)
@@ -1230,6 +1258,12 @@ def main():
     # Antes eso armaba un documento nuevo con ese nombre; ahora va a cada documento nombrado
     # (y no a los que no llevan ficha).
     _multi = []
+    # Documentos que tienen al menos un producto (no accesorio). Un accesorio compartido va
+    # solo a esos: si el producto de una ficha ya no está (discontinuado o sin stock), no se
+    # arma un documento con el accesorio solo (Dai, 09/12/2026: "no tiene ficha por sí solo").
+    con_prod = {fmt(f.get("agrupacion")).strip().upper() for f in fichas
+                if fmt(f.get("subcat")).lower() != "accesorio"}
+    sin_prod = []
     for f in fichas:
         ag = f.get("agrupacion") or ""
         # "|" siempre separa; " y " y "," solo en accesorios (Dai, 02/12/2026: "siempre que
@@ -1243,10 +1277,18 @@ def main():
                 partes.append(a)
         if not partes:
             continue
+        if fmt(f.get("subcat")).lower() == "accesorio":
+            quedan = [a for a in partes if a.upper() in con_prod]
+            fuera = [a for a in partes if a.upper() not in con_prod]
+            if fuera and quedan:
+                sin_prod.append(f"{f.get('titulo')} ({', '.join(fuera)})")
+                partes = quedan
         f["agrupacion"] = partes[0]
         for a in partes[1:]:
             copia = dict(f); copia["agrupacion"] = a; _multi.append(copia)
         print(f"  ficha en varios documentos: {f.get('titulo')} → {', '.join(partes)}")
+    if sin_prod:
+        print(f"  accesorio no va a fichas sin producto: {len(sin_prod)} · " + "; ".join(sin_prod))
     fichas += _multi
     fichas = unir_por_medida(fichas)
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)
@@ -1309,6 +1351,20 @@ def main():
         "7701": 2.2,   # RISE
     }
 
+    # Zoom y corrimiento de la foto elegidos en el generador (pipeline/fotos_elegidas.json).
+    AJUSTES = {}
+    try:
+        _el = json.loads((P.ROOT / "pipeline" / "fotos_elegidas.json").read_text())
+    except Exception:
+        _el = {}
+    for _k, _v in _el.items():
+        if isinstance(_v, dict):
+            _a = {c: round(float(_v[c]), 3) for c in ("zoom", "x", "y") if isinstance(_v.get(c), (int, float))}
+            if _v.get("espejo") is True:
+                _a["espejo"] = True
+            if _a and (_a.get("zoom", 1) != 1 or _a.get("x") or _a.get("y") or _a.get("espejo")):
+                AJUSTES[str(_k)] = _a
+
     def fotos_color(f):
         """Una foto por color (para la hoja de uniones): solo las que están en la carpeta."""
         cols = f.get("colores") or []
@@ -1328,6 +1384,9 @@ def main():
         _z = FOTO_ZOOM.get(str(f.get("sku")))
         if _z and f["foto_url"]:
             f["foto_zoom"] = _z
+        _aj = AJUSTES.get(str(f.get("sku")))
+        if _aj and f["foto_url"]:
+            f["foto_ajuste"] = _aj
         if f["foto_url"]:
             con_foto += 1
             de_drive += f["foto_url"].startswith("assets/ficha/fotos/")

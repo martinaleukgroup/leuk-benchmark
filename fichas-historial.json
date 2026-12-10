@@ -1,9 +1,9 @@
 {
  "fichas": {
   "ACACIA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / ACACIA / Ficha Técnica",
@@ -13,7 +13,7 @@
    }
   },
   "ACRU": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -25,15 +25,15 @@
    }
   },
   "AKE": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "ALOUMI": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / ALOUMI / Ficha Técnica",
@@ -43,9 +43,9 @@
    }
   },
   "ALTAI": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / ALTAI / Ficha Técnica",
@@ -55,13 +55,13 @@
    }
   },
   "ANTON": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ]
   },
   "ARKANSAS": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -73,15 +73,15 @@
    }
   },
   "ASA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "AURA": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -92,9 +92,9 @@
    }
   },
   "AXE": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / AXE / Ficha Técnica",
@@ -104,9 +104,9 @@
    }
   },
   "AXIS": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / AXIS / Ficha Técnica",
@@ -116,9 +116,9 @@
    }
   },
   "BARON": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / BARON / Ficha Técnica",
@@ -128,9 +128,9 @@
    }
   },
   "BATOR": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / BATOR / Ficha Técnica",
@@ -140,9 +140,9 @@
    }
   },
   "BELA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Foto"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / BELA / Ficha Técnica",
@@ -151,19 +151,16 @@
     "url": "https://drive.google.com/file/d/1ppfveFGZL4w9UkMcu0Q5Ngm67uLmSaAn/view"
    }
   },
-  "BEMUS": {
-   "creada": "2026-12-07"
-  },
   "BERDY": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "BERSH": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / BERSH / Ficha Técnica",
@@ -173,7 +170,7 @@
    }
   },
   "BIG SKOTE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -185,10 +182,9 @@
    }
   },
   "BILUNE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -199,27 +195,27 @@
    }
   },
   "BIZ": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ]
   },
   "BIZ 1EF": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "BIZ 3EF": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "BOG": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Foto"
    ],
    "drive": {
     "destino": "Interior / De Pared / Apliques / BOG / Ficha Técnica",
@@ -229,9 +225,9 @@
    }
   },
   "BONY": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / BONY / Ficha Técnica",
@@ -241,9 +237,9 @@
    }
   },
   "BULGAN": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Foto"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / BULGAN / Ficha Técnica",
@@ -253,13 +249,9 @@
    }
   },
   "CAMBOYA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto",
-    "Color producto",
-    "Factor de potencia",
-    "Colores"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / CAMBOYA S / Ficha Técnica",
@@ -269,9 +261,9 @@
    }
   },
   "CAMBOYA AP": {
-   "actualizada": "2026-12-04",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CAMBOYA AP / Ficha Técnica",
@@ -281,7 +273,7 @@
    }
   },
   "CAPI": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -293,9 +285,9 @@
    }
   },
   "CARAMEL": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CARAMEL / Ficha Técnica",
@@ -305,9 +297,9 @@
    }
   },
   "CATEN": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "aviso": "Destino fijo (DESTINO_FIJO). Va a 2 carpetas de producto.",
@@ -320,7 +312,7 @@
   "CATEN IP44": {
    "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -330,9 +322,9 @@
    }
   },
   "CHESTER": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CHESTER / Ficha Técnica",
@@ -342,9 +334,9 @@
    }
   },
   "CHILL": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Accesorios"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Proyectores / CHILL / Ficha Técnica",
@@ -354,10 +346,9 @@
    }
   },
   "CITY": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / CITY / Ficha Técnica",
@@ -367,9 +358,9 @@
    }
   },
   "CLASS": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / CLASS / Ficha Técnica",
@@ -379,9 +370,9 @@
    }
   },
   "COSMO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / COSMO / Ficha Técnica",
@@ -391,9 +382,9 @@
    }
   },
   "CUFA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / CUFA / Ficha Técnica",
@@ -403,9 +394,9 @@
    }
   },
   "DAKOTA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / DAKOTA / Ficha Técnica",
@@ -415,9 +406,9 @@
    }
   },
   "DARJAN": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / DARJAN / Ficha Técnica",
@@ -426,18 +417,22 @@
     "url": "https://drive.google.com/file/d/1UuZgjI7-FySPzsUTmbEidnJ_5TknZ9cW/view"
    }
   },
-  "DONA": {
-   "actualizada": "2026-12-03",
+  "DION": {
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
+   ]
+  },
+  "DONA": {
+   "actualizada": "2026-12-10",
+   "cambios": [
+    "Otros datos"
    ]
   },
   "DOT": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Material",
-    "Difusor",
-    "Factor de potencia"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -448,9 +443,9 @@
    }
   },
   "DRABE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / DRABE / Ficha Técnica",
@@ -460,9 +455,9 @@
    }
   },
   "DROP": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -473,9 +468,9 @@
    }
   },
   "DUNA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / DUNA / Ficha Técnica",
@@ -485,42 +480,9 @@
    }
   },
   "DYNA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto",
-    "Descripción",
-    "Color producto",
-    "Lúmenes LED",
-    "Vida útil",
-    "Eficacia lumínica LED",
-    "Fuente Lumínica",
-    "Fijación",
-    "Temp. Operativa",
-    "Material",
-    "Flujo lumínico",
-    "Factor de potencia",
-    "Ángulo de apertura",
-    "Marca LED",
-    "Clase de aislación",
-    "Eficacia lumínica",
-    "Índice de protección",
-    "Frecuencia",
-    "Alimentación",
-    "Garantía",
-    "Marca Driver",
-    "Dimensión producto",
-    "Temperatura color",
-    "Potencia",
-    "Difusor",
-    "Control",
-    "Índice de reproducción cromatica",
-    "Dibujo técnico",
-    "Curvas fotométricas",
-    "LDT",
-    "CAD",
-    "Manual de instalación",
-    "Colores"
+    "Foto"
    ],
    "drive": {
     "destino": "Interior / Lineales / Lineal / DYNA / Ficha Técnica",
@@ -530,10 +492,9 @@
    }
   },
   "DYNA EM": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Accesorios",
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / Lineales / Lineal / DYNA EM / Ficha Técnica",
@@ -543,9 +504,9 @@
    }
   },
   "DYNA FIELTRO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -556,9 +517,9 @@
    }
   },
   "DYO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / DYO / Ficha Técnica",
@@ -568,9 +529,9 @@
    }
   },
   "EKO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Pared / Apliques / EKO  / Ficha Técnica",
@@ -580,9 +541,9 @@
    }
   },
   "ELON": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Embutidos / ELON / Ficha Técnica",
@@ -592,15 +553,15 @@
    }
   },
   "EMI": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "EPICUR": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / EPICUR / Ficha Técnica",
@@ -610,9 +571,9 @@
    }
   },
   "FACH": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / FACH / Ficha Técnica",
@@ -622,27 +583,27 @@
    }
   },
   "FAMA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "FOCO AR111": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ]
   },
   "FOCO DICRO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ]
   },
   "FORTE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / FORTE / Ficha Técnica",
@@ -651,13 +612,10 @@
     "url": "https://drive.google.com/file/d/1bjnqIHAtbAqxOGFoyI1XPq9_8rE0i2et/view"
    }
   },
-  "FRANKY": {
-   "creada": "2026-12-07"
-  },
   "FREYA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / FREYA / Ficha Técnica",
@@ -666,15 +624,10 @@
     "url": "https://drive.google.com/file/d/1AA3rfqTUQed4bLtgGoNGR84OCP0tmZbq/view"
    }
   },
-  "GALACTIC": {
-   "creada": "2026-12-07"
-  },
   "GALIA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Material",
-    "Difusor",
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -685,9 +638,9 @@
    }
   },
   "GUM": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Foto"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Proyectores / GUM / Ficha Técnica",
@@ -697,9 +650,9 @@
    }
   },
   "HOKA 3EF": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / Rieles / Barrales LED / HOKA 3EF / Ficha Técnica",
@@ -709,10 +662,9 @@
    }
   },
   "IOJU": {
-   "actualizada": "2026-11-05",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Color producto",
-    "Colores"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / IOJU / Ficha Técnica",
@@ -722,9 +674,9 @@
    }
   },
   "ISCH": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / ISCH / Ficha Técnica",
@@ -734,13 +686,13 @@
    }
   },
   "KAROL": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "KARTIO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -752,15 +704,15 @@
    }
   },
   "KATHARO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "KATO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / KATO / Ficha Técnica",
@@ -770,9 +722,9 @@
    }
   },
   "KENTRO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / KENTRO / Ficha Técnica",
@@ -782,9 +734,9 @@
    }
   },
   "KIM": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Embutidos / KIM / Ficha Técnica",
@@ -794,10 +746,9 @@
    }
   },
   "KOKO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Difusor",
-    "Clase de aislación"
+    "Foto"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -808,9 +759,9 @@
    }
   },
   "KOLDO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / KOLDO / Ficha Técnica",
@@ -820,9 +771,9 @@
    }
   },
   "KRONE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "aviso": "No se pudo mover a Reemplazados: Ficha Técnica - KRONE.pdf.",
@@ -833,9 +784,9 @@
    }
   },
   "KYKLO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / KYKLO / Ficha Técnica",
@@ -845,7 +796,7 @@
    }
   },
   "LAIVA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -857,9 +808,9 @@
    }
   },
   "LAIVA AP": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Difusor"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -870,13 +821,13 @@
    }
   },
   "LARU": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "LAZU": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Foto"
    ],
@@ -888,9 +839,9 @@
    }
   },
   "LEIA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Foto"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / LEIA / Ficha Técnica",
@@ -900,9 +851,9 @@
    }
   },
   "LEIF": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / LEIF / Ficha Técnica",
@@ -912,9 +863,9 @@
    }
   },
   "LETO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Embutidos / LETO / Ficha Técnica",
@@ -924,9 +875,9 @@
    }
   },
   "LEX": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Foto"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Apliques / LEX / Ficha Técnica",
@@ -935,15 +886,10 @@
     "url": "https://drive.google.com/file/d/1srav5ZOUWcu7G5di972vvUt0OkNacn3W/view"
    }
   },
-  "LINUX": {
-   "creada": "2026-12-07"
-  },
   "LIV": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Factor de potencia",
-    "Flujo lumínico",
-    "Eficacia lumínica"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / LIV / Ficha Técnica",
@@ -953,9 +899,9 @@
    }
   },
   "LOFI": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / LOFI / Ficha Técnica",
@@ -965,9 +911,9 @@
    }
   },
   "LOFI AP": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Foto"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / LOFI AP / Ficha Técnica",
@@ -977,9 +923,9 @@
    }
   },
   "LOOP": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -990,9 +936,9 @@
    }
   },
   "LOUTA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / LOUTA / Ficha Técnica",
@@ -1001,13 +947,10 @@
     "url": "https://drive.google.com/file/d/16z-iGZDRl3TwGRFPy9R2eQJG5XWfc5un/view"
    }
   },
-  "LUKA": {
-   "creada": "2026-12-07"
-  },
   "LUVA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / LUVA / Ficha Técnica",
@@ -1017,15 +960,15 @@
    }
   },
   "MAG": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "MARDAI": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / MARDAI / Ficha Técnica",
@@ -1035,9 +978,9 @@
    }
   },
   "MARLEY": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / MARLEY / Ficha Técnica",
@@ -1047,9 +990,9 @@
    }
   },
   "MATT": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / MATT / Ficha Técnica",
@@ -1059,9 +1002,9 @@
    }
   },
   "MEX": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Cabezales / MEX / Ficha Técnica",
@@ -1071,9 +1014,9 @@
    }
   },
   "MEX 3CCT": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Cabezales / MEX 3CCT / Ficha Técnica",
@@ -1083,9 +1026,9 @@
    }
   },
   "MIJA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / MIJA / Ficha Técnica",
@@ -1095,15 +1038,15 @@
    }
   },
   "MILA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "MINI POCKET VI": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1115,9 +1058,9 @@
    }
   },
   "MINI POCKET XII": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1129,9 +1072,9 @@
    }
   },
   "MINI SPOT OPTIC": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / OPTIC / Ficha Técnica",
@@ -1141,9 +1084,9 @@
    }
   },
   "MINI SPY": {
-   "actualizada": "2026-12-08",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Control"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1154,9 +1097,9 @@
    }
   },
   "MIRACLE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / MIRACLE / Ficha Técnica",
@@ -1166,9 +1109,9 @@
    }
   },
   "MIRACLE II": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / MIRACLE II / Ficha Técnica",
@@ -1178,9 +1121,9 @@
    }
   },
   "MOLY": {
-   "actualizada": "2026-11-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Potencia"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / MOLY / Ficha Técnica",
@@ -1190,9 +1133,9 @@
    }
   },
   "MOMO EXT": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / MOMO EXT / Ficha Técnica",
@@ -1202,9 +1145,9 @@
    }
   },
   "MORGAN": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / MORGAN / Ficha Técnica",
@@ -1214,9 +1157,9 @@
    }
   },
   "MUSK": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Estacas / MUSK / Ficha Técnica",
@@ -1226,15 +1169,15 @@
    }
   },
   "MUST": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "NANO CHILL": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1245,15 +1188,21 @@
    }
   },
   "NAT": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
+   ]
+  },
+  "NEMA": {
+   "actualizada": "2026-12-10",
+   "cambios": [
+    "Otros datos"
    ]
   },
   "NEULA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / NEULA / Ficha Técnica",
@@ -1263,9 +1212,9 @@
    }
   },
   "NIAO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / NIAO / Ficha Técnica",
@@ -1275,9 +1224,9 @@
    }
   },
   "NIAO AP": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Pared / Apliques / NIAO AP / Ficha Técnica",
@@ -1287,9 +1236,9 @@
    }
   },
   "NIAO MS": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Apoyo / Mesa / NIAO MS / Ficha Técnica",
@@ -1299,9 +1248,9 @@
    }
   },
   "NICHI": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / NICHI / Ficha Técnica",
@@ -1311,15 +1260,15 @@
    }
   },
   "NIK": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "NODO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1330,10 +1279,9 @@
    }
   },
   "NUMA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1344,10 +1292,9 @@
    }
   },
   "NUMA MODULO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Accesorios"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1358,9 +1305,9 @@
    }
   },
   "NUMA POINT": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1371,9 +1318,9 @@
    }
   },
   "OKTA": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / OKTA / Ficha Técnica",
@@ -1383,10 +1330,9 @@
    }
   },
   "OLU": {
-   "actualizada": "2026-11-11",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Color producto",
-    "Colores"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / OLU / Ficha Técnica",
@@ -1396,15 +1342,15 @@
    }
   },
   "OMNIA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ]
   },
   "ONA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / ONA / Ficha Técnica",
@@ -1414,11 +1360,9 @@
    }
   },
   "ORBIS": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Material",
-    "Difusor",
-    "Dimensión producto"
+    "Fijación"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1429,10 +1373,9 @@
    }
   },
   "ORI": {
-   "actualizada": "2026-11-05",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Color producto",
-    "Colores"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / ORI / Ficha Técnica",
@@ -1442,9 +1385,9 @@
    }
   },
   "ORTHOG": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / ORTHOG / Ficha Técnica",
@@ -1454,9 +1397,9 @@
    }
   },
   "OTTO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / OTTO / Ficha Técnica",
@@ -1466,17 +1409,15 @@
    }
   },
   "PATOMA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "PETRA LINE": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Color producto",
-    "Colores"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1487,9 +1428,9 @@
    }
   },
   "PIER F": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / PIER F / Ficha Técnica",
@@ -1499,9 +1440,9 @@
    }
   },
   "PIER W": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / PIER W / Ficha Técnica",
@@ -1511,9 +1452,9 @@
    }
   },
   "PIETRO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / PIETRO / Ficha Técnica",
@@ -1523,11 +1464,9 @@
    }
   },
   "PIN": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Difusor",
-    "Marca Driver",
-    "Factor de potencia"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1538,9 +1477,9 @@
    }
   },
   "PLEVRES": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / PLEVRES / Ficha Técnica",
@@ -1550,9 +1489,9 @@
    }
   },
   "POCKET III": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET III / Ficha Técnica",
@@ -1562,9 +1501,9 @@
    }
   },
   "POCKET III 2CCT": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1575,9 +1514,9 @@
    }
   },
   "POCKET IV": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET IV / Ficha Técnica",
@@ -1587,9 +1526,9 @@
    }
   },
   "POCKET IV 2CCT": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "falta_foto": [
@@ -1597,9 +1536,9 @@
    ]
   },
   "POCKET IV AP": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1610,9 +1549,9 @@
    }
   },
   "POCKET VI": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET VI / Ficha Técnica",
@@ -1622,9 +1561,9 @@
    }
   },
   "POCKET VI 2CCT": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1635,9 +1574,9 @@
    }
   },
   "POCKET VI AP": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / POCKET AP / POCKET VI AP / Ficha Técnica",
@@ -1647,9 +1586,9 @@
    }
   },
   "POCKET XII": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET XII / Ficha Técnica",
@@ -1659,9 +1598,9 @@
    }
   },
   "POCKET XII 2CCT": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1672,9 +1611,9 @@
    }
   },
   "POCKET XII AP": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / POCKET AP / POCKET XII AP / Ficha Técnica",
@@ -1683,31 +1622,10 @@
     "url": "https://drive.google.com/file/d/1eWH3UvFQ90Edit9J6xsFRMGwc7U500_Y/view"
    }
   },
-  "PODI": {
-   "creada": "2026-12-07"
-  },
   "POLAR": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Color producto",
-    "Clase de aislación",
-    "Índice de protección",
-    "Alimentación",
-    "Garantía",
-    "Dimensión producto",
-    "Material",
-    "Potencia",
-    "Foto",
-    "Dibujo técnico",
-    "Curvas fotométricas",
-    "LDT",
-    "CAD",
-    "Manual de instalación",
-    "Colores",
-    "Nombre",
-    "SKU 2 m",
-    "SKU 3 m"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1719,9 +1637,9 @@
    }
   },
   "POLAR BEAM": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1732,9 +1650,9 @@
    }
   },
   "POLAR FOCUS": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1745,9 +1663,9 @@
    }
   },
   "POLAR GRID": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1758,9 +1676,9 @@
    }
   },
   "POLAR GRID MOVIL": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1771,12 +1689,9 @@
    }
   },
   "POLAR LINE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto",
-    "Color producto",
-    "Colores"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1787,9 +1702,9 @@
    }
   },
   "POLAR MEX": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1800,9 +1715,9 @@
    }
   },
   "POLAR SOUND": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1813,9 +1728,9 @@
    }
   },
   "POLUX": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Embutidos / POLUX / Ficha Técnica",
@@ -1825,15 +1740,15 @@
    }
   },
   "PRA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "PRISMA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / PRISMA / Ficha Técnica",
@@ -1842,11 +1757,16 @@
     "url": "https://drive.google.com/file/d/1Uo3WCIC9qK1H8VHKA-4wdVuU4hjMyad5/view"
    }
   },
-  "REN": {
-   "actualizada": "2026-12-03",
+  "RAMI": {
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Otros datos"
+   ]
+  },
+  "REN": {
+   "actualizada": "2026-12-10",
+   "cambios": [
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / REN / Ficha Técnica",
@@ -1856,9 +1776,10 @@
    }
   },
   "RIELES 1EF": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Accesorios"
+    "Accesorios",
+    "Foto"
    ],
    "drive": {
     "destino": "Interior / Rieles / Uniones / RIELES 1EF / Ficha Técnica",
@@ -1868,9 +1789,9 @@
    }
   },
   "RIELES 3EF": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Accesorios"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / Rieles / Uniones / RIELES 3EF / Ficha Técnica",
@@ -1880,11 +1801,9 @@
    }
   },
   "RISE": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Color producto",
-    "Dimensión producto",
-    "Colores"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1895,9 +1814,9 @@
    }
   },
   "RITA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / RITA / Ficha Técnica",
@@ -1907,9 +1826,9 @@
    }
   },
   "RIU": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / RIU / Ficha Técnica",
@@ -1919,9 +1838,9 @@
    }
   },
   "RONY": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / RONY / Ficha Técnica",
@@ -1931,15 +1850,15 @@
    }
   },
   "ROY": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "RUFFO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / RUFFO / Ficha Técnica",
@@ -1949,9 +1868,9 @@
    }
   },
   "RUFFO GU10": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / RUFFO GU10 / Ficha Técnica",
@@ -1961,9 +1880,9 @@
    }
   },
   "SAGSAI": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / SAGSAI / Ficha Técnica",
@@ -1973,9 +1892,9 @@
    }
   },
   "SCALA": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / SCALA / Ficha Técnica",
@@ -1985,9 +1904,9 @@
    }
   },
   "SEB": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / SEB / Ficha Técnica",
@@ -1997,9 +1916,9 @@
    }
   },
   "SHIR": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / SHIR / Ficha Técnica",
@@ -2009,9 +1928,9 @@
    }
   },
   "SINTRA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - SINTRA Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2022,9 +1941,9 @@
    }
   },
   "SINTRA 2700": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - SINTRA BL 2700K Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2035,9 +1954,9 @@
    }
   },
   "SIRENA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / SIRENA / Ficha Técnica",
@@ -2047,9 +1966,9 @@
    }
   },
   "SKOTE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / SKOTE / Ficha Técnica",
@@ -2059,9 +1978,9 @@
    }
   },
   "SMOKY": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / SMOKY / Ficha Técnica",
@@ -2071,7 +1990,7 @@
    }
   },
   "SPY": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
    ],
@@ -2084,9 +2003,9 @@
    }
   },
   "SPY AP": {
-   "actualizada": "2026-12-08",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Control"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2097,9 +2016,9 @@
    }
   },
   "SPY EM": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2109,16 +2028,22 @@
     "url": "https://drive.google.com/file/d/1d8JzXWJ0IOoDcx47W7uUw3L5ae16EgFa/view"
    }
   },
-  "STUPA": {
-   "actualizada": "2026-12-03",
+  "STEGI": {
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
+   ]
+  },
+  "STUPA": {
+   "actualizada": "2026-12-10",
+   "cambios": [
+    "Otros datos"
    ]
   },
   "SUN": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / SUN / Ficha Técnica",
@@ -2128,10 +2053,9 @@
    }
   },
   "SUNSET": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Difusor",
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2142,9 +2066,9 @@
    }
   },
   "SUTSKE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Apoyo / Pie / SUTSKE / Ficha Técnica",
@@ -2154,9 +2078,9 @@
    }
   },
   "SWEET": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / SWEET / Ficha Técnica",
@@ -2165,11 +2089,8 @@
     "url": "https://drive.google.com/file/d/1a1vTOdw_XHN9skMydzQiHbQ7Amqz3M_Q/view"
    }
   },
-  "SYMME": {
-   "creada": "2026-12-07"
-  },
   "TERRA": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
     "Otros datos"
    ],
@@ -2183,9 +2104,9 @@
    }
   },
   "TERRA CHILL": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2196,9 +2117,9 @@
    }
   },
   "TERRA GRID": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2209,9 +2130,9 @@
    }
   },
   "TERRA POINT": {
-   "actualizada": "2026-11-20",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2223,9 +2144,9 @@
    }
   },
   "TETRA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / TETRA / Ficha Técnica",
@@ -2235,9 +2156,9 @@
    }
   },
   "TOICHO": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / TOICHO / Ficha Técnica",
@@ -2247,9 +2168,9 @@
    }
   },
   "TOTEM": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Bolardos / TOTEM / Ficha Técnica",
@@ -2259,9 +2180,9 @@
    }
   },
   "TRAKKE": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / TRAKKE / Ficha Técnica",
@@ -2271,10 +2192,9 @@
    }
   },
   "TRAZO": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Dibujo técnico",
-    "CAD"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2285,22 +2205,21 @@
    }
   },
   "TULA": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes",
-    "Foto"
+    "Otros datos"
    ]
   },
   "UKI": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "ULÁN": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / ULÁN / Ficha Técnica",
@@ -2310,9 +2229,9 @@
    }
   },
   "UNAI": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / UNAI / Ficha Técnica",
@@ -2322,9 +2241,9 @@
    }
   },
   "VALK": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Colgantes / VALK / Ficha Técnica",
@@ -2334,9 +2253,9 @@
    }
   },
   "WALLE": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Apoyo / Mesa / WALLE / Ficha Técnica",
@@ -2346,9 +2265,9 @@
    }
   },
   "WEST": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Apliques / WEST / Ficha Técnica",
@@ -2358,9 +2277,9 @@
    }
   },
   "WILLY": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / WILLY / Ficha Técnica",
@@ -2370,9 +2289,9 @@
    }
   },
   "WINSOR": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Control"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2383,9 +2302,9 @@
    }
   },
   "XAPO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / XAPO / Ficha Técnica",
@@ -2395,9 +2314,9 @@
    }
   },
   "YANA": {
-   "actualizada": "2026-11-05",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Apliques / YANA / Ficha Técnica",
@@ -2406,13 +2325,10 @@
     "url": "https://drive.google.com/file/d/1ineSV-byJpWAK_NyOZ4KfjoSR9yxEbUm/view"
    }
   },
-  "YETI": {
-   "creada": "2026-12-07"
-  },
   "YORK": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - YORK MD Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2423,9 +2339,9 @@
    }
   },
   "YORK 2700": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Variantes"
+    "Otros datos"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - YORK 2700K Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es. Se deja «Ficha Técnica - YORK 2700K.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2436,9 +2352,9 @@
    }
   },
   "YUKON": {
-   "actualizada": "2026-12-03",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Foto"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / YUKON / Ficha Técnica",
@@ -2448,15 +2364,15 @@
    }
   },
   "ZALO": {
-   "actualizada": "2026-12-07",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "Fuente Lumínica"
+    "Otros datos"
    ]
   },
   "ZAR": {
-   "actualizada": "2026-11-17",
+   "actualizada": "2026-12-10",
    "cambios": [
-    "LDT"
+    "Otros datos"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / ZAR / Ficha Técnica",

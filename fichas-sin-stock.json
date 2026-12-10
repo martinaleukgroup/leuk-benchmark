@@ -186,6 +186,11 @@
    "ficha": "REN"
   },
   {
+   "sku": "6689",
+   "nombre": "ALIMENTACION CENTRAL 1EF NG",
+   "ficha": "RIELES 1EF"
+  },
+  {
    "sku": "6611",
    "nombre": "RIEL 1MT 3EF NG",
    "ficha": "RIELES 3EF"
@@ -198,6 +203,16 @@
   {
    "sku": "7009",
    "nombre": "ADAPTADOR HEMBRA 3EF NG",
+   "ficha": "RIELES 3EF"
+  },
+  {
+   "sku": "7233",
+   "nombre": "TAPA 3 EF",
+   "ficha": "RIELES 3EF"
+  },
+  {
+   "sku": "7234",
+   "nombre": "TAPA 3 EF BL",
    "ficha": "RIELES 3EF"
   },
   {

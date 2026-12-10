@@ -627,8 +627,10 @@ def build_ficha(variants, blue, MAN):
         # accesorio dado de baja no siga apareciendo en la grilla de accesorios
         # (ver split_accesorios). Un producto discontinuado SÍ conserva su ficha:
         # se sigue consultando por instalaciones ya hechas.
+        # "Reemplazado" cuenta igual (Dai, 10/12/2026: ALIMENTACION CENTRAL 1EF 6688/6689
+        # reemplazada por la II 7606/7607).
         "discontinuado": all(
-            str(v.get("Situación") or "").strip().lower().startswith("discontinu")
+            str(v.get("Situación") or "").strip().lower().startswith(("discontinu", "reemplaz"))
             for v in variants),
         "badge": badge(fmt(p.get("Dimensión producto"))),
         "descripcion": fmt(p.get("Descripción corta")),

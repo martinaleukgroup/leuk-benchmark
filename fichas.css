@@ -171,6 +171,4 @@
 /* Notas del Hub en un párrafo, separadas por "|" (Dai, 10/12/2026) */
 .f-host .f-notas{font-size:7.6px;color:var(--gray);line-height:1.55;margin-top:10px;border-top:1px solid var(--hair);padding-top:6px}
 .f-host .f-notas .f-sep{font-style:normal;color:var(--ink);margin:0 5px}
-/* Lo que falta no deja hueco: sin dibujo la foto ocupa todo el ancho; sin columna derecha, la tabla también */
-.f-host .f-top.f-top-solo{grid-template-columns:minmax(0,1fr)}
-.f-host .f-cols.f-cols-solo{grid-template-columns:minmax(0,1fr)}
+/* Lo que falta no se muestra, pero el resto conserva su medida (Dai, 10/12/2026: no estirar de margen a margen) */

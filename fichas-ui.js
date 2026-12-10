@@ -170,13 +170,19 @@
     const notasAll = (Array.isArray(f.notas) ? f.notas : []).map(n => n.t);
     const usadas = new Set();
     const rows = f.filas.map(r => {
-      let extra = "";
+      let v = sinAst(r.v);
       for (const [rk, rn] of JUNTO) {
         if (!rk.test(String(r.k))) continue;
-        notasAll.forEach(t => { if (rn.test(t) && !usadas.has(t)) { usadas.add(t);
-          extra += `<span class="f-v-nota${t.length > 43 ? " f-v-larga" : ""}">(${esc(t.replace(/\.\s*$/, ""))})</span>`; } });
+        notasAll.forEach(t => { if (!rn.test(t) || usadas.has(t)) return; usadas.add(t);
+          const nota = t.replace(/\.\s*$/, "");
+          // Un solo paréntesis (Dai, 10/12/2026): "Policarbonato (PC)" + "PC con protección…"
+          // → "Policarbonato (PC con protección…)"
+          const m = v.match(/^(.*)\(([^()]*)\)\s*$/);
+          if (m && nota.toLowerCase().startsWith(m[2].trim().toLowerCase())) v = `${m[1]}(${nota})`;
+          else v = `${v} (${nota})`;
+        });
       }
-      return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${extra ? `<span class="f-v-main">${esc(sinAst(r.v))}</span>${extra}` : esc(sinAst(r.v))}</div></div>`;
+      return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(v)}</div></div>`;
     }).join("");
 
     const a = f.assets || {};

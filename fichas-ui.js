@@ -228,10 +228,12 @@
       ? `<div class="f-calado-nota">* Incluye switch para cambio de temperatura de color.</div>`
       : "";
 
-    // Lentes intercambiables (CHILL / MEX): nota al pie, tomada de Comentarios del maestro
-    const lenteBlock = f.lente
-      ? `<div class="f-calado-nota">* ${esc(f.lente)}</div>`
-      : "";
+    // Comentarios del Maestro (columna Comentarios de Base): notas al pie, una por línea.
+    // Si no hay, queda la nota de lentes intercambiables (CHILL / MEX) de antes.
+    const coms = (f.comentarios && f.comentarios.length) ? f.comentarios : [];
+    const lenteBlock = coms.length
+      ? `<div class="f-comentarios">${coms.map(c => `<div class="f-calado-nota">${esc(c)}</div>`).join("")}</div>`
+      : (f.lente ? `<div class="f-calado-nota">* ${esc(f.lente)}</div>` : "");
 
     // Sello de Clase de aislación: I = círculo (tierra), II = cuadrado, III = rombo.
     // Sin clase cargada → no se muestra sello.

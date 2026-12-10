@@ -183,7 +183,8 @@ TECH = [(h, h) for h in TECH_COLS]
 EXCLUDE = {"Tolerancia Cromática"}
 ALIAS_HUB = {"Material": "Materialidad", "Índice de deslumbramiento unificado (UGR)": "UGR", "Situación": "Estado"}
 # De la hoja "Referencia" (cruce por SKU): columna BD = Nombre Ficha Técnica, D = EAN, H = Marca Driver.
-REF_HUB = {"Agrupación de fichas técnicas": "Nombre Ficha Técnica", "EAN": "EAN", "Marca Driver": "Marca Driver"}
+REF_HUB = {"Agrupación de fichas técnicas": "Nombre Ficha Técnica", "EAN": "EAN", "Marca Driver": "Marca Driver",
+           "Comentarios": "Comentarios"}   # Comentarios del Maestro (12/2026): siempre al día, aunque el sync no corra
 # Columnas técnicas ("azules"). El export de Google Sheets NO conserva el color, así que
 # se usan como config; si el archivo trae el color azul (theme 4), ese detecta y manda.
 BLUE_COLS = {"Medida", "Fuente Lumínica", "Marca LED", "Marca Driver", "Control", "Alimentación", "Frecuencia",
@@ -373,8 +374,8 @@ def load_color_codes(wb):
 
 
 def load_comentarios(wb):
-    """La columna 'Comentarios' vive en la hoja 'Maestro' (no en BASE ÚNICA).
-    Devuelve {sku: comentario} para poder joinear por SKU."""
+    """Respaldo: comentarios de una hoja 'Maestro' dentro del Hub, si existiera.
+    Desde 12/2026 la fuente es la columna Comentarios de Base. Devuelve {sku: comentario}."""
     out = {}
     try:
         ws = wb["Maestro"]
@@ -389,6 +390,30 @@ def load_comentarios(wb):
                 out[s] = str(r[com_i]).strip()
     except Exception:
         pass
+    return out
+
+
+def notas_comentario(variants, calado, switch_cct):
+    """Comentarios del Maestro (columna Comentarios de Base) como notas al pie de la ficha.
+    Junta las líneas distintas de todas las variantes, en orden, y saca lo que la ficha
+    ya dice por su cuenta: la nota de profundidad de calado y el selector 3CCT."""
+    out, vistas = [], set()
+    for v in variants:
+        for linea in str(v.get("Comentarios") or "").split("\n"):
+            t = re.sub(r"\s+", " ", linea).strip()
+            # notas internas del Maestro ("tmb va en FichaTec SINTRA…", "Va en FichaTec RIELES…")
+            t = re.sub(r"\b(tmb|tambi[eé]n)?\s*va en fichatec\b.*$", "", t, flags=re.I).strip()
+            if switch_cct:
+                # solo la frase suelta "Selector de temperatura 3CCT." (la nota del switch ya lo dice)
+                t = re.sub(r"(^|(?<=[.|]))\s*Selector de temperatura 3CCT\.?\s*(?=$|\|)", "", t, flags=re.I).strip(" |")
+            if not t or EMPTY(t):
+                continue
+            if calado and calado.get("nota") and re.search(r"profundidad de calado total", t, re.I):
+                continue
+            k = t.lower()
+            if k not in vistas:
+                vistas.add(k)
+                out.append(t)
     return out
 
 
@@ -616,6 +641,7 @@ def build_ficha(variants, blue, MAN):
         "kit_susp": any(re.search(r"kit\s+de\s+suspensi", " ".join((fmt(v.get("Comentarios")), fmt(v.get("_coment_base")))), re.I)
                         for v in [p] + list(variants)),
         "calado": calado_info(p),
+        "comentarios": notas_comentario(variants, calado_info(p), switch_cct),
         "colores": colores,
         "assets": {
             "foto": fmt(p.get("Imagen destacada")),
@@ -1021,12 +1047,12 @@ def main():
         pv = PADRE_OVERRIDE.get(fmt(obj.get("SKU")))
         if pv:
             obj["SKU Padre"] = pv
-        # Comentarios del maestro (hoja aparte) → para notas al pie (lentes, etc.)
-        # La columna Comentarios de Base (sincronizada del maestro) se guarda aparte: de ahí sale
-        # la compatibilidad con el kit de suspensión. "Comentarios" sigue viniendo de la hoja
-        # Maestro, que hoy el Hub no trae, para no mover las notas de lentes.
+        # Comentarios: vienen en Base (los trae el sync Maestro → Base de n8n) y de Referencia.
+        # _coment_base guarda la columna de Base tal cual: de ahí sale la compatibilidad con el
+        # kit de suspensión. La hoja aparte "Maestro" queda solo como respaldo.
         obj["_coment_base"] = fmt(obj.get("Comentarios"))
-        obj["Comentarios"] = COMENTARIOS.get(fmt(obj.get("SKU")), "")
+        if EMPTY(obj.get("Comentarios")):
+            obj["Comentarios"] = COMENTARIOS.get(fmt(obj.get("SKU")), "")
         rows.append(obj)
 
     # Accesorio MARCO REN SLIM (SKU 7279): todavía no está cargado en BASE ÚNICA, así que lo
@@ -1113,7 +1139,9 @@ def main():
 
     # dedupe por (SKU, Color): quedarnos con la fila que tenga MÁS datos (padre o hija según el caso)
     def richness(o):
-        return sum(1 for k, v in o.items() if not k.startswith("_") and not EMPTY(v))
+        # Comentarios no cuenta: viene de Referencia para todas las filas del SKU y no debe
+        # cambiar qué fila gana el dedupe.
+        return sum(1 for k, v in o.items() if not k.startswith("_") and k != "Comentarios" and not EMPTY(v))
 
     def foreign_dib(o):
         # fila con un dibujo "prestado" de otro modelo (su SKU no está en el nombre del archivo).
@@ -1132,6 +1160,22 @@ def main():
         if key not in best or rank(o) > rank(best[key]):
             best[key] = o
     uniq = list(best.values())
+
+    # Descripción corta heredada (12/2026): en Base la descripción se carga en la fila padre del
+    # producto variable y las hijas quedan vacías. Si la ficha toma una hija como variante
+    # principal, salía sin "Descripción del producto". Ahora la hija toma la de su padre.
+    # Va DESPUÉS del dedupe para no cambiar qué fila gana (richness) ni cómo se agrupan.
+    desc = {}
+    for o in rows:
+        s_, d = fmt(o.get("SKU")), fmt(o.get("Descripción corta"))
+        if s_ and not EMPTY(d) and (s_ not in desc or EMPTY(o.get("SKU Padre"))):
+            desc[s_] = o.get("Descripción corta")
+    for o in uniq:
+        if EMPTY(o.get("Descripción corta")):
+            for src in (fmt(o.get("SKU")), fmt(o.get("SKU Padre"))):
+                if src in desc:
+                    o["Descripción corta"] = desc[src]
+                    break
 
     # agrupar por (base + firma de specs SIN color) → fusiona variantes de color
     blue_sig = sorted(h for h in blue if h != "Color producto")
@@ -1248,6 +1292,22 @@ def main():
             copia = dict(f); copia["agrupacion"] = a; _multi.append(copia)
         print(f"  ficha en varios documentos: {f.get('titulo')} → {', '.join(partes)}")
     fichas += _multi
+    # Accesorio repartido en varios documentos (CONECTOR 3 POLOS / T 3 POLOS, ESTACA…): si uno
+    # de esos documentos no tiene ningún producto (salió por stock, discontinuado o no está
+    # en Base), el accesorio quedaba solo y salía con hoja propia, como si fuera un producto
+    # (Dai, 09/12/2026). Ahí no va: sigue en los documentos que sí tienen producto.
+    _con_prod = {f.get("agrupacion") for f in fichas if fmt(f.get("subcat")).lower() != "accesorio"}
+    _repartidos = {id(f) for f in _multi} | {id(f) for f in fichas
+                   if any(c.get("sku") == f.get("sku") and c.get("titulo") == f.get("titulo") for c in _multi)}
+    _huerfanas = [f for f in fichas if id(f) in _repartidos and f.get("agrupacion") not in _con_prod]
+    _quedan = {(f.get("sku"), f.get("titulo")) for f in fichas
+               if id(f) in _repartidos and f.get("agrupacion") in _con_prod}
+    _fuera = [f for f in _huerfanas if (f.get("sku"), f.get("titulo")) in _quedan]
+    if _fuera:
+        print(f"  accesorios sin hoja propia en documentos sin producto: "
+              + ", ".join(sorted({f"{f.get('titulo')} ({f.get('agrupacion')})" for f in _fuera})))
+        _ids = {id(f) for f in _fuera}
+        fichas = [f for f in fichas if id(f) not in _ids]
     fichas = unir_por_medida(fichas)
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)
 

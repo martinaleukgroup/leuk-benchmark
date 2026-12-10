@@ -174,7 +174,7 @@
       for (const [rk, rn] of JUNTO) {
         if (!rk.test(String(r.k))) continue;
         notasAll.forEach(t => { if (rn.test(t) && !usadas.has(t)) { usadas.add(t);
-          extra += `<span class="f-v-nota${t.length > 45 ? " f-v-larga" : ""}">${esc(t)}</span>`; } });
+          extra += `<span class="f-v-nota${t.length > 43 ? " f-v-larga" : ""}">(${esc(t.replace(/\.\s*$/, ""))})</span>`; } });
       }
       return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${extra ? `<span class="f-v-main">${esc(sinAst(r.v))}</span>${extra}` : esc(sinAst(r.v))}</div></div>`;
     }).join("");

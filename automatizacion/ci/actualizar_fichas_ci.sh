@@ -166,7 +166,8 @@ if [ "$ANTES" -gt 0 ] && [ "$AHORA" -gt 0 ]; then
 fi
 
 # 3) qué fichas cambiaron
-python3 "$REPO/automatizacion/ci/fichas_cambiadas.py" --repo "$REPO" \
+TODAS_ARG=""; [ "${TODAS:-false}" = "true" ] && TODAS_ARG="--todas"
+python3 "$REPO/automatizacion/ci/fichas_cambiadas.py" --repo "$REPO" $TODAS_ARG \
   --salida "$SALIDA/cambiadas.txt" --solo "$SOLO" \
   --historial "$REPO/fichas-historial.json" --fecha "$(TZ=America/Buenos_Aires date +%F)" 2>&1 | tee -a "$LOG"
 N=$(grep -c . "$SALIDA/cambiadas.txt" 2>/dev/null); N=${N:-0}
@@ -188,7 +189,7 @@ elif [ "$N" -gt 0 ]; then
   [ -f "$SALIDA/pdf_fallidos.txt" ] && resumen "" && resumen "⚠ No se pudieron generar: $(paste -sd, "$SALIDA/pdf_fallidos.txt")"
   # Drive: n8n (Proceso 5) sube los PDF listos a la carpeta "Ficha Técnica" de cada producto,
   # mueve los viejos a Reemplazados y dispara el Proceso 2 (chip en el Hub).
-  python3 "$REPO/automatizacion/ci/subir_drive.py" --repo "$REPO" --pdfs "$SALIDA/pdfs" \
+  SUBIR_WEB="${SUBIR_WEB:-false}" python3 "$REPO/automatizacion/ci/subir_drive.py" --repo "$REPO" --pdfs "$SALIDA/pdfs" \
     --historial "$REPO/fichas-historial.json" --modo "$MODO_DRIVE" \
     --fecha "$(TZ=America/Buenos_Aires date +%F)" --corrida "${GITHUB_RUN_NUMBER:-}" 2>&1 | tee -a "$LOG" "$SALIDA/drive.txt"
   DRIVE_RES=$(grep '^→ Drive' "$SALIDA/drive.txt" | tail -1 | sed 's/^→ //')

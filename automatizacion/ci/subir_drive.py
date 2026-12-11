@@ -20,12 +20,14 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 import uuid
 from pathlib import Path
 
 TIMEOUT_PLAN = 300
 TIMEOUT_SUBIR = 180
+PAUSA = 2          # segundos entre subidas
 
 
 def safe(name):
@@ -105,55 +107,79 @@ def main():
         print("· Drive: no hay PDF listos para subir.")
         return
 
-    print(f"· Drive: pido el plan para {len(pedidas)} ficha(s) (modo {a.modo})…", flush=True)
-    try:
-        plan = post_json(url, token, {"accion": "plan", "modo": a.modo, "corrida": a.corrida,
-                                      "fichas": [{k: v for k, v in x.items() if k != "_ruta"} for x in pedidas],
-                                      "todas": sorted(grupos)}, TIMEOUT_PLAN)
-    except Exception as e:
-        print(f"⛔ Drive: n8n no respondió al plan ({e}). No se sube nada.")
-        sys.exit(4)
-    if not plan.get("ok"):
-        print(f"⛔ Drive: n8n rechazó el plan: {plan.get('error') or plan}")
-        sys.exit(4)
-    print(f"  {plan.get('estado')} · {plan.get('resumen')}")
-
-    real = a.modo == "real" and bool(plan.get("escribir"))
-    ruta_de = {x["ag"]: x["_ruta"] for x in pedidas}
-    skus_por = {x["ag"]: x["skus"] for x in pedidas}
+    # De a LOTE fichas: el Proceso 5 frena si una corrida pide más de 40 (reemplazo general =
+    # ~200 fichas). El cierre ("fin", chips y web) va una sola vez al final.
+    LOTE = 25
     resultados = []
-    for f in plan.get("fichas", []):
-        ag = f.get("ag")
-        r = {"ag": ag, "archivo": f.get("archivo"), "skus": skus_por.get(ag, []), "producto": f.get("producto", ""),
-             "destino": f.get("destinoRuta", ""), "estado": f.get("estado"), "aviso": f.get("aviso", ""),
-             "reemplazados": [e.get("nombre") for e in (f.get("reemplazar") or [])]}
-        if f.get("estado") == "subir":
-            if not real:
-                r["estado"] = "simulado"
-                print(f"  ◌ {ag}: iría a {r['destino']}" + (f" (reemplaza {', '.join(r['reemplazados'])})" if r["reemplazados"] else ""))
+    corte = False
+    for k in range(0, len(pedidas), LOTE):
+        lote = pedidas[k:k + LOTE]
+        print(f"· Drive: pido el plan para {len(lote)} ficha(s) (modo {a.modo})…", flush=True)
+        try:
+            plan = post_json(url, token, {"accion": "plan", "modo": a.modo, "corrida": a.corrida,
+                                          "fichas": [{k: v for k, v in x.items() if k != "_ruta"} for x in lote],
+                                          "todas": sorted(grupos)}, TIMEOUT_PLAN)
+        except Exception as e:
+            print(f"⛔ Drive: n8n no respondió al plan ({e}). No se sube este lote ni los siguientes.")
+            corte = True
+            break
+        if not plan.get("ok"):
+            print(f"⛔ Drive: n8n rechazó el plan: {plan.get('error') or plan}")
+            corte = True
+            break
+        print(f"  {plan.get('estado')} · {plan.get('resumen')}")
+
+        real = a.modo == "real" and bool(plan.get("escribir"))
+        ruta_de = {x["ag"]: x["_ruta"] for x in lote}
+        skus_por = {x["ag"]: x["skus"] for x in lote}
+        for f in plan.get("fichas", []):
+            ag = f.get("ag")
+            r = {"ag": ag, "archivo": f.get("archivo"), "skus": skus_por.get(ag, []), "producto": f.get("producto", ""),
+                 "destino": f.get("destinoRuta", ""), "estado": f.get("estado"), "aviso": f.get("aviso", ""),
+                 "reemplazados": [e.get("nombre") for e in (f.get("reemplazar") or [])]}
+            if f.get("estado") == "subir":
+                if not real:
+                    r["estado"] = "simulado"
+                    print(f"  ◌ {ag}: iría a {r['destino']}" + (f" (reemplaza {', '.join(r['reemplazados'])})" if r["reemplazados"] else ""))
+                else:
+                    # Drive corta con 403 si se suben muchos seguidos (cuota por minuto, 10/12/2026):
+                    # pausa entre subidas y, si corta, se espera y se reintenta la misma.
+                    for espera in (0, 60, 120):
+                        time.sleep(espera or PAUSA)
+                        try:
+                            res = post_pdf(url, token, {"accion": "subir", "modo": a.modo, "ag": ag, "nombre": f.get("archivo"),
+                                                        "destino": f.get("destino", ""), "fechaId": plan.get("fechaId", ""),
+                                                        "reemplazar": json.dumps(f.get("reemplazar") or [], ensure_ascii=False)},
+                                           ruta_de[ag], TIMEOUT_SUBIR)
+                        except Exception as e:
+                            res = {"ok": False, "estado": "error", "error": f"n8n no respondió ({e})"}
+                        if res.get("ok") or not re.search(r"403|Forbidden|rate|quota", str(res.get("error", "")), re.I):
+                            break
+                        print(f"  … {ag}: Drive frenó ({res.get('error')}); espero y reintento", flush=True)
+                    r["estado"] = res.get("estado", "error")
+                    r["url"] = res.get("url", "")
+                    if not res.get("ok"):
+                        r["error"] = res.get("error", "")
+                    fallos = [m["nombre"] for m in (res.get("movidos") or []) if not m.get("ok")]
+                    if fallos:
+                        r["aviso"] = (r["aviso"] + " " if r["aviso"] else "") + "No se pudo mover a Reemplazados: " + ", ".join(fallos) + "."
+                    print(f"  {'✓' if r['estado'] == 'subida' else '✗'} {ag}: {r['estado']} {r.get('url') or r.get('error', '')}")
             else:
-                try:
-                    res = post_pdf(url, token, {"accion": "subir", "modo": a.modo, "ag": ag, "nombre": f.get("archivo"),
-                                                "destino": f.get("destino", ""), "fechaId": plan.get("fechaId", ""),
-                                                "reemplazar": json.dumps(f.get("reemplazar") or [], ensure_ascii=False)},
-                                   ruta_de[ag], TIMEOUT_SUBIR)
-                except Exception as e:
-                    res = {"ok": False, "estado": "error", "error": f"n8n no respondió ({e})"}
-                r["estado"] = res.get("estado", "error")
-                r["url"] = res.get("url", "")
-                if not res.get("ok"):
-                    r["error"] = res.get("error", "")
-                fallos = [m["nombre"] for m in (res.get("movidos") or []) if not m.get("ok")]
-                if fallos:
-                    r["aviso"] = (r["aviso"] + " " if r["aviso"] else "") + "No se pudo mover a Reemplazados: " + ", ".join(fallos) + "."
-                print(f"  {'✓' if r['estado'] == 'subida' else '✗'} {ag}: {r['estado']} {r.get('url') or r.get('error', '')}")
-        else:
-            print(f"  ⚠ {ag}: {f.get('estado')} — {f.get('aviso', '')}")
-        resultados.append(r)
+                print(f"  ⚠ {ag}: {f.get('estado')} — {f.get('aviso', '')}")
+            resultados.append(r)
+
+    if corte and not resultados:
+        sys.exit(4)
 
     try:
-        fin = post_json(url, token, {"accion": "fin", "modo": a.modo, "corrida": a.corrida, "resultados": resultados}, 120)
-        print(f"  {fin.get('resumen', '')}" + (" · Proceso 2 disparado" if fin.get("proceso2") else ""))
+        # web=True: al terminar los chips (Proceso 2), n8n corre el Proceso 7 con estos SKU y la
+        # ficha nueva también queda en la web (botones "Subir a Drive y web", Dai 10/12/2026).
+        web = (os.environ.get("SUBIR_WEB", "") == "true" and a.modo == "real"
+               and any(r["estado"] == "subida" for r in resultados))
+        fin = post_json(url, token, {"accion": "fin", "modo": a.modo, "corrida": a.corrida, "resultados": resultados,
+                                     "web": web}, 120)
+        print(f"  {fin.get('resumen', '')}" + (" · Proceso 2 disparado" if fin.get("proceso2") else "")
+              + (" · después sube a la web (Proceso 7)" if fin.get("web") else ""))
     except Exception as e:
         print(f"  ⚠ Drive: no pude cerrar la corrida en n8n ({e}); el log puede quedar incompleto.")
 

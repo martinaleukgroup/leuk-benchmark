@@ -1647,9 +1647,9 @@
    }
   },
   "POCKET III 2CCT": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-11",
    "cambios": [
-    "Otros datos"
+    "Clase de aislación"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1672,9 +1672,9 @@
    }
   },
   "POCKET IV 2CCT": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-11",
    "cambios": [
-    "Otros datos"
+    "Clase de aislación"
    ],
    "creada": "2026-12-02",
    "falta_foto": [
@@ -1707,9 +1707,9 @@
    }
   },
   "POCKET VI 2CCT": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-11",
    "cambios": [
-    "Otros datos"
+    "Clase de aislación"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1744,9 +1744,9 @@
    }
   },
   "POCKET XII 2CCT": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-11",
    "cambios": [
-    "Otros datos"
+    "Clase de aislación"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -2559,18 +2559,6 @@
     "estado": "subida",
     "fecha": "2026-12-10",
     "url": "https://drive.google.com/file/d/1_91TQ6V1S37-tXCTZ8zos_k18MkibhlA/view"
-   }
-  },
-  "ZAR": {
-   "actualizada": "2026-12-10",
-   "cambios": [
-    "Otros datos"
-   ],
-   "drive": {
-    "destino": "Interior / De Techo / Embutidos / ZAR / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-12-10",
-    "url": "https://drive.google.com/file/d/19sfFEBSexHDabAFnFGMY_KW3NsE6EVRJ/view"
    }
   }
  }

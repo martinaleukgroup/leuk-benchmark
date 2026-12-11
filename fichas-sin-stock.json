@@ -254,6 +254,11 @@
    "sku": "6437",
    "nombre": "YANA l NG",
    "ficha": "YANA"
+  },
+  {
+   "sku": "6837",
+   "nombre": "ZAR",
+   "ficha": "ZAR"
   }
  ],
  "fichas_fuera": [
@@ -265,6 +270,7 @@
   "LAMPY DE PIE",
   "LOA",
   "LUKA",
-  "SINTRA SQ"
+  "SINTRA SQ",
+  "ZAR"
  ]
 }

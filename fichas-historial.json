@@ -511,6 +511,12 @@
     "url": "https://drive.google.com/file/d/1nQn3gMC96oZjK6c0rXVl6qw4IrDQ5-xk/view"
    }
   },
+  "DRIVER DALI 30W": {
+   "creada": "2026-12-11"
+  },
+  "DRIVER TRIAC 30W": {
+   "creada": "2026-12-11"
+  },
   "DROP": {
    "actualizada": "2026-12-10",
    "cambios": [
@@ -1649,7 +1655,7 @@
   "POCKET III 2CCT": {
    "actualizada": "2026-12-11",
    "cambios": [
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1674,12 +1680,9 @@
   "POCKET IV 2CCT": {
    "actualizada": "2026-12-11",
    "cambios": [
-    "Clase de aislación"
+    "Foto"
    ],
-   "creada": "2026-12-02",
-   "falta_foto": [
-    "7739"
-   ]
+   "creada": "2026-12-02"
   },
   "POCKET IV AP": {
    "actualizada": "2026-12-10",
@@ -1709,7 +1712,7 @@
   "POCKET VI 2CCT": {
    "actualizada": "2026-12-11",
    "cambios": [
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1746,7 +1749,7 @@
   "POCKET XII 2CCT": {
    "actualizada": "2026-12-11",
    "cambios": [
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-12-02",
    "drive": {

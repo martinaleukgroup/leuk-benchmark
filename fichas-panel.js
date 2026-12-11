@@ -4,6 +4,9 @@
    (Solicitada / A actualizar / Finalizada): se apagaron, junto con la API de Apps Script
    que los leía (Martina, 02/11/2026).
 
+   Desde el 11/12/2026 cada ficha tiene un estado con color (ver ETIQUETAS abajo) y el editor de
+   fotos del generador (cambiar, agrandar, mover, espejar) vive en este panel.
+
    En su lugar, etiquetas automáticas que salen de lo que hizo el proceso
    (fichas-historial.json, lo escribe automatizacion/ci/fichas_cambiadas.py):
      · Nueva        la ficha se creó en los últimos DIAS_RECIENTE días
@@ -23,13 +26,22 @@
   const CARPETA_FOTOS = "https://drive.google.com/drive/folders/1OmHlMZ4sMK5890tNkRoeMoNZVgU15JLD";
   const ANCHO_A4 = 794;          // 210mm a 96dpi, el ancho fijo de .f-page
 
-  // Orden de los chips y prioridad del color en la lista (la primera que aplique)
+  // Estado de cada ficha, un color por estado (Dai, 11/12/2026):
+  //   rojo    = para actualizar: cambió en el Hub o en Drive (fotos, carpetas) y todavía no está
+  //             subida a Drive y la web, o tiene un problema (falta foto, sin carpeta, error)
+  //   verde   = actualizada hace poco y ya subida a Drive y la web
+  //   azul    = sin modificaciones
+  //   violeta = nueva
+  // Una ficha nueva que falta subir se ve violeta, con un punto rojo, y cuenta en "Para actualizar".
+  // Los chips son filtros; "Falta foto", "Sin carpeta" y "Discontinuada" se suman como filtros chicos.
   const ETIQUETAS = [
-    { k: "foto", txt: "Falta foto", cls: "fe-foto" },
-    { k: "drive", txt: "Sin carpeta en Drive", cls: "fe-foto" },
-    { k: "nueva", txt: "Nueva", cls: "fe-nueva" },
-    { k: "actualizada", txt: "Actualizada", cls: "fe-actualizada" },
-    { k: "discontinuada", txt: "Discontinuada", cls: "fe-discontinuada" },
+    { k: "pendiente", txt: "Para actualizar", uno: "Para actualizar", cls: "fe-pendiente", tip: "Cambió en el Hub o en Drive y falta subirla, o tiene un problema" },
+    { k: "nueva", txt: "Nuevas", uno: "Nueva", cls: "fe-nueva", tip: "Creadas en los últimos 15 días" },
+    { k: "subida", txt: "Actualizadas y subidas", uno: "Actualizada y subida", cls: "fe-subida", tip: "Cambiaron en los últimos 15 días y ya están en Drive y la web" },
+    { k: "igual", txt: "Sin cambios", cls: "fe-igual", tip: "No tuvieron modificaciones en los últimos 15 días" },
+    { k: "foto", txt: "Falta foto", cls: "fe-foto", chico: true },
+    { k: "drive", txt: "Sin carpeta en Drive", cls: "fe-foto", chico: true },
+    { k: "discontinuada", txt: "Discontinuada", cls: "fe-discontinuada", chico: true },
   ];
   const ETQ = {}; ETIQUETAS.forEach(e => { ETQ[e.k] = e; });
 
@@ -42,6 +54,12 @@
   let AVISO = "";       // el historial no cargó: se avisa pero la vista sigue
   let AMPLIADO = false; // la ficha sola, sin lista ni buscador
   let montado = false;
+  // Editor de fotos (el "generador" dentro de la plataforma, Dai 11/12/2026)
+  let CAND = null;      // assets/ficha/fotos/candidatas.json: {SKU: [{id, nombre, origen, actual}]}
+  let ELEG = {};        // plataforma/pipeline/fotos_elegidas.json: {SKU hoja: {id?, zoom, x, y, espejo?}}
+  const CAMB = {};      // cambios sin guardar: agrupación → {SKU hoja: {id?, zoom, x, y, espejo}}
+  let VER_FOTOS = null; // SKU de la hoja con la grilla de fotos abierta
+  let FN_VERSION = 0;   // versión de la función fichas-github (2 = acepta fotos)
 
   const ses = () => window.LEUK_SESION || {};
   const item = ag => ITEMS.filter(x => x.ag === ag)[0] || null;
@@ -60,11 +78,17 @@
     ITEMS = docs.map(d => {
       const h = HIST[d.ag] || {};
       const etq = [];
-      if ((h.falta_foto || []).length) etq.push("foto");
       const dv = h.drive || {};
-      if (["sin_carpeta", "ambigua", "error"].indexOf(dv.estado) !== -1) etq.push("drive");
-      if (diasDesde(h.creada) <= DIAS_RECIENTE) etq.push("nueva");
-      else if (diasDesde(h.actualizada) <= DIAS_RECIENTE) etq.push("actualizada");
+      const falta = (h.falta_foto || []).length > 0;
+      const sinCarpeta = ["sin_carpeta", "ambigua", "error"].indexOf(dv.estado) !== -1;
+      const pend = falta || sinCarpeta || pendienteSubir(h);
+      const nueva = diasDesde(h.creada) <= DIAS_RECIENTE;
+      // el primero manda el color
+      if (nueva) etq.push("nueva");
+      if (pend) etq.push("pendiente");
+      if (!nueva && !pend) etq.push(diasDesde(h.actualizada) <= DIAS_RECIENTE ? "subida" : "igual");
+      if (falta) etq.push("foto");
+      if (sinCarpeta) etq.push("drive");
       const prod = d.fichas.filter(f => !f.tipo);
       if (prod.length && prod.every(f => f.discontinuado)) etq.push("discontinuada");
       const skus = [];
@@ -112,6 +136,7 @@
         <div class="fp-side" id="fpSide"></div>
         <div class="fp-main">
           <div id="fpHead"></div>
+          <div id="fpFotos"></div>
           <div id="ficha-stage" class="fp-visor f-host"></div>
         </div>
       </div>`;
@@ -137,6 +162,7 @@
       sel = it.dataset.ag; pintarLista(); pintarDetalle();
     };
     $("#fpHead").onclick = onClickAcciones;
+    $("#fpFotos").onclick = onClickFotos;
 
     // Al cambiar el ancho de la ventana hay que recalcular el zoom de la hoja.
     let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(escalar, 150); });
@@ -162,10 +188,9 @@
     const c = {}; ETIQUETAS.forEach(e => { c[e.k] = 0; });
     ITEMS.forEach(x => x.etq.forEach(k => { c[k]++; }));
     $("#fpChips").innerHTML = ETIQUETAS
-      .filter(e => c[e.k] > 0 || (e.k !== "discontinuada" && e.k !== "drive"))
-      .map(e => `<button class="fe-chip ${e.cls} ${FILTRO === e.k ? "on" : ""}" data-etq="${e.k}"
-          title="${e.k === "nueva" || e.k === "actualizada" ? `En los últimos ${DIAS_RECIENTE} días` : ""}">
-          <b>${c[e.k]}</b> <span>${esc(e.txt)}</span></button>`).join("");
+      .filter(e => c[e.k] > 0 || !e.chico)
+      .map(e => `<button class="fe-chip ${e.cls} ${e.chico ? "fe-chico" : ""} ${FILTRO === e.k ? "on" : ""}" data-etq="${e.k}"
+          title="${esc(e.tip || "")}"><b>${c[e.k]}</b> <span>${esc(e.txt)}</span></button>`).join("");
   }
 
   function visibles() {
@@ -187,7 +212,7 @@
     if (!lista.length) sel = null;
 
     $("#fpSide").innerHTML = lista.length
-      ? lista.map(x => `<div class="fp-it ${claseDe(x)} ${x.ag === sel ? "on" : ""}" data-ag="${esc(x.ag)}"
+      ? lista.map(x => `<div class="fp-it ${claseDe(x)} ${x.etq[0] !== "pendiente" && x.etq.indexOf("pendiente") !== -1 ? "fp-pend" : ""} ${x.ag === sel ? "on" : ""}" data-ag="${esc(x.ag)}"
             title="${esc(x.etq.map(k => ETQ[k].txt).join(" · "))}">
             <i class="fp-dot"></i><b>${esc(x.ag)}</b><span>${x.skus.length}</span></div>`).join("")
       : `<div class="fp-vacio">Nada coincide con el filtro.</div>`;
@@ -202,11 +227,12 @@
     if (!x) {
       head.innerHTML = "";
       stage.innerHTML = `<div class="fp-vacio">Elegí una ficha de la lista.</div>`;
+      pintarFotos();
       return;
     }
 
     const h = x.h;
-    const badges = x.etq.map(k => `<span class="fe-badge ${ETQ[k].cls}">${esc(ETQ[k].txt)}</span>`).join("");
+    const badges = x.etq.map(k => `<span class="fe-badge ${ETQ[k].cls}">${esc(ETQ[k].uno || ETQ[k].txt)}</span>`).join("");
     const hojas = x.doc.fichas.length > 1 ? `${x.doc.fichas.length} hojas` : "";
     const lineas = [];
     if (h.creada) lineas.push(`Creada el ${esc(fecha(h.creada))}`);
@@ -234,7 +260,7 @@
         ${dv.estado === "error" ? "Se vuelve a intentar en la próxima actualización." :
           "Creá la carpeta del producto (con sus fotos, nombradas con el SKU) y la ficha se sube sola en la próxima actualización."}</div>` : ""}
       ${lineas.length ? `<div class="fp-fecha">${lineas.join(" · ")}</div>` : ""}
-      ${puedeGH() && pendienteSubir(h) ? `<div class="fp-motivo fe-actualizada">Esta ficha cambió y todavía no está
+      ${puedeGH() && pendienteSubir(h) ? `<div class="fp-motivo fe-pendiente">Esta ficha cambió y todavía no está
         actualizada en Drive ni en la web. Con <b>⇪ Actualizar en Drive y web</b> se sube ahora.</div>` : ""}
       <div class="fp-acc">
         <button class="btn-ghost" data-pdf="1">⬇ Descargar PDF</button>
@@ -246,7 +272,11 @@
       </div>
     </div>`;
 
-    stage.innerHTML = window.FichasDoc.html(x.doc);
+    const fs = fichasConCambios(x);
+    const htmls = fs.map(f => window._fichaHTML ? window._fichaHTML(f) : window.FichasDoc.html({ fichas: [f] }));
+    stage.innerHTML = htmls.join("");
+    if (puedeGH()) editorFotos(x, fs, htmls);
+    pintarFotos();
     escalar();
     window.FichasDoc.autofit(stage);
     setTimeout(escalar, 500);      // el autofit puede cambiar el alto de la hoja
@@ -266,6 +296,192 @@
       p.style.transform = `scale(${z})`;
       p.style.marginBottom = Math.round(14 - (1 - z) * alto) + "px";
     });
+  }
+
+
+  /* ================= EDITOR DE FOTOS =================
+     Lo mismo que el generador: en cada hoja de producto se puede cambiar la foto por otra de
+     Drive, agrandarla o achicarla (+ −), moverla arrastrando, espejarla (⇋) o volver al
+     encuadre original (↺). Los cambios se ven al instante; con "Guardar" se manda una corrida
+     de GitHub que los anota en fotos_elegidas.json, regenera la ficha y (si se pide) la sube
+     a Drive y la web. Miniaturas: assets/ficha/fotos/cand/<id>.webp (las arma ficha_fotos.py). */
+
+  const MINI = id => `assets/ficha/fotos/cand/${encodeURIComponent(id)}.webp`;
+
+  async function cargarFotos() {
+    if (CAND) return;
+    CAND = {};
+    try { const r = await fetch(`assets/ficha/fotos/candidatas.json?t=${Date.now()}`); if (r.ok) CAND = await r.json(); } catch (e) {}
+    try { const r = await fetch(`plataforma/pipeline/fotos_elegidas.json?t=${Date.now()}`); if (r.ok) ELEG = await r.json(); } catch (e) {}
+  }
+
+  const hojaSku = f => (!f.tipo && f.sku) ? String(f.sku) : "";
+
+  function candidatasDe(f) {
+    const skus = [String(f.sku)].concat((f.colores || []).map(c => c.sku).filter(Boolean).map(String));
+    const vistos = {}, out = [];
+    skus.forEach(s => (CAND && CAND[s] || []).forEach(c => {
+      if (vistos[c.id]) return; vistos[c.id] = 1;
+      out.push({ id: c.id, nombre: c.nombre, origen: c.origen, actual: !!c.actual && s === String(f.sku) });
+    }));
+    return out;
+  }
+
+  // Las hojas del documento con los cambios sin guardar aplicados (para la vista previa).
+  function fichasConCambios(x) {
+    const cm = CAMB[x.ag] || {};
+    return x.doc.fichas.map(f => {
+      const c = cm[hojaSku(f)];
+      if (!c) return f;
+      const g = Object.assign({}, f);
+      if (c.id) { g.foto_url = MINI(c.id); g.foto_zoom = undefined; }
+      g.foto_ajuste = { zoom: c.zoom, x: c.x, y: c.y, espejo: !!c.espejo };
+      return g;
+    });
+  }
+
+  function editorFotos(x, fs, htmls) {
+    const stage = $("#ficha-stage");
+    const pags = [].slice.call(stage.querySelectorAll(".f-page"));
+    let i = 0;
+    x.doc.fichas.forEach((f, k) => {
+      const pg = pags[i]; i += Math.max(1, (htmls[k].match(/class="f-page[ "]/g) || []).length);
+      const sku = hojaSku(f);
+      if (!pg || !sku) return;
+      const ph = pg.querySelector(".f-photo"), img = ph && ph.querySelector("img");
+      if (!ph) return;
+      ph.classList.add("fp-elegible");
+      const aj = fs[k].foto_ajuste || {};
+      const st = { zoom: Number(aj.zoom || f.foto_zoom || 1), x: Number(aj.x || 0), y: Number(aj.y || 0), espejo: !!aj.espejo };
+      const aplicar = () => { if (img) img.style.transform = `translate(${st.x}%,${st.y}%) scale(${st.zoom})${st.espejo ? " scaleX(-1)" : ""}`; };
+      const anotar = () => {
+        const cm = CAMB[x.ag] = CAMB[x.ag] || {};
+        cm[sku] = Object.assign({}, cm[sku] || {}, { zoom: st.zoom, x: st.x, y: st.y, espejo: st.espejo });
+        pintarFotos();
+      };
+      const bar = document.createElement("div");
+      bar.className = "fp-ajuste";
+      bar.innerHTML = (img ? `<button data-a="menos" title="Achicar">−</button><button data-a="mas" title="Agrandar">+</button>
+        <button data-a="espejo" title="Espejar la foto">⇋</button><button data-a="reset" title="Volver al encuadre original">↺</button>` : "")
+        + `<button data-a="cambiar" title="Elegir otra foto de Drive">${img ? "Cambiar foto" : "Elegir foto"}</button>`;
+      ph.appendChild(bar);
+      bar.onpointerdown = e => e.stopPropagation();
+      bar.onclick = e => {
+        const b = e.target.closest("button"); if (!b) return;
+        const a = b.dataset.a;
+        if (a === "cambiar") {
+          VER_FOTOS = VER_FOTOS === sku ? null : sku;
+          cargarFotos().then(() => { pintarFotos(); const el = $("#fpFotos"); if (el && VER_FOTOS) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+          return;
+        }
+        if (a === "mas") st.zoom = Math.min(4, +(st.zoom + 0.1).toFixed(2));
+        if (a === "menos") st.zoom = Math.max(0.4, +(st.zoom - 0.1).toFixed(2));
+        if (a === "espejo") st.espejo = !st.espejo;
+        if (a === "reset") { st.zoom = 1; st.x = 0; st.y = 0; st.espejo = false; }
+        aplicar(); anotar();
+      };
+      if (!img) return;
+      // arrastrar para mover: el corrimiento se guarda en % del tamaño de la foto
+      let drag = null;
+      const escala = () => { const m = /scale\(([\d.]+)\)/.exec(pg.style.transform || ""); return m ? parseFloat(m[1]) : 1; };
+      ph.onpointerdown = e => {
+        drag = { x0: e.clientX, y0: e.clientY, x: st.x, y: st.y, w: img.offsetWidth || 1, h: img.offsetHeight || 1, z: escala() };
+        ph.setPointerCapture(e.pointerId); e.preventDefault();
+      };
+      ph.onpointermove = e => {
+        if (!drag) return;
+        st.x = +(drag.x + (e.clientX - drag.x0) / drag.z / drag.w * 100).toFixed(1);
+        st.y = +(drag.y + (e.clientY - drag.y0) / drag.z / drag.h * 100).toFixed(1);
+        aplicar();
+      };
+      ph.onpointerup = () => { if (!drag) return; const movio = st.x !== drag.x || st.y !== drag.y; drag = null; if (movio) anotar(); };
+    });
+  }
+
+  // Barra de "cambios sin guardar" + grilla de fotos de la hoja elegida.
+  function pintarFotos() {
+    const box = $("#fpFotos"); if (!box) return;
+    const x = sel ? item(sel) : null;
+    if (!x || !puedeGH()) { box.innerHTML = ""; return; }
+    const cm = CAMB[x.ag] || {};
+    const n = Object.keys(cm).length;
+    const otras = Object.keys(CAMB).filter(ag => ag !== x.ag && Object.keys(CAMB[ag]).length);
+    let html = "";
+    if (n) html += `<div class="fp-guardar">
+        <span>Cambiaste la foto de ${n} hoja${n > 1 ? "s" : ""}. Así se ve; todavía no está guardado.</span>
+        <button class="btn-ghost" data-f="descartar">Descartar</button>
+        <button class="btn-ghost" data-f="guardar" title="Guarda la foto, regenera la ficha y la publica en la plataforma (no toca Drive ni la web)">Guardar</button>
+        <button class="btn-primary" data-f="subir" title="Guarda, regenera la ficha y la sube a Drive y la web">Guardar y subir a Drive y web</button>
+      </div>`;
+    if (otras.length) html += `<div class="fp-motivo fe-pendiente">También hay fotos sin guardar en: ${otras.map(ag =>
+      `<a href="#" data-ir="${esc(ag)}">${esc(ag)}</a>`).join(", ")}.</div>`;
+    const f = VER_FOTOS && x.doc.fichas.filter(y => hojaSku(y) === VER_FOTOS)[0];
+    if (f) {
+      if (!CAND) { html += `<div class="fp-cands-box">Cargando las fotos de Drive…</div>`; cargarFotos().then(pintarFotos); }
+      else {
+        const cs = candidatasDe(f);
+        const camb = cm[VER_FOTOS] || {}, eleg = ELEG[VER_FOTOS] || {};
+        const enUso = "id" in camb ? camb.id : eleg.id;
+        html += `<div class="fp-cands-box"><div class="fp-cands-tit">
+            <b>Fotos de ${esc(f.titulo || VER_FOTOS)}</b> <span>SKU ${esc(VER_FOTOS)} · ${cs.length} en Drive</span>
+            ${enUso ? `<button class="btn-ghost" data-f="auto">Volver a la automática</button>` : ""}
+            <button class="btn-ghost" data-f="cerrar">Cerrar</button></div>
+          ${cs.length ? `<div class="fp-cands">${cs.map(c => {
+            const es = enUso ? enUso === c.id : c.actual;
+            return `<button class="fp-cand ${es ? "on" : ""}" data-id="${esc(c.id)}" title="${esc(c.nombre)}">
+              <img src="${MINI(c.id)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'fp-cand-ph',textContent:'Sin miniatura todavía'}))">
+              <span class="fp-cand-tag">${es ? "En uso" : ""}</span><span class="fp-cand-n">${esc(c.nombre)}</span></button>`;
+          }).join("")}</div>` : `<div class="fp-vacio">No hay fotos de esta hoja en Drive. Subilas a la carpeta del producto y aparecen en la próxima actualización.</div>`}
+        </div>`;
+      }
+    }
+    box.innerHTML = html;
+  }
+
+  async function onClickFotos(ev) {
+    const x = sel ? item(sel) : null; if (!x) return;
+    const ir = ev.target.closest("[data-ir]");
+    if (ir) { ev.preventDefault(); sel = ir.dataset.ir; FILTRO = ""; BUSCA = ""; const q = $("#fpSearch"); if (q) q.value = ""; pintarTodo(); return; }
+    const c = ev.target.closest(".fp-cand");
+    if (c && VER_FOTOS) {
+      const cm = CAMB[x.ag] = CAMB[x.ag] || {};
+      cm[VER_FOTOS] = Object.assign({ zoom: 1, x: 0, y: 0, espejo: false }, cm[VER_FOTOS] || {}, { id: c.dataset.id });
+      pintarDetalle(); return;
+    }
+    const b = ev.target.closest("[data-f]"); if (!b) return;
+    const a = b.dataset.f;
+    if (a === "cerrar") { VER_FOTOS = null; pintarFotos(); return; }
+    if (a === "auto") {
+      const cm = CAMB[x.ag] = CAMB[x.ag] || {};
+      cm[VER_FOTOS] = Object.assign({ zoom: 1, x: 0, y: 0, espejo: false }, cm[VER_FOTOS] || {}, { id: null });
+      pintarDetalle(); return;
+    }
+    if (a === "descartar") { delete CAMB[x.ag]; VER_FOTOS = null; pintarDetalle(); return; }
+    if (a === "guardar" || a === "subir") guardarFotos(x.ag, a === "subir", b);
+  }
+
+  async function guardarFotos(ag, subir, btn) {
+    const cm = CAMB[ag]; if (!cm || !Object.keys(cm).length) return;
+    const box = $("#fpFotos");
+    box.querySelectorAll("button").forEach(b => b.disabled = true);
+    if (FN_VERSION < 2) { const e = await fnGH({ accion: "estado" }); FN_VERSION = e.version || 0; }
+    if (FN_VERSION < 2) {
+      box.querySelectorAll("button").forEach(b => b.disabled = false);
+      avisar("Para guardar fotos hay que actualizar la función fichas-github en Supabase (pegar el index.ts nuevo). Los cambios siguen acá, sin guardar.", false);
+      return;
+    }
+    const d = await fnGH({ accion: "correr", modo: "real", solo: ag, fotos: cm, subir_drive: subir, subir_web: subir });
+    if (d.error) {
+      box.querySelectorAll("button").forEach(b => b.disabled = false);
+      avisar(d.error + (d.url ? " (hay una corrida en curso)" : ""), false);
+      return;
+    }
+    delete CAMB[ag]; VER_FOTOS = null;
+    GH_PEDIDO = Date.now();
+    ["#fpGH", "#fpTodo"].forEach(id => { const b = $(id); if (b) b.disabled = true; });
+    pintarGH(`📷 Guardando la foto de ${esc(ag)}${subir ? " y subiéndola a Drive y web" : ""}… arrancando (unos 5 a 10 minutos). Cuando termine, recargá la página.`, "px-run");
+    GH_TIMER = setTimeout(refrescarGH, 8000);
+    pintarDetalle();
   }
 
   /* ================= ACCIONES ================= */
@@ -330,6 +546,7 @@
   async function refrescarGH() {
     clearTimeout(GH_TIMER);
     const d = await fnGH({ accion: "estado" });
+    if (d.version) FN_VERSION = d.version;
     // Sin función o sin token todavía: no ensuciar la pantalla; el aviso sale al tocar el botón
     if (d.error) { pintarGH(/Falta/.test(d.error) || d.sin_token ? "" : esc(d.error), "px-err"); return; }
     const c = d.corrida;

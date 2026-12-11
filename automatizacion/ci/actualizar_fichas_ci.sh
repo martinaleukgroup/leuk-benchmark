@@ -75,6 +75,12 @@ if ! python3 ficha_assets_manifest.py >>"$LOG" 2>&1; then
 fi
 log "✓ índice de Drive actualizado"
 
+# 1a) fotos elegidas en el panel de la plataforma (Dai, 11/12/2026)
+if [ -n "${FOTOS:-}" ]; then
+  python3 "$REPO/automatizacion/ci/fotos_desde_panel.py" "$REPO/plataforma/pipeline/fotos_elegidas.json" >>"$LOG" 2>&1 \
+    && log "✓ fotos elegidas en el panel guardadas"
+fi
+
 # 1b) fotos (si falla se sigue con las que ya había)
 if python3 ficha_fotos.py >>"$LOG" 2>&1; then
   log "✓ fotos al día con la carpeta de Drive"
@@ -201,7 +207,7 @@ elif [ "$N" -gt 0 ]; then
 fi
 
 # 4) publicar (solo en modo real y si cambió algo)
-if git diff --quiet -- fichas-data.js fichas-historial.json && [ -z "$(git status --porcelain -- assets/ficha/fotos fichas-sin-stock.json)" ]; then
+if git diff --quiet -- fichas-data.js fichas-historial.json && [ -z "$(git status --porcelain -- assets/ficha/fotos fichas-sin-stock.json plataforma/pipeline/fotos_elegidas.json)" ]; then
   log "· sin cambios en las fichas de la plataforma. No se publica."; PLAT="sin cambios"
   resumen ""
   resumen "Plataforma: sin cambios."
@@ -226,7 +232,8 @@ fi
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add fichas-data.js fichas-historial.json fichas-sin-stock.json index.html assets/ficha/fotos \
-  plataforma/pipeline/ficha_assets_manifest.json plataforma/pipeline/ficha_fotos_estado.json
+  plataforma/pipeline/ficha_assets_manifest.json plataforma/pipeline/ficha_fotos_estado.json \
+  plataforma/pipeline/fotos_elegidas.json
 git commit -q -m "Fichas al día (automático, GitHub Actions)" || { log "· nada para commitear"; PLAT="sin cambios"; exit 0; }
 
 # Otra persona puede haber publicado mientras corría: traer y reintentar.

@@ -11,12 +11,14 @@
 //     subir_web?: true, todas?: true }
 //        subir_web: después de Drive, el Proceso 7 sube esas fichas a la web.
 //        todas: reemplazo general (todas las fichas, aunque no hayan cambiado; hasta 400 PDF).
+//        fotos?: { "<SKU hoja>": { id?, zoom, x, y, espejo } | null }  foto y encuadre elegidos
+//          en el panel (Dai, 11/12/2026); el workflow los suma a fotos_elegidas.json.
 //        -> { ok: true }   (409 si ya hay una corrida en curso)
 //   { accion: "web", modo: "prueba" | "real", skus?: "4169, 4177" }
 //        -> { ok: true }   dispara el Proceso 7 de n8n (fichas del Hub → WordPress).
 //        Secreto: N8N_FICHAS_WEB_TOKEN. No necesita GITHUB_TOKEN.
 //   { accion: "estado" }
-//        -> { ok, corrida: { estado, resultado, inicio, fin, url, origen, modo?, resumen? } | null }
+//        -> { ok, version, corrida: { estado, resultado, inicio, fin, url, origen, modo?, resumen? } | null }
 //        `resumen` sale de la anotación "Resumen fichas" que deja el script al terminar.
 //
 // Deploy: Supabase → Edge Functions → Deploy a new function (nombre: fichas-github),
@@ -112,6 +114,13 @@ Deno.serve(async (req) => {
       const subir_drive = modo === "real" && body.subir_drive === true;
       const subir_web = subir_drive && body.subir_web === true;
       const todas = subir_drive && body.todas === true && !solo;
+      // Foto/encuadre elegidos en el panel: objeto chico, se valida de nuevo en el workflow.
+      let fotos = "";
+      if (body.fotos && typeof body.fotos === "object" && !Array.isArray(body.fotos)) {
+        fotos = JSON.stringify(body.fotos);
+        if (fotos.length > 6000) return json({ error: "Demasiadas fotos en un solo pedido." }, 400);
+        if (fotos === "{}") fotos = "";
+      }
       const u = await ultima();
       if (u && (u.status === "queued" || u.status === "in_progress")) {
         return json({ error: "Ya hay una corrida en curso. Esperá a que termine.", url: u.html_url }, 409);
@@ -122,6 +131,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ ref: "main", inputs: {
           modo, solo, max_pdfs: todas ? "400" : "30", subir_drive: String(subir_drive),
           subir_web: String(subir_web), todas: String(todas),
+          ...(fotos ? { fotos } : {}),
         } }),
       });
       if (r.status !== 204) {
@@ -133,7 +143,8 @@ Deno.serve(async (req) => {
 
     if (accion === "estado") {
       const u = await ultima();
-      if (!u) return json({ ok: true, corrida: null });
+      // version: la plataforma la mira antes de mandar fotos (2 = acepta "fotos", 11/12/2026)
+      if (!u) return json({ ok: true, version: 2, corrida: null });
       const corrida: Record<string, unknown> = {
         estado: u.status, resultado: u.conclusion, inicio: u.run_started_at || u.created_at,
         fin: u.status === "completed" ? u.updated_at : null, url: u.html_url,
@@ -156,7 +167,7 @@ Deno.serve(async (req) => {
           }
         } catch { /* sin resumen: la plataforma muestra el link */ }
       }
-      return json({ ok: true, corrida });
+      return json({ ok: true, version: 2, corrida });
     }
 
     return json({ error: "Acción desconocida" }, 400);

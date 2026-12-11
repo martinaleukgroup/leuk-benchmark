@@ -39,6 +39,10 @@ on:
         description: "Reimprimir todas las fichas (o todas las de 'solo'), aunque no hayan cambiado: reemplazo general"
         type: boolean
         default: false
+      fotos:
+        description: "Fotos elegidas en el panel (JSON {SKU: {id, zoom, x, y, espejo}}). Lo completa la plataforma"
+        required: false
+        default: ""
       permitir_caida:
         description: "Aceptar que las fichas bajen más de 5% (ej. variantes unificadas por color). Revisá antes el Hub"
         type: boolean
@@ -84,6 +88,7 @@ jobs:
           SUBIR_DRIVE: ${{ inputs.subir_drive && 'true' || 'false' }}
           SUBIR_WEB: ${{ inputs.subir_web && 'true' || 'false' }}
           TODAS: ${{ inputs.todas && 'true' || 'false' }}
+          FOTOS: ${{ inputs.fotos || '' }}
           SALIDA: ${{ runner.temp }}/salida
           GH_TOKEN: ${{ github.token }}
           N8N_FICHAS_URL: ${{ secrets.N8N_FICHAS_URL }}

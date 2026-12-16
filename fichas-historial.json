@@ -1655,9 +1655,9 @@
    }
   },
   "POCKET III": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-16",
    "cambios": [
-    "Otros datos"
+    "Curvas fotométricas"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET III / Ficha Técnica",
@@ -1667,9 +1667,10 @@
    }
   },
   "POCKET III 2CCT": {
-   "actualizada": "2026-12-15",
+   "actualizada": "2026-12-16",
    "cambios": [
-    "Otros datos"
+    "Dibujo técnico",
+    "Curvas fotométricas"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1680,9 +1681,11 @@
    }
   },
   "POCKET IV": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-16",
    "cambios": [
-    "Otros datos"
+    "Color producto",
+    "Curvas fotométricas",
+    "Colores"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET IV / Ficha Técnica",
@@ -1692,9 +1695,9 @@
    }
   },
   "POCKET IV 2CCT": {
-   "actualizada": "2026-12-15",
+   "actualizada": "2026-12-16",
    "cambios": [
-    "Foto"
+    "Curvas fotométricas"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1705,9 +1708,9 @@
    }
   },
   "POCKET IV AP": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-16",
    "cambios": [
-    "Otros datos"
+    "Curvas fotométricas"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2289,7 +2292,7 @@
    }
   },
   "TERRA": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-16",
    "cambios": [
     "Otros datos"
    ],
@@ -2537,9 +2540,10 @@
    }
   },
   "YORK": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-16",
    "cambios": [
-    "Otros datos"
+    "Color producto",
+    "Colores"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - YORK MD Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",

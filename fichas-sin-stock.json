@@ -166,6 +166,11 @@
    "ficha": "POCKET IV"
   },
   {
+   "sku": "7284",
+   "nombre": "POCKET IV BLBL 3000K",
+   "ficha": "POCKET IV"
+  },
+  {
    "sku": "7186",
    "nombre": "POCKET VI BLNG 3000K TRIAC",
    "ficha": "POCKET VI"
@@ -254,6 +259,11 @@
    "sku": "6437",
    "nombre": "YANA l NG",
    "ficha": "YANA"
+  },
+  {
+   "sku": "6615",
+   "nombre": "YORK BL",
+   "ficha": "YORK"
   },
   {
    "sku": "6837",

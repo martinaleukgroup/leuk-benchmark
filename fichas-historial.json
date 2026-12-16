@@ -1657,7 +1657,10 @@
   "POCKET III": {
    "actualizada": "2026-12-16",
    "cambios": [
-    "Curvas fotométricas"
+    "Dibujo técnico",
+    "Curvas fotométricas",
+    "LDT",
+    "CAD"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET III / Ficha Técnica",
@@ -1670,7 +1673,9 @@
    "actualizada": "2026-12-16",
    "cambios": [
     "Dibujo técnico",
-    "Curvas fotométricas"
+    "Curvas fotométricas",
+    "LDT",
+    "CAD"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1683,9 +1688,9 @@
   "POCKET IV": {
    "actualizada": "2026-12-16",
    "cambios": [
-    "Color producto",
     "Curvas fotométricas",
-    "Colores"
+    "LDT",
+    "CAD"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / POCKET / POCKET IV / Ficha Técnica",
@@ -1697,7 +1702,9 @@
   "POCKET IV 2CCT": {
    "actualizada": "2026-12-16",
    "cambios": [
-    "Curvas fotométricas"
+    "Curvas fotométricas",
+    "LDT",
+    "CAD"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1710,7 +1717,8 @@
   "POCKET IV AP": {
    "actualizada": "2026-12-16",
    "cambios": [
-    "Curvas fotométricas"
+    "Curvas fotométricas",
+    "LDT"
    ],
    "creada": "2026-11-02",
    "drive": {

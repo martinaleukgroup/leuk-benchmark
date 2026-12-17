@@ -181,3 +181,13 @@
 /* Sin viudas (Dai, 10/12/2026): nunca una palabra sola en la última línea */
 .f-host .f-notas,.f-host .f-calado .f-calado-txt{text-wrap:balance}
 .f-host .f-spec .v{text-wrap:balance}
+
+/* Ficha unificada por temperatura (17/12/2026): etiquetas de temperatura junto a los colores,
+   tabla de SKU por color × temperatura y leyenda de la curva. */
+.f-host .f-temps{display:inline-flex;gap:4px;margin-right:6px}
+.f-host .f-temps span{font-family:'DINCond',sans-serif;font-size:9px;letter-spacing:.5px;line-height:1;padding:2.5px 5px 2px;border:1px solid var(--ink);border-radius:8px}
+.f-host .f-skt{display:grid;gap:1px 0}
+.f-host .f-skt-r{display:grid;grid-template-columns:1.6fr repeat(var(--n),1fr);column-gap:6px}
+.f-host .f-skt-h{font-family:'DINMed',sans-serif;font-size:8.4px}
+.f-host .f-skt-c{color:var(--gray)}
+.f-host .f-ctemp{font-size:8.5px;line-height:1.4;margin:-4px 0 6px;color:var(--gray)}

@@ -201,6 +201,7 @@
         });
       }
     }
+    const tv = (f.temp_var && f.temp_var.temps && f.temp_var.temps.length > 1) ? f.temp_var : null;
     const rows = [...f.filas, ...filasExtra].map(r => {
       let v = sinAst(r.v);
       if (sel3cct && /^temperatura\s+color/i.test(String(r.k))) v = `${v} (selector 3CCT)`;
@@ -220,6 +221,15 @@
           else v = `${v} (${nota})`;
         });
       }
+      // Ficha unificada por temperatura (17/12/2026): el SKU va en una tabla color × temperatura
+      // y la temperatura dice "Disponible en … (según SKU)", para que no parezca un producto CCT.
+      if (tv && String(r.k) === "SKU") {
+        const head = `<div class="f-skt-r f-skt-h"><span></span>${tv.temps.map(t => `<span>${esc(t)}</span>`).join("")}</div>`;
+        const body = tv.filas.map(x => `<div class="f-skt-r"><span class="f-skt-c">${esc(x.color)}</span>${x.skus.map(s => `<span>${esc(s || "-")}</span>`).join("")}</div>`).join("");
+        return `<div class="f-row"><div class="k">${r.k}</div><div class="v"><div class="f-skt" style="--n:${tv.temps.length}">${head}${body}</div></div></div>`;
+      }
+      if (tv && /^temperatura\s+color/i.test(String(r.k)))
+        v = `Disponible en ${tv.temps.join(" | ")} (según SKU)`;
       return `<div class="f-row"><div class="k">${r.k}</div><div class="v">${esc(v)}</div></div>`;
     }).join("");
 
@@ -270,8 +280,8 @@
     [["ldt", "LDT"], ["cad", "CAD"]].forEach(([k, rotulo]) => {
       const archivos = lista(a[k + "_files"], a[k + "_url"], a[k]);
       const extra = distintivo(archivos.map(x => x.n));
-      archivos.forEach((x, i) => btns.push(
-        `<a class="f-btn" href="${esc(x.url)}" download><img src="${ICON}${k}.png"><div class="lb">Archivo<br>${rotulo}${extra[i] ? " " + esc(extra[i]) : ""}</div></a>`));
+      archivos.forEach((x, i) => { const et = x.t || extra[i]; btns.push(
+        `<a class="f-btn" href="${esc(x.url)}" download><img src="${ICON}${k}.png"><div class="lb">Archivo<br>${rotulo}${et ? " " + esc(et) : ""}</div></a>`); });
     });
     if (a.manual_url) btns.push(`<a class="f-btn" href="${esc(a.manual_url)}" target="_blank" rel="noopener"><img src="${ICON}manual.png"><div class="lb">Manual de<br>Instalación</div></a>`);
     const infoComp = btns.length ? `<div><div class="f-h">Información Complementaria</div><div class="f-buttons">${btns.join("")}</div></div>` : "";
@@ -281,6 +291,7 @@
           <div class="f-pblock">${polar}
             <div>
               <div class="f-ctitle">Curva de distribución de la intensidad luminosa (CD)</div>
+              ${tv && tv.curva ? `<div class="f-ctemp">Curva correspondiente a ${esc(tv.curva)}</div>` : ""}
               <div class="f-legend"><div><i style="background:var(--blue)"></i>C0-C180</div><div><i style="background:var(--red)"></i>C90-C270</div><div><i style="background:var(--mag)"></i>G3</div></div>
             </div>
           </div>` : "";
@@ -288,6 +299,7 @@
           <div class="f-pblock">${cono}
             <div>
               <div class="f-ctitle">Distribución de iluminancia a distancia (LUX)</div>
+              ${tv && tv.curva ? `<div class="f-ctemp">Curva correspondiente a ${esc(tv.curva)}</div>` : ""}
               <div class="f-note"><b>Nota:</b> Las curvas indican el área iluminada y la iluminancia promedio según la distancia de la luminaria.</div>
             </div>
           </div>` : "";
@@ -341,7 +353,7 @@
       <div class="f-top${dibujo ? "" : " f-top-solo"}">${foto}${dibujo}</div>
       <div class="f-cols${(fotoBlock || infoComp || accMini) ? "" : " f-cols-solo"}">
         <div>
-          <div class="f-h">Especificaciones Técnicas <span class="f-dots">${dots}</span></div>
+          <div class="f-h">Especificaciones Técnicas <span class="f-dots">${tv ? `<span class="f-temps">${tv.temps.map(t => `<span>${esc(t.replace(/\s+/g, ""))}</span>`).join("")}</span>` : ""}${dots}</span></div>
           <div class="f-spec">${rows}</div>
           ${caladoBlock}
           ${switchBlock}

@@ -629,18 +629,6 @@
     "url": "https://drive.google.com/file/d/11pNwXm7vLRkZj1ztJ0wtaX7o2tZ0YlP5/view"
    }
   },
-  "EMI": {
-   "actualizada": "2026-12-10",
-   "cambios": [
-    "Otros datos"
-   ],
-   "drive": {
-    "destino": "Interior / De Techo / Embutidos / EMI / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-12-11",
-    "url": "https://drive.google.com/file/d/1NEHjdlTn69OBHINtEcbC8TrfsuUx3xqV/view"
-   }
-  },
   "EPICUR": {
    "actualizada": "2026-12-10",
    "cambios": [
@@ -1581,9 +1569,10 @@
    }
   },
   "PETRA LINE": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-17",
    "cambios": [
-    "Otros datos"
+    "Difusor",
+    "Índice de reproducción cromatica"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2402,9 +2391,10 @@
    }
   },
   "TRAZO": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-17",
    "cambios": [
-    "Otros datos"
+    "Difusor",
+    "Clase de aislación"
    ],
    "creada": "2026-11-02",
    "drive": {

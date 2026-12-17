@@ -26,6 +26,11 @@
    "ficha": "DEB"
   },
   {
+   "sku": "6106",
+   "nombre": "EMI I BL",
+   "ficha": "EMI"
+  },
+  {
    "sku": "6109",
    "nombre": "FACH l NG",
    "ficha": "FACH"
@@ -274,6 +279,7 @@
  "fichas_fuera": [
   "BEMUS",
   "DEB",
+  "EMI",
   "GALACTIC",
   "JEN",
   "LAMPY DE MESA",

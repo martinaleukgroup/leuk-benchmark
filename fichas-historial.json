@@ -581,9 +581,9 @@
    }
   },
   "DYNA FIELTRO": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-18",
    "cambios": [
-    "Otros datos"
+    "Dibujo técnico"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -908,9 +908,9 @@
    }
   },
   "LAIVA AP": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-18",
    "cambios": [
-    "Otros datos"
+    "Factor de potencia"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1029,9 +1029,9 @@
    }
   },
   "LOOP": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-18",
    "cambios": [
-    "Otros datos"
+    "Clase de aislación"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -1434,9 +1434,9 @@
    }
   },
   "NUMA MODULO": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-18",
    "cambios": [
-    "Accesorios"
+    "Clase de aislación"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2228,9 +2228,9 @@
    }
   },
   "STUPA": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-18",
    "cambios": [
-    "Otros datos"
+    "Dimensión producto"
    ],
    "drive": {
     "destino": "Interior / De Techo / Embutidos / STUPA / Ficha Técnica",
@@ -2252,9 +2252,9 @@
    }
   },
   "SUNSET": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-18",
    "cambios": [
-    "Otros datos"
+    "Factor de potencia"
    ],
    "creada": "2026-11-02",
    "drive": {

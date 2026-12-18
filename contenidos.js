@@ -51,6 +51,13 @@
       eyebrow: m => `Instagram Laftdren · ${cap(mesLabel(m))}`,
       lectura: "Podés leer todo el mes y dejar comentarios o sugerencias. Si revisás este canal, decidís en cada pieza con «Con ajustes» o «Listo para publicar».",
     },
+    instagram_esseci: {
+      label: "Instagram", corto: "Instagram Esse-Ci", icono: "photo_camera",
+      caja: "#contenidos-ig", pagina: "contenidos-ig",
+      unidad: "pieza", art: "una", unidadPl: "piezas", nuevo: "Pieza nueva",
+      eyebrow: m => `Instagram Esse-Ci · ${cap(mesLabel(m))}`,
+      lectura: "Podés leer todo el mes y dejar comentarios o sugerencias. Si revisás este canal, decidís en cada pieza con «Con ajustes» o «Listo para publicar».",
+    },
     mailing: {
       label: "Mailing", corto: "Mailing", icono: "mail",
       caja: "#contenidos-mail", pagina: "contenidos-mail",
@@ -61,7 +68,7 @@
   };
   // Instagram tiene dos perfiles, cada uno un canal propio (sus meses, piezas, KPIs y responsables) pero
   // en UNA sola página: un selector arriba cambia de perfil. Sumar otro perfil = una entrada acá y en PERFILES.
-  const PERFILES = [{ k: "instagram", t: "Leuk" }, { k: "instagram_laftdren", t: "Laftdren" }];
+  const PERFILES = [{ k: "instagram", t: "Leuk" }, { k: "instagram_laftdren", t: "Laftdren" }, { k: "instagram_esseci", t: "Esse-Ci" }];
   const esIG = c => PERFILES.some(p => p.k === c);
   /* La cabecera del Feed copia el perfil real. Los números NO salen de la API:
      se copian a mano del perfil cuando cambian (oct 2026: 890 / 44,7 mil / 947).
@@ -84,6 +91,14 @@
       bio: [], direccion: "", web: "laftdren.com.ar",
       // Las tapas de Laftdren son íconos de línea sobre gris: la tapa es un ícono de IG_TAPA.
       destacadas: [["@espacios", "Espacios"], ["@productos", "Productos"], ["@tecnologia", "Tecnologia"]],
+    },
+    // Esse-Ci (dic 2026): falta copiar usuario, números, logo y destacadas del perfil real.
+    instagram_esseci: {
+      usuario: "esseci", nombre: "Esse-Ci", logo: "", avatar: "claro",
+      icono: "mas", botones: ["Siguiendo ⌄", "Enviar mensaje"],
+      publicaciones: null, seguidores: null, seguidos: null,
+      bio: [], direccion: "", web: "",
+      destacadas: [],
     },
   };
   // A quién va cada mail (se guarda en la columna `tipo`). Cada destino tiene su propia conversión
@@ -566,7 +581,8 @@
     cont.className = ed ? "ct-edit" : "";
 
     if (!MESES.length) {
-      cont.innerHTML = `
+      // Un perfil de Instagram recién sumado arranca vacío: el selector tiene que seguir ahí para volver.
+      cont.innerHTML = `${esIG(CANAL) ? `<header class="mh"><div class="mh-top"><div class="mh-tit"><h1>${esc(C().label)}</h1>${perfilesHTML()}${respHTML()}</div></div></header>` : ""}
         <div class="empty">
           <div class="big"><span class="msi">calendar_month</span></div>
           <p>Todavía no hay ningún mes cargado.</p>

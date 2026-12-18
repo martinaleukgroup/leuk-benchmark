@@ -124,6 +124,9 @@
   DEFAULT.instagram_laftdren = Object.assign(JSON.parse(JSON.stringify(DEFAULT.instagram)), {
     nombre: "Instagram Laftdren", objetivo: "Fortalecer el posicionamiento y la consideración de Laftdren.",
   });
+  DEFAULT.instagram_esseci = Object.assign(JSON.parse(JSON.stringify(DEFAULT.instagram)), {
+    nombre: "Instagram Esse-Ci", objetivo: "Fortalecer el posicionamiento y la consideración de Esse-Ci.",
+  });
 
   /* Mailing: un envío = una pieza, y cada envío va a UN destino (columna `tipo` de contenidos).
      Los números salen del reporte del envío en Odoo (Email Marketing). La conversión es distinta
@@ -778,7 +781,7 @@
        · un dato que usa un KPI o el embudo no se puede borrar (se dice cuál lo usa).
        · borrar un dato con valores cargados no borra los valores: se dejan de mostrar.
      Canales: los que tienen página en Contenidos. Sumar uno nuevo necesita su página.   */
-  const CANALES_ED = [{ k: "whatsapp", t: "WhatsApp Profesionales" }, { k: "instagram", t: "Instagram Leuk" }, { k: "instagram_laftdren", t: "Instagram Laftdren" }, { k: "mailing", t: "Mailing" }];
+  const CANALES_ED = [{ k: "whatsapp", t: "WhatsApp Profesionales" }, { k: "instagram", t: "Instagram Leuk" }, { k: "instagram_laftdren", t: "Instagram Laftdren" }, { k: "instagram_esseci", t: "Instagram Esse-Ci" }, { k: "mailing", t: "Mailing" }];
   const FUNCIONES = ["Posicionar", "Considerar", "Fidelizar"];
   const FORMULAS = [
     { f: "suma",     t: "Total de un dato",         ej: "Clics = total de clics" },

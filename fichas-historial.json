@@ -581,9 +581,11 @@
    }
   },
   "DYNA FIELTRO": {
-   "actualizada": "2026-12-18",
+   "actualizada": "2026-12-21",
    "cambios": [
-    "Dibujo técnico"
+    "Dibujo técnico",
+    "LDT",
+    "CAD"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2391,10 +2393,9 @@
    }
   },
   "TRAZO": {
-   "actualizada": "2026-12-17",
+   "actualizada": "2026-12-21",
    "cambios": [
-    "Difusor",
-    "Clase de aislación"
+    "Otros datos"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2523,18 +2524,6 @@
     "estado": "subida",
     "fecha": "2026-12-11",
     "url": "https://drive.google.com/file/d/1DUgGdgCEfpgdpVbMBWRUm1Y7YkfpGks0/view"
-   }
-  },
-  "YANA": {
-   "actualizada": "2026-12-10",
-   "cambios": [
-    "Otros datos"
-   ],
-   "drive": {
-    "destino": "Interior / De Techo / Apliques / YANA / Ficha Técnica",
-    "estado": "subida",
-    "fecha": "2026-12-11",
-    "url": "https://drive.google.com/file/d/1aM7L2Ifzx7YEfq5pxoK-ZPt71y-54_01/view"
    }
   },
   "YORK": {

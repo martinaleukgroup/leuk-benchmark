@@ -261,6 +261,11 @@
    "ficha": "SINTRA SQ"
   },
   {
+   "sku": "6436",
+   "nombre": "YANA",
+   "ficha": "YANA"
+  },
+  {
    "sku": "6437",
    "nombre": "YANA l NG",
    "ficha": "YANA"
@@ -287,6 +292,7 @@
   "LOA",
   "LUKA",
   "SINTRA SQ",
+  "YANA",
   "ZAR"
  ]
 }

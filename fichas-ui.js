@@ -27,6 +27,8 @@
   // va al lado de la tabla.
   // Imagen que se pidió y no cargó: mismo criterio. Queda oculta con f-err (y f-ph), así
   // exportar_pdfs.py igual la ve y reintenta.
+  // SINTRA y YORK las resuelve Dai a mano: conservan el diseño anterior (la foto queda arriba, sola).
+  const DISENO_FIJO = /^(SINTRA|YORK)\b/i;
   window._fichaImgErr = function (img) {
     const box = img.parentNode; box.classList.add("f-ph", "f-err");
     const oculto = (box.classList.contains("f-curve") && box.closest(".f-pblock")) || box;
@@ -35,7 +37,7 @@
     const fotom = box.closest(".f-fotom");
     if (fotom && !visibles(fotom, ".f-pblock").length) fotom.style.display = "none";
     const top = box.closest(".f-top");
-    if (top) {
+    if (top && !top.classList.contains("f-top-fijo")) {
       const quedan = visibles(top, ".f-imgbox");
       const cols = top.parentNode.querySelector(".f-cols");
       if (quedan.length === 1 && cols) {
@@ -343,7 +345,9 @@
 
     // Con foto y dibujo van los dos arriba. Con uno solo, ver la regla en _fichaImgErr.
     const derecha = `${fotoBlock}${infoComp}${accMini}`;
-    const sola = foto && dibujo ? "" : (foto || dibujo).replace('class="f-imgbox ', 'class="f-imgbox f-solo ');
+    const fijo = DISENO_FIJO.test(f.agrupacion || "");
+    const arriba = fijo || (foto && dibujo);
+    const sola = arriba ? "" : (foto || dibujo).replace('class="f-imgbox ', 'class="f-imgbox f-solo ');
 
     // data-sin-foto: exportar_pdfs.py lo mira para dejar la ficha pendiente de foto
     return `<div class="f-page"${foto ? "" : " data-sin-foto"}>
@@ -352,7 +356,7 @@
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      ${foto && dibujo ? `<div class="f-top">${foto}${dibujo}</div>` : ""}
+      ${arriba ? `<div class="f-top${fijo ? " f-top-fijo" : ""}">${foto}${dibujo}</div>` : ""}
       <div class="f-cols">
         <div>
           ${derecha ? sola : ""}

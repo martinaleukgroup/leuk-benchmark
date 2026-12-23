@@ -163,10 +163,12 @@
 #ficha-stage .f-photo .fp-ajuste{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;z-index:2;
   opacity:.25;transition:opacity .15s}
 #ficha-stage .f-photo:hover .fp-ajuste,#ficha-stage .f-photo .fp-ajuste:focus-within{opacity:1}
-#ficha-stage .f-photo .fp-ajuste button{font:600 12px var(--font-body,system-ui);background:var(--olive,#4a5a2a);color:#fff;
+#ficha-stage .fp-ajuste button{font:600 12px var(--font-body,system-ui);background:var(--olive,#4a5a2a);color:#fff;
   border:0;border-radius:4px;padding:4px 9px;cursor:pointer;min-width:26px}
+/* hoja sin foto: solo el botón "Elegir foto", no sale al imprimir */
+#ficha-stage .fp-sinfoto{margin-bottom:8px}
 .fichas-printing .fp-ajuste{display:none!important}
-@media print{.fp-ajuste,#fpFotos{display:none!important}}
+@media print{.fp-ajuste,.fp-sinfoto,#fpFotos{display:none!important}}
 .fp-guardar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:10px 12px;border-radius:9px;
   background:#FDEBEC;color:var(--no);font-size:13px}
 .fp-guardar span{flex:1;min-width:200px}

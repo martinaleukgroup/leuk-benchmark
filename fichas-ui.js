@@ -21,20 +21,34 @@
   // la indicada "para uso en reducciones").
   const CALADO_SVG = `<img class="f-cal-ic" src="${"assets/ficha/"}calado.png" alt="">`;
 
-  window._fichaImgErr = function (img, label, fname) {
-    const box = img.parentNode; box.classList.add("f-ph", "f-err");  // f-err: la imagen no cargó (lo mira exportar_pdfs.py)
-    // Dibujo o curva que no cargó: no se deja el hueco (Dai, 10/12/2026: "simplemente no lo pongas").
-    // Queda oculto con f-err, así exportar_pdfs.py igual lo ve y reintenta.
-    if (box.classList.contains("f-drawing")) {
-      box.style.display = "none";
-      const top = box.closest(".f-top"); if (top) top.classList.add("f-top-solo");
-      return;
+  // Regla para TODAS las fichas (Dai, 23/12/2026): si no hay foto, dibujo o curva se omite, sin
+  // recuadro ni hueco. Lo que queda conserva su medida y se reacomoda: con una sola imagen, va
+  // arriba de la tabla y la columna derecha sube a su lado; si no hay columna derecha, la imagen
+  // va al lado de la tabla.
+  // Imagen que se pidió y no cargó: mismo criterio. Queda oculta con f-err (y f-ph), así
+  // exportar_pdfs.py igual la ve y reintenta.
+  window._fichaImgErr = function (img) {
+    const box = img.parentNode; box.classList.add("f-ph", "f-err");
+    const oculto = (box.classList.contains("f-curve") && box.closest(".f-pblock")) || box;
+    oculto.style.display = "none";
+    const visibles = (cont, sel) => Array.from(cont.querySelectorAll(sel)).filter(x => x.style.display !== "none");
+    const fotom = box.closest(".f-fotom");
+    if (fotom && !visibles(fotom, ".f-pblock").length) fotom.style.display = "none";
+    const top = box.closest(".f-top");
+    if (top) {
+      const quedan = visibles(top, ".f-imgbox");
+      const cols = top.parentNode.querySelector(".f-cols");
+      if (quedan.length === 1 && cols) {
+        const der = cols.children[1];
+        (der.children.length ? cols.children[0] : der).prepend(quedan[0]);
+        quedan[0].classList.add("f-solo");
+      }
+      if (quedan.length < 2) top.style.display = "none";
     }
-    if (box.classList.contains("f-curve")) {
-      const blk = box.closest(".f-pblock") || box; blk.style.display = "none";
-      return;
+    const un = box.closest(".f-un");
+    if (un && box.classList.contains("f-un-dib")) {
+      const fotos = un.querySelector(".f-un-fotos"); if (fotos) un.appendChild(fotos);
     }
-    box.innerHTML = `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>` + (fname ? `<code>${fname}</code>` : "");
   };
 
   // Hoja de accesorios: siempre 3 por ancho de hoja, fotos chicas y del mismo tamaño; si hay más
@@ -47,12 +61,10 @@
     const items = f.items || [];
     const cell = it => {
       const img = it.foto_url
-        ? `<img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this,'SIN FOTO','')">`
+        ? `<div class="f-acc-img"><img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this)"></div>`
         : "";
-      const box = it.foto_url ? `<div class="f-acc-img">${img}</div>`
-        : `<div class="f-acc-img f-ph"><div class="f-ic"><span class="msi">image</span></div><div>SIN FOTO</div></div>`;
       const caps = (it.lineas || []).map(l => `<div>SKU ${esc(l.sku)} - ${esc(l.nombre)}</div>`).join("");
-      return `<div class="f-acc-cell">${box}<div class="f-acc-cap">${caps}</div></div>`;
+      return `<div class="f-acc-cell">${img}<div class="f-acc-cap">${caps}</div></div>`;
     };
     const hojas = [];
     for (let i = 0; i < Math.max(1, items.length); i += ACC_POR_HOJA) hojas.push(items.slice(i, i + ACC_POR_HOJA));
@@ -121,10 +133,8 @@
     ["Clase de aislación", "Clase de Aislación"], ["Índice de protección", "Índice de Protección"],
   ];
   function duoHTML(d) {
-    const ph = label => `<div class="f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>`;
-    const img = (url, cls, label) => url
-      ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this,'${label}','')"></div>`
-      : `<div class="f-imgbox ${cls} f-ph"><div class="f-ic"><span class="msi">image</span></div><div>${label}</div></div>`;
+    const img = (url, cls) => url
+      ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this)"></div>` : "";
     const bloque = f => {
       const a = f.assets || {};
       const val = {};
@@ -133,14 +143,17 @@
       const cad = (a.cad_files && a.cad_files.length) ? a.cad_files[0].url : a.cad_url;
       const fotos = (f.fotos_color && f.fotos_color.length) ? f.fotos_color.slice(0, 2)
         : [{ foto_url: f.foto_url }];
+      const conFoto = fotos.filter(x => x.foto_url);
+      const fotosHTML = conFoto.length
+        ? `<div class="f-un-fotos">${conFoto.map(x => img(x.foto_url, "f-un-foto")).join("")}</div>` : "";
       return `<div class="f-un">
         <div class="f-un-izq">
           <div class="f-un-tit"><span class="f-un-nom">${esc(f.titulo)}</span><span class="f-dots">${dotsHTML(f)}</span>
             ${cad ? `<a class="f-un-cad" href="${esc(cad)}" download><img src="${ICON}cad.png" alt="CAD"></a>` : ""}</div>
           <div class="f-spec">${rows}</div>
-          <div class="f-un-fotos">${fotos.map(x => img(x.foto_url, "f-un-foto", "FOTO DE PRODUCTO")).join("")}</div>
+          ${a.dibujo_url ? fotosHTML : ""}
         </div>
-        ${img(a.dibujo_url, "f-un-dib", "DIBUJO TÉCNICO")}
+        ${a.dibujo_url ? img(a.dibujo_url, "f-un-dib") : fotosHTML}
       </div>`;
     };
     const fs = d.fichas || [];
@@ -224,11 +237,9 @@
     }).join("");
 
     const a = f.assets || {};
-    const ph = (label, fname) => `<div class="f-ic"><span class="msi">image</span></div><div>${label}</div>${fname ? `<code>${esc(fname)}</code>` : ""}`;
-    const media = (url, cls, label, fname) => url
-      ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this,'${label}','${esc(fname || "")}')"></div>`
-      : `<div class="f-imgbox ${cls} f-ph">${ph(label, fname)}</div>`;
-    let foto = media(f.foto_url, "f-photo", "FOTO DE PRODUCTO", a.foto);
+    const media = (url, cls) => url
+      ? `<div class="f-imgbox ${cls}"><img src="${esc(url)}" alt="" onerror="window._fichaImgErr(this)"></div>` : "";
+    let foto = media(f.foto_url, "f-photo");
     // foto con mucho aire: se agranda dentro del recuadro (fichas_build.py → FOTO_ZOOM)
     // Ajuste elegido en el generador (Dai, 04/12/2026: "agrandar o mover la imagen en el espacio
     // adjudicado"): zoom y corrimiento en % del recuadro. foto_ajuste le gana a foto_zoom.
@@ -237,10 +248,9 @@
     const esp = !!aj.espejo;   // espejar la foto (Dai, 10/12/2026)
     if (f.foto_url && (z !== 1 || dx || dy || esp))
       foto = foto.replace('<img ', `<img style="transform:translate(${dx}%,${dy}%) scale(${z})${esp ? " scaleX(-1)" : ""}" `);
-    // si no hay dibujo técnico no se muestra el recuadro: la foto queda sola
-    const dibujo = a.dibujo_url ? media(a.dibujo_url, "f-drawing", "DIBUJO TÉCNICO", a.dibujo) : "";
-    const polar = media(a.curva_polar_url, "f-curve", "", a.curva_polar);
-    const cono = media(a.curva_cono_url, "f-curve", "", a.curva_cono);
+    const dibujo = media(a.dibujo_url, "f-drawing");
+    const polar = media(a.curva_polar_url, "f-curve");
+    const cono = media(a.curva_cono_url, "f-curve");
     // Íconos de color: anillo exterior + disco interior; los bicolores van partidos al medio
     // (según la guía "Íconos y dibujos índice" de diseño).
     const cols = (f.colores && f.colores.length) ? f.colores : [{ hexes: ["#1a1a1a"], light: false }];
@@ -291,7 +301,7 @@
               <div class="f-note"><b>Nota:</b> Las curvas indican el área iluminada y la iluminancia promedio según la distancia de la luminaria.</div>
             </div>
           </div>` : "";
-    const fotoBlock = (polarBlock || conoBlock) ? `<div class="f-h">Datos Fotométricos</div>${polarBlock}${conoBlock}` : "";
+    const fotoBlock = (polarBlock || conoBlock) ? `<div class="f-fotom"><div class="f-h">Datos Fotométricos</div>${polarBlock}${conoBlock}</div>` : "";
 
     // Notas (Dai, 10/12/2026, opción B): todos los comentarios del Hub en un solo párrafo chico
     // debajo de la tabla, separados por "|", sin asteriscos. Si un comentario ya dice lo mismo
@@ -328,19 +338,24 @@
     // Pocos accesorios (kit de suspensión…): recuadro en esta hoja en vez de una hoja aparte
     const accMini = (f.acc_mini && f.acc_mini.length) ? `<div class="f-accmini"><div class="f-h">Accesorios</div>
           <div class="f-accmini-grid">${f.acc_mini.map(it => `<div class="f-acc-cell">${it.foto_url
-            ? `<div class="f-acc-img"><img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this,'SIN FOTO','')"></div>`
-            : `<div class="f-acc-img f-ph"><div class="f-ic"><span class="msi">image</span></div><div>SIN FOTO</div></div>`}
+            ? `<div class="f-acc-img"><img src="${esc(it.foto_url)}" alt="" onerror="window._fichaImgErr(this)"></div>` : ""}
             <div class="f-acc-cap">${(it.lineas || []).map(l => `<div>SKU ${esc(l.sku)} - ${esc(l.nombre)}</div>`).join("")}</div></div>`).join("")}</div></div>` : "";
 
-    return `<div class="f-page">
+    // Con foto y dibujo van los dos arriba. Con uno solo, ver la regla en _fichaImgErr.
+    const derecha = `${fotoBlock}${infoComp}${accMini}`;
+    const sola = foto && dibujo ? "" : (foto || dibujo).replace('class="f-imgbox ', 'class="f-imgbox f-solo ');
+
+    // data-sin-foto: exportar_pdfs.py lo mira para dejar la ficha pendiente de foto
+    return `<div class="f-page"${foto ? "" : " data-sin-foto"}>
       <div class="f-head">
         <div><div class="f-name">${esc(f.titulo)}</div><div class="f-sub">${esc(f.linea)}</div></div>
         <img class="f-logo" src="${ICON}logo.png" alt="Leuk">
       </div>
       <div class="f-hr"></div>
-      <div class="f-top${dibujo ? "" : " f-top-solo"}">${foto}${dibujo}</div>
-      <div class="f-cols${(fotoBlock || infoComp || accMini) ? "" : " f-cols-solo"}">
+      ${foto && dibujo ? `<div class="f-top">${foto}${dibujo}</div>` : ""}
+      <div class="f-cols">
         <div>
+          ${derecha ? sola : ""}
           <div class="f-h">Especificaciones Técnicas <span class="f-dots">${dots}</span></div>
           <div class="f-spec">${rows}</div>
           ${caladoBlock}
@@ -348,11 +363,7 @@
           ${lenteBlock}
           ${notasBlock}
         </div>
-        <div>
-          ${fotoBlock}
-          ${infoComp}
-          ${accMini}
-        </div>
+        <div>${derecha || sola}</div>
       </div>
       <div class="f-foot">
         <div class="f-web">www.leukiluminacion.com</div>

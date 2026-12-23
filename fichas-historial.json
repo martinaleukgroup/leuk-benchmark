@@ -379,9 +379,9 @@
    }
   },
   "CHILL": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-23",
    "cambios": [
-    "Otros datos"
+    "Accesorios"
    ],
    "drive": {
     "destino": "Exterior / De Piso / Proyectores / CHILL / Ficha Técnica",
@@ -1959,10 +1959,9 @@
    }
   },
   "RIELES 1EF": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-23",
    "cambios": [
-    "Accesorios",
-    "Foto"
+    "Accesorios"
    ],
    "drive": {
     "destino": "Interior / Rieles / Uniones / RIELES 1EF / Ficha Técnica",
@@ -1972,9 +1971,9 @@
    }
   },
   "RIELES 3EF": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-23",
    "cambios": [
-    "Otros datos"
+    "Accesorios"
    ],
    "drive": {
     "destino": "Interior / Rieles / Uniones / RIELES 3EF / Ficha Técnica",
@@ -2291,9 +2290,9 @@
    }
   },
   "TERRA": {
-   "actualizada": "2026-12-16",
+   "actualizada": "2026-12-23",
    "cambios": [
-    "Otros datos"
+    "Accesorios"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -2329,6 +2328,9 @@
     "fecha": "2026-12-11",
     "url": "https://drive.google.com/file/d/1aHFf-G7Iqe6iBYnk2Fs5-4-DjYkq7RWn/view"
    }
+  },
+  "TERRA LED": {
+   "creada": "2026-12-23"
   },
   "TERRA POINT": {
    "actualizada": "2026-12-10",

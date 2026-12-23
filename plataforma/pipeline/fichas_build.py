@@ -184,6 +184,7 @@ EXCLUDE = {"Tolerancia Cromática"}
 ALIAS_HUB = {"Material": "Materialidad", "Índice de deslumbramiento unificado (UGR)": "UGR", "Situación": "Estado"}
 # De la hoja "Referencia" (cruce por SKU): columna BD = Nombre Ficha Técnica, D = EAN, H = Marca Driver.
 REF_HUB = {"Agrupación de fichas técnicas": "Nombre Ficha Técnica", "EAN": "EAN", "Marca Driver": "Marca Driver"}
+COL_POTENCIA_REAL = "Potencia real [W]"      # Referencia: la medida, no la nominal (solo para FICHA_PROPIA)
 # Columnas técnicas ("azules"). El export de Google Sheets NO conserva el color, así que
 # se usan como config; si el archivo trae el color azul (theme 4), ese detecta y manda.
 BLUE_COLS = {"Medida", "Fuente Lumínica", "Marca LED", "Marca Driver", "Control", "Alimentación", "Frecuencia",
@@ -878,6 +879,51 @@ def acc_items(a):
 # se muestran por largo; los colores se suman.
 _LARGO_RE = re.compile(r"\s*\b(\d+(?:[.,]\d+)?)\s*(MTS?|M|CM)\b", re.I)
 _VARIA_X_LARGO = ("SKU", "Dimensión producto", "Medida", "Color producto")
+# En las fichas propias (tiras) la potencia también cambia con el largo: se muestra por largo.
+_POTENCIA_X_LARGO = ("Potencia", "Potencia real")
+
+
+# Accesorios que ADEMÁS de figurar en la grilla de su documento llevan ficha propia, por pedido
+# expreso (Dai, 23/12/2026: la tira TERRA LED necesita consumo, tensión, CRI, etc. para poder
+# dimensionar el driver). Clave = SKU → documento nuevo.
+FICHA_PROPIA = {"7632": "TERRA LED", "7633": "TERRA LED"}
+# Filas que no están en Base. Montaje y conexión salen del "Manual de instalación Terra Track"
+# (pasos 7 y 8); el driver es el 7636 del mismo sistema (salida 48Vdc).
+FILAS_PROPIAS = {
+    "TERRA LED": [
+        ("Montaje", "A presión, en la ranura del riel TERRA TRACK"),
+        ("Driver compatible", "TERRA DRIVE 200W (SKU 7636)"),
+    ],
+}
+NOTAS_PROPIAS = {
+    "TERRA LED": ["Los pines del driver y de las luminarias se conectan sobre la tira TERRA FLEX, "
+                  "nunca sobre la tira TERRA LED."],
+}
+
+
+def add_fichas_propias(fichas, potencia_real):
+    """Suma una copia del accesorio como documento propio; el original sigue en su grilla."""
+    extra = []
+    for f in fichas:
+        doc = FICHA_PROPIA.get(str(f.get("sku")))
+        if not doc or f.get("agrupacion") == doc:
+            continue
+        copia = dict(f)
+        copia["agrupacion"] = doc
+        filas = []
+        for r in f.get("filas") or []:
+            filas.append(r)
+            real = potencia_real.get(str(f.get("sku")))
+            if r["k"] == "Potencia" and not EMPTY(real):
+                filas.append({"k": "Potencia real", "v": f"{fmt(real)} W"})
+            if r["k"] == "Fijación":
+                filas += [{"k": k, "v": v} for k, v in FILAS_PROPIAS.get(doc, [])]
+        copia["filas"] = filas
+        copia["notas"] = list(f.get("notas") or []) + [{"m": "*", "t": t} for t in NOTAS_PROPIAS.get(doc, [])]
+        extra.append(copia)
+    if extra:
+        print(f"  accesorios con ficha propia: {', '.join(sorted({f['agrupacion'] for f in extra}))}")
+    return fichas + extra
 
 
 def _largo(titulo):
@@ -900,7 +946,8 @@ def unir_por_medida(fichas):
         base, largo = _largo(f.get("titulo"))
         if not base:
             continue
-        firma = tuple((r["k"], r["v"]) for r in f.get("filas") or [] if r["k"] not in _VARIA_X_LARGO)
+        varia = _VARIA_X_LARGO + (_POTENCIA_X_LARGO if f.get("agrupacion") in FICHA_PROPIA.values() else ())
+        firma = tuple((r["k"], r["v"]) for r in f.get("filas") or [] if r["k"] not in varia)
         k = (f.get("agrupacion") or "", base, firma)
         grupos.setdefault(k, []).append((i, largo, f))
     quitar, unidas = set(), []
@@ -923,7 +970,7 @@ def unir_por_medida(fichas):
                         if c["nombre"] not in vistos:
                             vistos.append(c["nombre"])
                 filas.append({"k": k, "v": " | ".join(vistos)})
-            elif k == "Dimensión producto":
+            elif k == "Dimensión producto" or (k in _POTENCIA_X_LARGO and ag in FICHA_PROPIA.values()):
                 filas.append({"k": k, "v": " | ".join(
                     f"{et}: {next((x['v'] for x in f['filas'] if x['k'] == k), '—')}" for _, (_, et), f in fs)})
             elif k == "Medida":
@@ -1023,13 +1070,15 @@ def main():
         "7253": "7252",   # LAIVA II NG 3000K → familia LAIVA II 3000K (con 7252)
     }
 
-    REF = {}
+    REF, POT_REAL = {}, {}
     _wr = wb["Referencia"]
     _hr = {str(c.value).strip(): c.column for c in _wr[1] if c.value}
     for _r in _wr.iter_rows(min_row=2, values_only=True):
         _sku = fmt(_r[_hr["SKU"] - 1])
         if _sku:
             REF[_sku] = {k: _r[_hr[v] - 1] for k, v in REF_HUB.items()}
+            if _sku in FICHA_PROPIA and COL_POTENCIA_REAL in _hr:
+                POT_REAL[_sku] = _r[_hr[COL_POTENCIA_REAL] - 1]
 
     rows = []
     for row in ws.iter_rows(min_row=2):
@@ -1290,6 +1339,7 @@ def main():
     if sin_prod:
         print(f"  accesorio no va a fichas sin producto: {len(sin_prod)} · " + "; ".join(sin_prod))
     fichas += _multi
+    fichas = add_fichas_propias(fichas, POT_REAL)
     fichas = unir_por_medida(fichas)
     unificadas = sum(1 for f in fichas if len(f.get("colores", [])) > 1)
 

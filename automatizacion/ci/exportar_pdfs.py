@@ -50,8 +50,9 @@ def safe(name):
     return (re.sub(r"[^\w\- .]", "_", name).strip() or "ficha")[:80]
 
 
-# El recuadro "FOTO DE PRODUCTO" vacío lleva la clase f-ph (sin foto o la imagen no cargó)
-FOTO_VACIA = re.compile(r'class="[^"]*\bf-photo\b[^"]*\bf-ph\b|class="[^"]*\bf-ph\b[^"]*\bf-photo\b')
+# Hoja de producto sin foto: la hoja lleva data-sin-foto; si la foto no cargó, su recuadro
+# queda oculto con la clase f-ph.
+FOTO_VACIA = re.compile(r'class="f-page[^>]*\bdata-sin-foto\b|class="[^"]*\bf-photo\b[^"]*\bf-ph\b|class="[^"]*\bf-ph\b[^"]*\bf-photo\b')
 
 
 # Recuadro cuya imagen (foto, dibujo o curva) se pidió y no cargó: lo marca _fichaImgErr.
@@ -69,7 +70,7 @@ def revisar(exe, extra, url, budget=10000):
 
 
 def sin_foto(exe, extra, url):
-    """True si alguna hoja de la ficha quedó con el recuadro de foto vacío."""
+    """True si alguna hoja de la ficha quedó sin foto."""
     return revisar(exe, extra, url)[0]
 
 

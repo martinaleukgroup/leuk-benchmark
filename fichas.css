@@ -53,10 +53,9 @@
 .f-host .f-imgbox{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .f-host .f-photo{height:255px;background:#ececec}
 .f-host .f-drawing{height:255px}
+/* Falta la foto o el dibujo: la que queda conserva su medida, en la columna (Dai, 23/12/2026) */
+.f-host .f-solo{margin-bottom:11px}
 .f-host .f-imgbox img{max-width:100%;max-height:100%;object-fit:contain}
-.f-host .f-ph{border:1px dashed #c4c4c4;color:#b0b0b0;flex-direction:column;gap:6px;text-align:center;font-family:'DINCond',sans-serif;font-size:9px;letter-spacing:1px;padding:8px}
-.f-host .f-ph .f-ic{font-size:22px;opacity:.5}
-.f-host .f-ph code{font-family:monospace;font-size:8px;color:#8a8a8a}
 .f-host .f-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;flex:1}
 .f-host .f-h{font-family:'DINCond',sans-serif;font-weight:400;font-size:13px;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;margin:0 0 2px;padding-bottom:7px;border-bottom:1.4px solid var(--ink)}
 .f-host .f-dots{display:inline-flex;gap:5px;align-items:center}
@@ -181,3 +180,5 @@
 /* Sin viudas (Dai, 10/12/2026): nunca una palabra sola en la última línea */
 .f-host .f-notas,.f-host .f-calado .f-calado-txt{text-wrap:balance}
 .f-host .f-spec .v{text-wrap:balance}
+/* Unión sin dibujo técnico: las fotos ocupan su columna, con el mismo alto de siempre */
+.f-host .f-page-duo .f-un>.f-un-fotos{height:160px;margin-top:0;align-self:start}

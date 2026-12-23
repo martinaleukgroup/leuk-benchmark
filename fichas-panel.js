@@ -348,8 +348,12 @@
       const pg = pags[i]; i += Math.max(1, (htmls[k].match(/class="f-page[ "]/g) || []).length);
       const sku = hojaSku(f);
       if (!pg || !sku) return;
-      const ph = pg.querySelector(".f-photo"), img = ph && ph.querySelector("img");
-      if (!ph) return;
+      let ph = pg.querySelector(".f-photo");
+      const img = ph && ph.querySelector("img");
+      if (!ph) {   // hoja sin foto: no lleva recuadro, pero acá queda el botón "Elegir foto"
+        ph = document.createElement("div"); ph.className = "fp-sinfoto";
+        pg.querySelector(".f-hr").after(ph);
+      }
       ph.classList.add("fp-elegible");
       const aj = fs[k].foto_ajuste || {};
       const st = { zoom: Number(aj.zoom || f.foto_zoom || 1), x: Number(aj.x || 0), y: Number(aj.y || 0), espejo: !!aj.espejo };

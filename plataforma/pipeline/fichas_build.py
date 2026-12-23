@@ -836,6 +836,8 @@ def add_compartidos(fichas):
 
 def acc_lineas(f):
     """Una línea por SKU: 'SKU 6645 - HOUSING 1EF 1MT BLANCO'."""
+    if f.get("_lineas"):               # unido por largo: están los SKU de todos los largos
+        return [{"sku": l["sku"], "nombre": l["nombre"]} for l in f["_lineas"]]
     cols = f.get("colores") or []
     if len(cols) > 1:
         return [{"sku": c["sku"], "nombre": f"{f['titulo']} {color_short(c['nombre']).upper()}".strip()}
@@ -863,6 +865,12 @@ def acc_items(a):
     lineas = acc_lineas(a)
     fc = a.get("fotos_color") or []
     if len(fc) > 1:
+        if a.get("_lineas"):
+            # varios largos: cada foto de color lleva los SKU de ese color en todos los largos
+            color_de = {str(l["sku"]): l["color"] for l in a["_lineas"]}
+            return [{"foto_url": x["foto_url"],
+                     "lineas": [l for l in lineas if color_de[str(l["sku"])] == color_de.get(str(x["sku"]))]}
+                    for x in fc]
         por_sku = {str(l["sku"]): l for l in lineas}
         items = [{"foto_url": x["foto_url"], "lineas": [por_sku[x["sku"]]]} for x in fc if x["sku"] in por_sku]
         resto = [l for l in lineas if str(l["sku"]) not in {x["sku"] for x in fc}]
@@ -984,7 +992,12 @@ def unir_por_medida(fichas):
                     vistos.add(c["nombre"]); colores.append(c)
         nueva = dict(prim)
         nueva.update({"titulo": base, "filas": filas, "colores": colores,
-                      "skus": [s for _, _, f in fs for s in (f.get("skus") or [f.get("sku")])]})
+                      "skus": [s for _, _, f in fs for s in (f.get("skus") or [f.get("sku")])],
+                      # Para la grilla de accesorios: un renglón por SKU, con su largo y color. Sin
+                      # esto solo salía el primer largo (TERRA FLEX mostraba 7634 y no 7635).
+                      "_lineas": [{**l, "color": next((c["nombre"] for c in f.get("colores") or []
+                                                       if str(c.get("sku")) == str(l["sku"])), "")}
+                                  for _, _, f in fs for l in acc_lineas(f)]})
         fichas[fs[0][0]] = nueva
         quitar.update(i for i, _, _ in fs[1:])
         unidas.append(f"{ag}: {base} ({', '.join(et for _, (_, et), _ in fs)})")
@@ -1455,6 +1468,8 @@ def main():
     # todas las fichas figurarían "con datos distintos" y se regenerarían todos los PDF).
     fichas = [{k: v for k, v in f.items() if k != "kit_susp"} for f in fichas]
     fichas, acc_ags = split_accesorios(fichas)   # accesorios de Chill/Rieles/Dyna → 1 hoja por documento
+    # _lineas solo sirve para armar la grilla: no va a fichas-data.js.
+    fichas = [{k: v for k, v in f.items() if k != "_lineas"} for f in fichas]
     if acc_ags:
         print(f"  hojas de accesorios: {', '.join(acc_ags)}")
 

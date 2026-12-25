@@ -2116,9 +2116,10 @@
    }
   },
   "SINTRA": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-25",
    "cambios": [
-    "Otros datos"
+    "Alimentación",
+    "Frecuencia"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - SINTRA Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2129,9 +2130,10 @@
    }
   },
   "SINTRA 2700": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-25",
    "cambios": [
-    "Otros datos"
+    "Alimentación",
+    "Frecuencia"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - SINTRA BL 2700K Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2535,10 +2537,10 @@
    }
   },
   "YORK": {
-   "actualizada": "2026-12-16",
+   "actualizada": "2026-12-25",
    "cambios": [
-    "Color producto",
-    "Colores"
+    "Alimentación",
+    "Frecuencia"
    ],
    "drive": {
     "aviso": "Se deja «Ficha Técnica - YORK MD Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
@@ -2549,9 +2551,10 @@
    }
   },
   "YORK 2700": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-25",
    "cambios": [
-    "Otros datos"
+    "Alimentación",
+    "Frecuencia"
    ],
    "drive": {
     "aviso": "Los SKU aparecen en varias carpetas de producto y ninguna se llama como la ficha: Interior / De Techo / Apliques / YORK 2700K | Interior / De Techo / Apliques / YORK | Interior / De Techo / Accesorios / KIT SUSPENSIÓN 3 TENSORES + ALIMENTACIÓN",

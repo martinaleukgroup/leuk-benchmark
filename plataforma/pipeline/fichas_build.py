@@ -258,6 +258,12 @@ COLS_CON_LINK = ("Archivos LDT", "Archivo CAD", "Dibujo técnico")
 RESUELTOS = {"link": 0, "nombre": 0, "sku": 0}
 
 
+# Manuales sin SKU en el nombre: ficha → archivo en MANUALES DE INSTALACIÓN - PÚBLICOS. El id sale
+# del índice de Drive de cada corrida, así el botón sigue al archivo si lo reemplazan
+# (Dai, 29/12/2026: "debería tener el botón que te lleve al manual"). TERRA LED sale de TERRA.
+MANUAL_POR_FICHA = {"TERRA": "manual de instalación terra track.pdf"}
+
+
 def id_de_link(url):
     """ID del archivo de Drive adentro de un link de chip (…/file/d/<id>/view)."""
     u = str(url or "")
@@ -615,6 +621,8 @@ def build_ficha(variants, blue, MAN):
     if manual_id is None and not na_manual and len(ag.strip()) >= 3:
         ag_l = ag.lower().strip()
         manual_id = next((m["id"] for m in MAN.get("manuales_lista", []) if ag_l in m["t"]), None)
+    if manual_id is None and not na_manual:
+        manual_id = byname.get(MANUAL_POR_FICHA.get(ag.upper().strip(), ""))
 
     return {
         "sku": fmt(p.get("SKU")),
@@ -888,7 +896,7 @@ def acc_items(a):
 _LARGO_RE = re.compile(r"\s*\b(\d+(?:[.,]\d+)?)\s*(MTS?|M|CM)\b", re.I)
 _VARIA_X_LARGO = ("SKU", "Dimensión producto", "Medida", "Color producto")
 # En las fichas propias (tiras) la potencia también cambia con el largo: se muestra por largo.
-_POTENCIA_X_LARGO = ("Potencia", "Potencia real")
+_DATOS_X_LARGO = ("Potencia", "Potencia real", "Flujo lumínico", "Eficacia lumínica")
 
 
 # Accesorios que ADEMÁS de figurar en la grilla de su documento llevan ficha propia, por pedido
@@ -954,7 +962,7 @@ def unir_por_medida(fichas):
         base, largo = _largo(f.get("titulo"))
         if not base:
             continue
-        varia = _VARIA_X_LARGO + (_POTENCIA_X_LARGO if f.get("agrupacion") in FICHA_PROPIA.values() else ())
+        varia = _VARIA_X_LARGO + (_DATOS_X_LARGO if f.get("agrupacion") in FICHA_PROPIA.values() else ())
         firma = tuple((r["k"], r["v"]) for r in f.get("filas") or [] if r["k"] not in varia)
         k = (f.get("agrupacion") or "", base, firma)
         grupos.setdefault(k, []).append((i, largo, f))
@@ -978,7 +986,7 @@ def unir_por_medida(fichas):
                         if c["nombre"] not in vistos:
                             vistos.append(c["nombre"])
                 filas.append({"k": k, "v": " | ".join(vistos)})
-            elif k == "Dimensión producto" or (k in _POTENCIA_X_LARGO and ag in FICHA_PROPIA.values()):
+            elif k == "Dimensión producto" or (k in _DATOS_X_LARGO and ag in FICHA_PROPIA.values()):
                 filas.append({"k": k, "v": " | ".join(
                     f"{et}: {next((x['v'] for x in f['filas'] if x['k'] == k), '—')}" for _, (_, et), f in fs)})
             elif k == "Medida":

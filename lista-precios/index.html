@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leuk · Generador de Lista de Precios</title>
+<link rel="stylesheet" href="css/lista.css?v=1">
+</head>
+<body data-vista="menu">
+
+<div id="barra">
+  <button class="btn" id="volver" hidden>◀ Menú</button>
+  <span class="marca">Leuk</span>
+  <span class="sep"></span>
+  <span id="vistaTit"></span>
+  <!-- Aparece con la lista ya armada en pantalla. -->
+  <span id="ctrl-cat" hidden>
+    <span class="sep"></span>
+    <span id="catCuenta"></span>
+    <span class="sep"></span>
+    <button class="btn" id="catSalir">Cerrar</button>
+  </span>
+  <span class="sep"></span>
+  <button class="btn p" id="imprimir">Exportar PDF</button>
+  <button class="btn guardar-equipo" data-rol hidden>Guardar para el equipo</button>
+  <span class="estado-equipo"></span>
+  <span id="estado"></span>
+</div>
+
+<div id="menu">
+  <div class="m-panel">
+    <div class="m-ante">Generador de</div>
+    <h1>Lista de Precios</h1>
+    <div class="m-lista"></div>
+    <div class="m-pie">
+      <button class="m-btn oscuro" data-accion="exportar">Exportar PDF</button>
+      <button class="m-btn claro guardar-equipo" data-rol hidden>Guardar para el equipo</button>
+      <div class="m-nota estado-equipo"></div>
+
+      <details class="m-mas" data-rol hidden>
+        <summary>Actualizar datos</summary>
+        <button class="m-btn claro" id="act-info">HUB y fotos del Drive</button>
+        <div class="m-nota" id="gh-estado"></div>
+        <button class="m-btn claro" id="act-sheet">Precios · desde la planilla de Google</button>
+        <label class="m-btn claro">Precios y estados · desde Excel (Base MKT)
+          <input type="file" id="act-excel" accept=".xlsx,.xls,.csv" hidden></label>
+        <label class="m-btn claro">Potencia y driver · Maestro en Excel
+          <input type="file" id="act-maestro" accept=".xlsx,.xls,.csv" hidden></label>
+      </details>
+      <button class="m-btn claro" id="ver-pend">Pendientes de armado</button>
+      <details class="m-mas">
+        <summary>Plantilla y PDF</summary>
+        <button class="m-btn claro" data-accion="guardar">Bajar plantilla (.json)</button>
+        <label class="m-btn claro">Cargar plantilla (.json)
+          <input type="file" class="plantilla" accept="application/json,.json" hidden></label>
+        <label class="m-btn claro" title="Elegí el PDF que exportaste: se descarga una copia cuyos links del índice también funcionan en Google Drive">Optimizar PDF para Drive (.pdf)
+          <input type="file" id="opt-pdf" accept="application/pdf,.pdf" hidden></label>
+        <label class="m-check"><input type="checkbox" data-accion="huecos">
+          Marcar los huecos de fotos y dibujos (para pruebas)</label>
+      </details>
+      <div class="m-nota"></div>
+    </div>
+  </div>
+</div>
+
+<div id="cuerpo">
+  <aside id="panel"></aside>
+  <main id="lienzo"></main>
+</div>
+
+<div id="progreso">
+  <div id="progTxt">Armando la lista…</div>
+  <div class="barra"><i id="progBar"></i></div>
+</div>
+<div id="sello"></div>
+
+<div id="carga"><div><p>Cargando la lista…</p></div></div>
+<div id="modal"><div class="nb-caja"><div class="nb-cuerpo"></div><div class="nb-btns"></div></div></div>
+<div id="flash"></div>
+
+<script src="js/conexion.js?v=1"></script>
+</body>
+</html>

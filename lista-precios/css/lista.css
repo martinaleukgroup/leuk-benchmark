@@ -1,0 +1,914 @@
+/* Leuk · Lista de precios — estilos.
+   Tokens y medidas del Design System (A4 595×842 pt, margen 45 pt). */
+@font-face{font-family:'Simplifica';src:url(../fuentes/Simplifica.ttf) format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'DIN';src:url(../fuentes/DINNextLTPro-Light.ttf) format('truetype');font-weight:300;font-display:block}
+@font-face{font-family:'DIN';src:url(../../assets/fonts/DINNextLTPro-Regular.ttf) format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'DIN';src:url(../../assets/fonts/DINNextLTPro-Medium.ttf) format('truetype');font-weight:500;font-display:block}
+@font-face{font-family:'DINc';src:url(../../assets/fonts/DINNextLTPro-LightCondensed.ttf) format('truetype');font-weight:300;font-display:block}
+@font-face{font-family:'DINc';src:url(../../assets/fonts/DINNextLTPro-Condensed.ttf) format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'DINc';src:url(../fuentes/DINNextLTPro-MediumCondensed.ttf) format('truetype');font-weight:500;font-display:block}
+:root{
+  --olive:#676B55;          /* oliva de marca — igual al encabezado de BASE ÚNICA */
+  --olive-mid:#8B9174;
+  --olive-soft:#B6BAA4;
+  --rule:#C1C3BA;
+  --placeholder:#F2F2EC;
+  --ink:#1A1A1A;
+  --ink-soft:#6E6E68;
+  /* Los SVG traen zonas de "recorte" que antes tapaban el chip oliva.
+     Sin fondo, esas zonas son el papel. */
+  --chip-bg:#fff;
+  /* Negro K al 5 %. Es el fondo de los recuadros de foto del índice y de la
+     lista: no es un hueco, es parte del diseño, y se imprime. */
+  --foto-bg:#F2F2F2;
+
+  --f-tit:'Simplifica','DIN',Arial,sans-serif;
+  --f-din:'DIN','Segoe UI',Arial,sans-serif;
+  --f-cond:'DINc','Arial Narrow',Arial,sans-serif;
+
+  /* Hoja en mm exactos (si se pasa por poco, la impresora tira una página
+     en blanco de más). El interior sigue en pt, como el original. */
+  --pw:210mm; --ph:297mm; --mx:45pt;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#6F6F6C;font-family:var(--f-din);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* ══ barra ═══════════════════════════════════════════════════════ */
+#barra{position:sticky;top:0;z-index:50;background:#23241F;color:#E9EAE3;
+  padding:9px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  font:400 12.5px/1 var(--f-cond);letter-spacing:.02em}
+#barra .marca{font:500 13px/1 var(--f-cond);letter-spacing:.16em;text-transform:uppercase;color:var(--olive-soft)}
+#barra .sep{width:1px;height:18px;background:#3D3F37}
+#barra label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:#A8AA9E}
+#barra input[type=search],#barra select{background:#31332C;color:#E9EAE3;border:1px solid #454840;
+  border-radius:3px;padding:5px 8px;font:400 12.5px var(--f-cond);min-width:150px}
+#barra input[type=search]{min-width:230px}
+#barra input[type=checkbox]{accent-color:var(--olive-soft)}
+.btn{border:0;border-radius:3px;padding:6px 13px;font:500 11.5px var(--f-cond);
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:#3D4038;color:#DCDED6}
+.btn:hover{background:#4C5046}
+.btn.p{background:var(--olive);color:#fff}
+.btn.p:hover{background:#767B62}
+#estado{margin-left:auto;color:#8E9187;font-size:11.5px;text-align:right}
+#vistaTit{color:#DCDED6;font-size:12.5px}
+
+/* ══ layout ══════════════════════════════════════════════════════ */
+#cuerpo{display:flex;align-items:flex-start;min-height:calc(100vh - 40px)}
+
+#indice{position:sticky;top:40px;width:250px;flex:none;max-height:calc(100vh - 40px);
+  overflow:auto;background:#2C2E28;color:#CFD1C7;padding:10px 0 40px}
+#indice .grupo{padding:12px 14px 5px;font:500 9.5px var(--f-cond);letter-spacing:.16em;
+  text-transform:uppercase;color:#7E8177}
+#indice a{display:flex;justify-content:space-between;gap:8px;padding:5px 14px;
+  color:#CFD1C7;text-decoration:none;font:400 12.5px var(--f-cond);cursor:pointer}
+#indice a:hover{background:#383B33}
+#indice a.on{background:var(--olive);color:#fff}
+#indice a small{color:#8A8D82;font-size:10.5px}
+#indice a.on small{color:#D9DCCE}
+
+/* min-width:0 — si no, el flex item crece hasta el ancho de la hoja y la
+   escala nunca se activa. */
+#lienzo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;
+  gap:20px;padding:22px 0 70px}
+
+/* ══ hoja A4 ═════════════════════════════════════════════════════ */
+.hoja{position:relative;width:var(--pw);height:var(--ph);background:#fff;flex:none;
+  box-shadow:0 3px 20px rgba(0,0,0,.4);overflow:hidden;transform-origin:top center}
+.hoja .marco{position:absolute;left:var(--mx);right:var(--mx);top:38pt;bottom:34pt;
+  display:flex;flex-direction:column}
+
+/* cabecera */
+.migas{font:500 7.5pt/1 var(--f-cond);letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+/* El aire entre la clasificación de familia y el nombre iguala al que hay
+   entre la base del nombre y el filete: 11,05 pt de los dos lados. */
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16pt;
+  margin-top:5.66pt}
+/* Título de cabecera: Simplifica regular en caja alta. La jerarquía la da el
+   tamaño y la caja, no el peso. Igual en las dos plantillas. */
+.titulo{font:400 23pt/1.05 var(--f-tit);letter-spacing:.02em;text-transform:uppercase}
+.logo{position:absolute;right:0;top:0;height:var(--logo-alto,32.25pt);width:auto}
+.regla{height:.6pt;background:var(--ink);margin-top:6pt}
+.regla.suave{background:var(--rule)}
+
+/* placeholders */
+.slot{background:var(--placeholder);display:flex;align-items:center;justify-content:center;
+  color:#A9AC9C;font:400 8pt/1 var(--f-cond);letter-spacing:.24em;text-transform:uppercase;
+  text-align:center;position:relative;overflow:hidden}
+/* La fotografía llena su caja. `contain` la dejaba flotando con aire a los
+   costados —el archivo no viene con el mismo encuadre que el recuadro—, así
+   que se recorta lo que sobra y el encuadre se corrige a mano desde la
+   ventanita de la foto. El dibujo técnico sigue entrando entero: ahí el
+   recorte se comería una cota. */
+.slot{overflow:hidden}
+.slot img{width:100%;height:100%;object-fit:cover}
+.slot.dibujo img{object-fit:contain}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* Una caja que puede elegir del banco abre la ventanita al tocarla; el
+   archivo suelto se carga desde ahí, con «Cargar archivo…». */
+.slot[data-skus] input{pointer-events:none}
+.slot[data-skus]{cursor:pointer}
+body.imprimiendo .slot{background:#fff}
+/* Los recuadros del índice y de la lista sí llevan su gris impreso; lo que no
+   va al papel es el rótulo «Fotografía» de los que quedaron vacíos. */
+body.imprimiendo:not(.huecos) .ix-caja span,
+body.imprimiendo:not(.huecos) .lp-foto span{visibility:hidden}
+/* Los bordes punteados son una ayuda de pantalla: marcan dónde va cada
+   imagen. En el papel no van nunca —ni siquiera alrededor del dibujo técnico
+   que sí está cargado—, salvo en el modo de prueba, y ahí solo alrededor de
+   lo que falta. */
+body.imprimiendo .d-ico .slot,body.imprimiendo .p-mini-dib .slot{
+  border-color:transparent;background:transparent}
+body.imprimiendo.huecos .d-ico .slot,
+body.imprimiendo.huecos .p-mini-dib .slot{border-color:var(--rule)}
+body.imprimiendo .slot:not(.tiene) span{opacity:.25}
+
+/* Íconos: sin caja de fondo, con el trazo original y ocupando todo el alto.
+   El ancho queda libre porque las marcas de LED y driver son apaisadas. */
+/* Con los viewBox recortados (ver recortarIconos) esta separación es la real
+   entre trazo y trazo, igual para todos los pares.
+   Las marcas de LED y driver son apaisadas: con las dos puestas la fila puede
+   pasarse del ancho de la columna, así que se deja envolver. */
+.chips{display:flex;gap:5.8pt;row-gap:7pt;align-items:flex-start;flex-wrap:wrap}
+.chip{height:24pt;flex:none;display:block;color:var(--ink)}
+.chip svg{height:100%;width:auto;display:block;overflow:visible}
+
+/* El de garantía va un 5 % más grande, 1 mm por encima de la línea de sus
+   compañeros, y el listón queda sobresaliendo por abajo. Como los dos son
+   circulares, se le acerca el de aislación un 15 % para compensar el aire que
+   dejan las curvas. */
+.chip[data-fam="Garantia"]{height:calc(24pt * 1.05)}
+.chip[data-fam="Garantia"] svg{position:relative;top:var(--gar-top,1.58pt)}
+/* el acercamiento vale solo cuando el vecino es el otro círculo */
+.chip[data-fam="Garantia"]:has(+ .chip[data-fam="Aislación"]){margin-right:-2.45pt}
+
+/* tabla técnica */
+.rot{font:400 11.5pt/1 var(--f-cond);letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+/* Ajustado para que el filete y la tabla no se muevan cuando cambia el cuerpo
+   del rótulo: quedan clavados en 396,6 y 403,1 pt. */
+.rot + .regla{margin-top:6.12pt}
+.regla + .specs{margin-top:5.91pt}
+.specs{width:100%;border-collapse:collapse}
+.specs td{padding:2.6pt 0;vertical-align:top;font-size:9pt;line-height:1.15}
+.specs td.k{font:400 9pt/1.15 var(--f-din);color:var(--ink);width:52%}
+.specs td.v{font:500 9pt/1.15 var(--f-din);color:var(--ink)}
+.specs.der td.v{text-align:right}
+
+/* plantilla A */
+/* La banda de fotografía conserva su alto y su lugar —nada de lo que va
+   debajo se mueve—; lo que cambia es cómo se reparte adentro. Tres cajas: una
+   grande a la izquierda para el producto en uso, y dos chicas apiladas a la
+   derecha. La columna de la derecha arranca en la misma vertical que la de
+   especificaciones técnicas (317 pt), así que mide lo mismo que ella: 233,28.
+   La grande se lleva el resto.
+
+   El bloque ocupa los 270 pt enteros, y las cajas se estiran con él: cuando
+   una ficha trae mucho contenido —una tabla de versiones larga y una tabla
+   técnica larga a la vez— la banda cede unos puntos y la hoja entra igual,
+   que es como se comportaba cuando había una sola fotografía. Fijarle el alto
+   pasaba ese sobrante a las hojas siguientes y algunas se cortaban. */
+.pA .fotos{flex:0 1 270pt;height:270pt;min-height:150pt;
+  margin-top:10pt;display:flex;gap:9.2pt}
+/* Cuando una ficha trae más contenido del que entra, lo único que cede es la
+   banda de fotos: la tabla técnica y el dibujo no se pueden comprimir sin
+   perder un dato. Sin esto el sobrante se repartía entre todos y la hoja
+   terminaba cortada. El piso de 150 pt evita que la fotografía se vuelva una
+   tira. */
+.pA .medio,.pA .abajo,.pA .pie{flex-shrink:0}
+.pA .fotos .grande{flex:1;height:100%;min-height:0}
+.pA .medio{display:flex;gap:22pt;margin-top:16pt}
+.pA .izq{width:250pt;flex:none}
+/* El rótulo de la tabla es mucho más chico que el nombre del producto, así que
+   arrancando ambos a la misma altura la tabla "flota". El rótulo sube hasta
+   que su tope de mayúsculas coincide con el del nombre del producto —así los
+   dos tienen el mismo aire respecto de la fotografía— y las separaciones de
+   abajo compensan para que la tabla no se mueva de donde está. */
+.pA .der{flex:1;margin-top:1.11pt}
+/* Nombre sobre los SKU: el registro suave, Simplifica en caja baja.
+   La interlínea va por debajo de 1 porque la caja de Simplifica cuelga mucho
+   más que sus glifos; así la línea de SKU cae sobre la primera fila de la
+   tabla técnica de la derecha, como marca la guía. */
+/* La 'g' de Simplifica baja 5,25 pt de la línea base. La separación al SKU se
+   mide desde esa base —no desde la caja— así que el aire es el mismo tenga el
+   nombre descendentes o no: 9 pt de base a mayúscula del SKU, o sea 3,75 pt
+   limpios por debajo del rasgo más largo. */
+.pA .nombre{font:400 24pt/.8 var(--f-tit);letter-spacing:.01em;margin-bottom:5.68pt}
+.pA .skus{font:500 9pt/1.2 var(--f-cond);letter-spacing:.06em;margin-bottom:9pt}
+.pA .abajo{display:flex;gap:22pt;margin-top:auto;align-items:flex-end}
+/* El dibujo se apoya en el borde derecho de su caja, contra la columna de
+   medidas —el gap de .abajo mantiene el aire entre los dos—, y el alto se lo
+   pone `agrandarDibujos` según lo que sobre en cada hoja. */
+.pA .dibujo{flex:1;height:150pt}
+.pA .dibujo img{object-position:right center}
+.nota{font:300 7.5pt/1.35 var(--f-din);color:var(--ink-soft);margin-top:10pt}
+
+/* accesorios */
+.acc{margin-top:12pt}
+.acc .rot{margin-bottom:5pt}
+.acc ul{list-style:none;column-count:2;column-gap:24pt;border-top:.6pt solid var(--ink);padding-top:6pt}
+.acc li{font:400 8.5pt/1.7 var(--f-din);break-inside:avoid}
+.acc li b{font-weight:500}
+.acc.tres ul{column-count:3}
+
+/* pie */
+.pie{display:flex;justify-content:space-between;align-items:center;
+  border-top:.6pt solid var(--rule);padding-top:5pt;margin-top:10pt;
+  font:400 7.5pt/1 var(--f-cond);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.cat-home{position:absolute;left:0;right:0;top:812pt;height:14pt;
+  display:flex;justify-content:center;color:var(--ink)}
+.cat-home svg{height:100%;width:auto;display:block}
+
+/* La leyenda al pie de las condiciones de venta. No estrena tipografías: el
+   título es el mismo de «Política de envíos» y la bajada la misma de los
+   recuadros de descuento, así la hoja se lee como una sola pieza. */
+.cv-ref{margin-top:26pt}
+.cv-ref-tit{font:400 34pt/1 var(--f-cond);text-transform:uppercase;
+  letter-spacing:.005em;margin-bottom:12pt}
+.cv-ref-rot{font:500 14pt/1.15 var(--f-cond);text-transform:uppercase;
+  margin-bottom:14pt}
+.cv-ref-caja{position:relative}
+
+/* avisos en pantalla */
+.faltan{position:absolute;right:6pt;top:6pt;background:#B4553F;color:#fff;border-radius:3pt;
+  padding:2pt 5pt;font:500 6.5pt/1 var(--f-cond);letter-spacing:.1em;text-transform:uppercase}
+.faltan.desborde{top:22pt;background:#8C3A2A}
+body.imprimiendo .faltan{display:none}
+
+/* ══ menú de inicio ══════════════════════════════════════════════ */
+/* La portada de la aplicación: el panel oliva con las cinco partes del
+   catálogo y, al pie, guardar la plantilla y exportar el PDF completo. */
+#menu{display:none;min-height:calc(100vh - 40px);background:var(--olive);
+  align-items:center;justify-content:center;padding:40px 24px}
+body[data-vista="menu"] #menu{display:flex}
+body[data-vista="menu"] #cuerpo{display:none}
+
+/* Una sola columna centrada: el título, las cinco partes y, al pie, guardar
+   la plantilla y exportar. El ancho lo fija esta caja y las tres cosas lo
+   comparten, así los botones quedan a plomo con la lista. */
+.m-panel{color:#fff;width:340px;max-width:100%;display:flex;flex-direction:column}
+.m-panel .m-ante{font:400 15px/1 var(--f-cond);letter-spacing:.20em;text-transform:uppercase;
+  text-align:center;color:#DCDFD0}
+.m-panel h1{font:400 40px/1 var(--f-cond);letter-spacing:.01em;text-transform:uppercase;
+  text-align:center;margin:7px 0 0}
+
+.m-lista{display:flex;flex-direction:column;gap:2px;margin:74px 0 92px}
+.m-item{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:0;
+  color:#fff;text-align:left;cursor:pointer;font:400 16px/1 var(--f-din);
+  padding:11px 12px;border-radius:3px}
+.m-item:hover{background:rgba(255,255,255,.11)}
+.m-item .n{color:#D3D7C4;width:16px;flex:none}
+.m-item .e{margin-left:auto;font:400 11px/1 var(--f-cond);letter-spacing:.1em;
+  text-transform:uppercase;color:#D3D7C4}
+.m-item .e.ok{color:#EAEFD8}
+
+.m-pie{display:flex;flex-direction:column;gap:10px}
+.m-btn{display:block;width:100%;padding:13px;border:0;cursor:pointer;
+  font:400 14px/1 var(--f-cond);letter-spacing:.14em;text-transform:uppercase}
+.m-btn.claro{background:#8B9078;color:#fff}
+.m-btn.claro:hover{background:#969B82}
+.m-btn.oscuro{background:#16170F;color:#fff}
+.m-btn.oscuro:hover{background:#000}
+.m-nota{font:400 11px/1.5 var(--f-din);color:#D3D7C4;text-align:center;margin-top:4px}
+.m-check{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  font:400 11.5px/1.4 var(--f-din);color:#D3D7C4;margin-top:6px;text-align:center}
+.m-check input{accent-color:#16170F;cursor:pointer}
+
+/* ══ panel de edición (izquierda, en las vistas que no son fichas) ══ */
+#panel{position:sticky;top:40px;width:300px;flex:none;max-height:calc(100vh - 40px);
+  overflow:auto;background:#2A2C25;color:#E9EAE3;padding:16px 16px 40px}
+body[data-vista="menu"] #panel{display:none}
+body:not([data-vista="fichas"]) #indice{display:none}
+#panel h2{font:500 10px/1 var(--f-cond);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--olive-soft);margin:18px 0 8px}
+#panel h2:first-child{margin-top:0}
+#panel label{display:block;font:400 11px/1.4 var(--f-din);color:#A8AA9E;margin:9px 0 3px}
+#panel input[type=text],#panel textarea,#panel select{width:100%;background:#31332C;
+  color:#E9EAE3;border:1px solid #454840;border-radius:3px;padding:6px 8px;
+  font:400 12px/1.35 var(--f-din)}
+#panel textarea{resize:vertical;min-height:62px}
+#panel .fila{display:flex;gap:8px}
+#panel .fila>*{flex:1;min-width:0}
+#panel .pbtn{display:block;width:100%;text-align:center;background:#3D4036;color:#E9EAE3;
+  border:1px solid #4E5147;border-radius:3px;padding:7px;cursor:pointer;margin-top:8px;
+  font:400 11px/1 var(--f-cond);letter-spacing:.12em;text-transform:uppercase}
+#panel .pbtn:hover{background:#4A4D42}
+#panel .secs a{display:block;padding:6px 9px;border-radius:3px;color:#D6D8CE;
+  font:400 12px/1.3 var(--f-din);cursor:pointer;text-decoration:none}
+#panel .secs a:hover{background:#383B33}
+#panel .secs a.on{background:var(--olive);color:#fff}
+#panel .secs a .p{float:right;font:400 10px/1.6 var(--f-cond);color:#8A8D82}
+#panel .secs a.on .p{color:#D9DCCE}
+/* La ventanita para elegir la foto de un recuadro del índice. Flota sobre el
+   lienzo y no forma parte del documento: no sale en el PDF. */
+#elector{position:fixed;z-index:60;width:250px;background:#F5F0E3;color:#1E1E1C;
+  border:1px solid #D9CFB6;border-radius:6px;padding:10px 11px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);max-height:calc(100vh - 16px);overflow:auto;
+  font-family:var(--f-din)}
+/* Ventanita para elegir y encuadrar la foto de una caja: fondo crema y letra
+   negra, al costado de la imagen para no taparla. No sale en el PDF. */
+#elector h3{margin:0 0 7px;font-size:11px;letter-spacing:.04em;
+  text-transform:uppercase;color:#1E1E1C}
+#elector.ancho{width:312px}
+#elector .vacio{font-size:10px;color:#4A4A44;margin-bottom:7px}
+#elector .enc{margin-top:6px}
+#elector .cargar{display:block;margin-top:8px;text-align:center;font-size:10.5px;
+  color:#1E1E1C;cursor:pointer;border-top:1px solid #DDD3BB;padding-top:7px}
+#elector .cargar:hover{color:#5E6655;text-decoration:underline}
+#elector .cajas{display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-top:8px;border-top:1px solid #DDD3BB;padding-top:7px;
+  font-size:10px;color:#4A4A44}
+#elector .cajas a{color:#1E1E1C;cursor:pointer;white-space:nowrap}
+#elector .cajas a:hover{color:#5E6655}
+#elector .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  max-height:280px;overflow:auto}
+#elector .ops a{display:block;cursor:pointer;border:1px solid #E4DCC7;
+  border-radius:4px;padding:3px;background:#FFFDF8;text-align:center}
+#elector .ops a:hover{border-color:#8B9174}
+#elector .ops a.on{border-color:#5E6655;box-shadow:0 0 0 1px #5E6655;background:#FFFFFF}
+#elector .ops img{width:100%;height:52px;object-fit:contain;display:block}
+#elector .ops .auto{display:flex;align-items:center;justify-content:center;
+  height:52px;font-size:10px;color:#1E1E1C}
+#elector .ops .rot{display:block;font-size:9px;line-height:1.2;margin-top:3px;
+  color:#3A3A35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#elector .ctrl{margin:9px 0 3px}
+#elector .enc > label{display:block;font-size:11px;color:#1E1E1C;margin:2px 0 4px}
+#elector .ctrl label{display:flex;justify-content:space-between;align-items:baseline;
+  gap:8px;margin:0 0 5px;font-size:11px;color:#1E1E1C}
+#elector .ctrl label b{font:500 10.5px/1 var(--f-cond);letter-spacing:.04em;
+  color:#1E1E1C;white-space:nowrap}
+#elector select{width:100%;font:400 11px/1.2 var(--f-din);color:#1E1E1C;
+  background:#FFFDF8;border:1px solid #D9CFB6;border-radius:3px;padding:3px 4px}
+#elector input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;
+  background:#D9CFB6;border-radius:2px;outline:none;cursor:pointer}
+#elector input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:14px;height:14px;border-radius:50%;background:#5E6655;border:0;cursor:pointer}
+#elector input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+  background:#5E6655;border:0;cursor:pointer}
+
+/* Arrastrar para reordenar: lo que se levanta se atenúa y el destino se
+   marca con una línea, que es donde va a caer. */
+#panel .secs a[draggable],#indice a[draggable]{cursor:grab}
+#panel .arrastrando,#indice .arrastrando{opacity:.4}
+#panel .encima,#indice .encima{box-shadow:inset 0 2px 0 var(--olive-soft)}
+#panel .secs.fichas a{display:flex;justify-content:space-between;gap:8px}
+#panel .aviso{background:#3A2A24;border-left:2px solid #B4553F;padding:7px 9px;
+  font:400 11px/1.45 var(--f-din);color:#E4C8BE;margin-top:10px}
+#panel .minis{display:flex;flex-direction:column;gap:6px}
+#panel .mini{display:flex;gap:6px;align-items:center}
+#panel .mini input[type=text]{flex:1}
+#panel .mini .dib{width:38px;height:30px;flex:none;background:#31332C;border:1px solid #454840;
+  border-radius:3px;position:relative;overflow:hidden;cursor:pointer}
+#panel .mini .dib img{width:100%;height:100%;object-fit:contain}
+#panel .mini .dib input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ── herramientas del panel ──────────────────────────────────────── */
+/* Pestañas (tapa / contratapa) */
+#panel .pests{display:flex;gap:2px;margin-bottom:14px}
+#panel .pest{flex:1;background:#31332C;color:#A8AA9E;border:1px solid #454840;
+  border-radius:3px;padding:7px;cursor:pointer;font:400 11px/1 var(--f-cond);
+  letter-spacing:.12em;text-transform:uppercase}
+#panel .pest.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+
+/* Deslizador con el valor a la derecha del rótulo, para poder ajustar sin
+   perder de vista el número. */
+#panel .ctrl{margin:11px 0 3px}
+#panel .ctrl label{display:flex;justify-content:space-between;align-items:baseline;
+  gap:8px;margin:0 0 5px}
+#panel .ctrl label b{font:400 10.5px/1 var(--f-cond);letter-spacing:.06em;
+  color:var(--olive-soft);white-space:nowrap}
+#panel input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;
+  background:#454840;border-radius:2px;outline:none;cursor:pointer}
+#panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:14px;height:14px;border-radius:50%;background:var(--olive-soft);border:0;cursor:pointer}
+#panel input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+  background:var(--olive-soft);border:0;cursor:pointer}
+
+/* Botón de quitar, chiquito y al final del renglón. */
+#panel .x{background:none;border:0;color:#8A8D82;cursor:pointer;font-size:13px;
+  line-height:1;padding:3px 5px;border-radius:3px}
+#panel .x:hover{background:#4A2C24;color:#E4C8BE}
+#panel h2 .x{float:right;margin-top:-3px}
+
+#panel .vista-logo{background:#31332C;border:1px solid #454840;border-radius:3px;
+  height:56px;display:flex;align-items:center;justify-content:center;padding:6px}
+#panel .vista-logo img{max-width:100%;max-height:100%;object-fit:contain}
+#panel .ficha-sec{margin:16px 0 0;padding:7px 9px;background:var(--olive);color:#fff;
+  border-radius:3px;font:400 12px/1.3 var(--f-din)}
+#panel .aviso.nota{background:#2F3128;border-color:#4E5147;color:#A8AA9E}
+
+/* Filas de la hoja de referencias: dibujo, definición, ícono del banco. */
+#panel .refs{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+#panel .ref-fila{display:flex;gap:6px;align-items:flex-start}
+#panel .ref-fila .dib{width:38px;height:38px;flex:none;background:#fff;
+  border:1px solid #454840;border-radius:3px;position:relative;overflow:hidden;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;margin:0}
+#panel .ref-fila .dib img,#panel .ref-fila .dib svg{max-width:100%;max-height:100%;
+  width:auto;height:auto;object-fit:contain;color:#000}
+#panel .ref-fila .dib input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#panel .ref-campos{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#panel .ref-campos select{font-size:11px;padding:4px 6px}
+
+/* ══ páginas del catálogo (tapa, portadas, referencias, índice) ═══ */
+/* Todo se posiciona en pt sobre la hoja, como el original: son maquetas
+   fijas, no texto que fluye. */
+.hoja.portada .fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hoja.portada .fondo.slot{font-size:9pt}
+
+/* El tono es el color de los textos que van sobre la foto: claro para fotos
+   oscuras, oscuro para fotos claras. El logo no lo sigue —lo carga el equipo
+   y puede ser de color—: tiene su propio tinte. */
+.hoja.portada[data-tono="claro"]{color:#fff}
+.hoja.portada[data-tono="oscuro"]{color:#000}
+.hoja.hx .marco .pie{margin-top:auto}
+/* Igual que en las portadas: «claro» es el texto claro, para foto oscura. */
+.hoja.hx[data-tono="claro"]{color:#fff}
+.hoja.hx[data-tono="oscuro"]{color:#000}
+/* Sobre una fotografía oscura el filete del pie desaparece: se aclara. */
+.hoja.hx[data-tono="claro"] .pie{color:#fff;border-top-color:rgba(255,255,255,.45)}
+.hoja.hx[data-tono="claro"] .pie-cat,
+.hoja.hx[data-tono="claro"] .cat-home{color:#fff}
+
+.cap{position:absolute;font-family:var(--f-cond);letter-spacing:.005em}
+.cap br{line-height:inherit}
+.cap-img{position:absolute;height:auto}
+
+.p-minis{position:absolute;right:42.5pt;display:flex}
+.p-mini-rot{font:300 12pt/1.11 var(--f-cond);text-align:center;line-height:1.11em}
+.p-mini-dib{display:flex;align-items:flex-end;justify-content:center;margin-top:3.7pt}
+.p-mini-dib img{max-width:100%;max-height:100%;object-fit:contain}
+/* El dibujo del banco va inline: hereda el color del tono y no necesita
+   filtro, así que sale limpio también en el PDF. */
+.p-mini-arte{display:block;height:100%;line-height:0}
+.p-mini-arte svg{height:100%;width:auto;max-width:100%;display:block}
+/* El dibujo se pinta con el tono de la portada, igual que el rótulo. */
+.hoja.portada[data-tono="claro"] .p-mini-dib img{filter:brightness(0) invert(1)}
+.p-mini-dib .slot{width:80%;height:100%;background:rgba(128,128,128,.18)}
+
+/* El número de página, centrado en la hoja. Va más abajo que el pie propio de
+   la ficha —isologo a la izquierda y «Catálogo 2026» a la derecha—, que ocupa
+   todo el ancho: a la misma altura se pisaban los tres. */
+.pie-cat{position:absolute;left:0;right:0;top:815pt;text-align:center;
+  font:300 9pt/1.11 var(--f-cond);letter-spacing:.02em}
+/* Las hojas de ficha tienen su propio margen (45 pt), no el de las
+   portadas: el pie que se les cuelga al armar el catálogo lo respeta. */
+
+/* referencias e índice: hoja blanca con título de 48 pt */
+.d-tit{position:absolute;left:42.5pt;font:400 48pt/1.115 var(--f-cond);text-transform:uppercase}
+.d-fila{position:absolute;display:flex;align-items:center;gap:12.3pt}
+.d-ico{flex:none;display:flex;align-items:center;justify-content:center}
+.d-ico svg{width:100%;height:100%;display:block}
+.d-ico .slot{width:88%;height:88%;border:.6pt dashed var(--rule);background:transparent}
+.d-txt{font:300 11pt/1.22 var(--f-cond);flex:1;min-width:0}
+
+/* ══ exportación del catálogo completo ═══════════════════════════ */
+#progreso{position:fixed;inset:0;z-index:200;background:rgba(20,21,16,.92);color:#E9EAE3;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  font:400 14px/1.4 var(--f-din)}
+body.armando #progreso{display:flex}
+#progreso .barra{width:280px;height:3px;background:#3D4036}
+#progreso .barra i{display:block;height:100%;background:var(--olive-soft);width:0}
+body.armando #cuerpo{opacity:.25}
+
+/* ══ impresión ═══════════════════════════════════════════════════ */
+@page{size:A4;margin:0}
+
+/* Chrome no imprime fondos ni bordes de color salvo que se lo pidan: sin
+   esto, en el PDF desaparecen los filetes de los encabezados, el sombreado
+   de las filas de la lista y el gris de los recuadros de foto. Se declara
+   siempre —no solo en @media print— porque la vista previa lo lee de acá. */
+.hoja,.hoja *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+@media print{
+  #barra,#indice,#panel,#menu,#progreso,#sello{display:none!important}
+  body{background:#fff}
+  /* En pantalla html y body miden el alto de la ventana. Al imprimir eso
+     recorta el documento a la primera página: doscientas hojas no entran en
+     100vh. Tienen que crecer con el contenido. */
+  html,body{height:auto;min-height:0;overflow:visible}
+  #cuerpo{display:block;min-height:0}
+  #lienzo{padding:0;gap:0;display:block;min-width:0}
+  .hoja{box-shadow:none;margin:0;page-break-after:always;break-after:page;
+    transform:none!important;zoom:1!important}
+  .hoja:last-child{page-break-after:auto;break-after:auto}
+}
+
+/* ══ índice desglosado ═══════════════════════════════════════════ */
+/* La estética es la del índice impreso: el vertical en grande, la familia
+   numerada debajo y cada subfamilia con su rótulo, su filete y su cuadrado.
+   El formato de la celda —recuadro gris, nombre a la izquierda y página a la
+   derecha— es el que pidió el equipo. */
+.hoja.doc.ix .ix-cuerpo{position:absolute}
+
+/* INTERIOR y EXTERIOR ocupan arriba de la hoja el mismo lugar, cuerpo y
+   tipografía que el título de las otras hojas del catálogo: usan .d-tit. */
+.ix-sec{font:300 24pt/1 var(--f-cond);text-transform:uppercase;letter-spacing:.005em;
+  margin:0 0 20pt}
+/* Aire cuando la familia no es la primera de la hoja. */
+.ix-fila + .ix-sec,.ix-sub + .ix-sec{margin-top:36pt}
+
+.ix-sub{margin:0 0 11pt}
+.ix-fila + .ix-sub{margin-top:24pt}
+.ix-sub-rot{font:400 12pt/1.2 var(--f-cond);letter-spacing:.02em}
+.ix-sub-regla{height:.6pt;background:var(--ink);margin-top:5pt;position:relative}
+/* El cuadrado cuelga del filete, sin aire entre medio. */
+.ix-sub-regla::before{content:'';position:absolute;left:0;top:100%;
+  width:5.6pt;height:5.6pt;background:#848D71}
+
+/* La grilla. Las columnas son iguales aunque la fila esté incompleta, así
+   que la última fila de una subfamilia alinea con las de arriba. */
+.ix-fila{display:grid;grid-template-columns:repeat(var(--ix-cols,4),1fr);
+  gap:12pt;margin-top:12pt}
+.ix-celda{display:block;color:inherit;text-decoration:none}
+/* Negro K al 5 %. */
+.ix-caja{background:var(--foto-bg);aspect-ratio:1/.93;display:flex;align-items:center;
+  justify-content:center;overflow:hidden}
+.ix-caja img{max-width:84%;max-height:84%;object-fit:contain}
+.ix-caja span{font:400 7pt/1 var(--f-cond);letter-spacing:.22em;text-transform:uppercase;
+  color:#A9AC9C}
+.ix-rot{display:flex;justify-content:space-between;align-items:flex-start;gap:5pt;
+  margin-top:5.5pt}
+.ix-rot .n{font:300 9.5pt/1.26 var(--f-cond)}
+.ix-rot .p{font:300 9.5pt/1.26 var(--f-cond);white-space:nowrap}
+
+/* En pantalla la celda es un enlace vivo; en el papel, tinta y nada más. */
+#lienzo .ix-celda:hover .ix-caja{outline:1.5pt solid var(--olive)}
+body.imprimiendo .ix-celda:hover .ix-caja{outline:none}
+
+/* El medidor: fuera de la vista, con el ancho exacto de la caja de texto de
+   la hoja, para leer el alto real de cada bloque antes de paginar. */
+.ix-medidor{position:absolute;left:-10000px;top:0;width:510.28pt;visibility:hidden;
+  font-family:var(--f-din);color:var(--ink)}
+
+/* ══ menú: dos generadores ═══════════════════════════════════════ */
+#menu{gap:70px;flex-wrap:wrap;align-items:stretch}
+#menu .m-panel{justify-content:flex-start}
+
+/* ══ hoja de la lista de precios ═════════════════════════════════ */
+/* Medido sobre la plantilla 17ª: fotos por color a la izquierda, nombre y
+   tabla a la derecha, y los productos que entren por hoja. */
+.hoja.lista .lp-logo{position:absolute;width:auto}
+/* La clasificación va con la misma tipografía que en la ficha técnica. */
+.lp-migas{position:absolute;left:44.1pt;font:500 7.5pt/1 var(--f-cond);
+  letter-spacing:.22em;text-transform:uppercase}
+
+/* Los bloques fluyen: el alto lo pone la tabla o la grilla de fotos, lo que
+   mande. El filete que los separa está a 26 pt del contenido. */
+.hoja.lista .lp-cuerpo{position:absolute;overflow:hidden}
+/* Para mover un producto: tres líneas grises a la izquierda de la foto, que
+   aparecen al pasar el mouse. Herramienta de trabajo: no sale en el PDF. El
+   cuerpo deja ver ese margen (recorta igual arriba, abajo y a la derecha). */
+.hoja.lista .lp-cuerpo{overflow:visible;clip-path:inset(-12pt 0 0 -34pt)}
+.lp-bloque{position:relative}
+.lp-asa{position:absolute;left:-26pt;top:3pt;width:18pt;height:22pt;display:flex;
+  align-items:center;justify-content:center;color:#9A9A92;cursor:grab;opacity:0;
+  transition:opacity .15s;border-radius:3pt}
+.lp-asa svg{width:12pt;height:10pt;display:block}
+.lp-bloque:hover .lp-asa{opacity:1}
+.lp-asa:hover{color:#5E6655;background:#EFEDE6}
+.lp-asa:active{cursor:grabbing}
+.lp-bloque.lp-levantado{opacity:.35}
+.lp-bloque.lp-antes{box-shadow:inset 0 3px 0 #676B55}
+.lp-bloque.lp-despues{box-shadow:inset 0 -3px 0 #676B55}
+body.imprimiendo .lp-asa,body.revisando .lp-asa{display:none}
+@media print{.lp-asa{display:none !important}}
+.lp-bloque{display:flex;gap:24.1pt;padding-bottom:26pt;margin-bottom:25.5pt;
+  border-bottom:.6pt solid var(--rule)}
+.lp-bloque:last-child{border-bottom:0;margin-bottom:0}
+/* El último de la hoja no lleva el aire de abajo: lo da el pie. */
+.lp-cuerpo > .lp-bloque:last-child,.lp-cuerpo > .lp-par:last-child{padding-bottom:0}
+/* Accesorios de a dos por renglón: título 40 % más chico, foto más chica y
+   tabla angosta (SKU · marca o medida · precio). */
+.lp-par{display:flex;gap:22pt;padding-bottom:20pt;margin-bottom:20pt;
+  border-bottom:.6pt solid var(--rule)}
+.lp-par:last-child{border-bottom:0;margin-bottom:0}
+.lp-par > .lp-bloque{flex:1 1 0;min-width:0;gap:10pt;padding:0;margin:0;border-bottom:0}
+.lp-bloque.acc .lp-nombre{font-size:14.4pt}
+.lp-bloque.acc .lp-cab{top:1pt;gap:6pt}
+.lp-bloque.acc .lp-cab .lp-nombre,.lp-bloque.acc .lp-cab .lp-nombre.fijo{flex:1 1 0;min-width:0;text-wrap:balance}
+.lp-bloque.acc .lp-cartel{font-size:5.6pt;margin-left:5pt;top:-1.6pt}
+.lp-bloque.acc .lp-franja{margin-top:5pt;font-size:7.5pt}
+.lp-bloque.acc .lp-tabla{margin-top:6pt}
+.lp-bloque.acc .lp-asa{left:-26pt}
+.lp-bloque.lp-vacio{visibility:hidden}
+.lp-izq{flex:none;padding-top:2.5pt}
+/* Con una sola caja, la fila se corre a la derecha de su columna: el aire
+   contra la tabla no depende de cuántas fotos tenga el producto. */
+.lp-fotos{display:flex;flex-direction:column;margin-left:auto;position:relative}
+/* Herramienta de trabajo: deja el producto con una foto (−) o la devuelve (+).
+   Queda en el margen izquierdo de la columna de fotos y no se imprime. */
+.lp-unafoto{position:absolute;left:-17pt;top:0;width:13pt;height:13pt;padding:0;
+  border:.8pt solid #9AA08C;border-radius:50%;background:#fff;color:#676B55;
+  font:400 11pt/1 var(--f-din);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;opacity:0}
+.lp-bloque:hover .lp-unafoto{opacity:.8}.lp-unafoto:hover{opacity:1}
+body.imprimiendo .lp-unafoto,body.revisando .lp-unafoto{display:none}
+@media print{.lp-unafoto{display:none !important}}
+/* El mismo gris que el recuadro del índice: negro K al 5 %. */
+.lp-foto[data-skus]{cursor:pointer}
+.lp-foto{background:var(--foto-bg);display:flex;align-items:center;
+  justify-content:center;overflow:hidden;flex:none}
+.lp-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.lp-foto span{font:400 6.5pt/1 var(--f-cond);letter-spacing:.18em;
+  text-transform:uppercase;color:#A9AC9C;text-align:center}
+
+.lp-der{flex:1;min-width:0;align-self:flex-start}
+/* El nombre y los íconos bajan 2 pt para que su tope calce con el de la
+   fotografía: la caja del texto empieza más arriba que la mayúscula, y el
+   título quedaba flotando por encima del recuadro. Va en `top` y no en
+   relleno para que la tabla de abajo no se mueva de donde está. */
+.lp-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10pt;
+  position:relative;top:2pt}
+/* El nombre va en DIN Regular —no condensada— y en oliva, como el impreso. */
+.lp-nombre{font:400 24pt/.9 var(--f-cond);color:#5E6655;text-transform:uppercase;
+  letter-spacing:.005em}
+
+/* A la derecha del nombre: los años de garantía y los dos botones. Sin caja
+   alrededor, con el trazo del SVG, igual que los íconos del catálogo. */
+/* Los tres íconos del encabezado siguen el criterio de la fila de íconos del
+   catálogo: un punto más que el alto del título (21 pt) y la separación en la
+   misma proporción que allá —5,8 pt sobre 24, acá 5,3 sobre 22—. El SVG de
+   garantía cuelga su listón por debajo, así que lo que alinea con los
+   cuadrados no es la caja sino el círculo: se le da un 5 % más de alto y se lo
+   baja lo que su centro óptico está por encima del medio. */
+.lp-marcas{display:flex;align-items:flex-start;gap:5.3pt;flex:none;margin-top:1pt}
+.lp-marca{height:22pt;flex:none;display:block;color:var(--ink);font-style:normal;
+  text-decoration:none}
+.lp-marca svg{height:100%;width:auto;display:block;overflow:visible}
+.lp-marca[data-fam="Garantia"]{height:calc(22pt * 1.05)}
+.lp-marca[data-fam="Garantia"] svg{position:relative;top:1.45pt}
+.lp-marca[data-fam="Garantia"] + .lp-marca{margin-left:-2.25pt}
+
+/* Columnas del medio de ancho igual: al sacar una que no tiene datos, las que
+   quedan se reparten el lugar y la separación sigue pareja. El nombre y el
+   precio llevan el suyo, que son los que anclan la tabla. */
+.lp-tabla{border-collapse:collapse;width:100%;margin-top:9pt;font-size:9pt}
+/* Plantilla V2 · franja de íconos debajo del título: lo que se repite en todo
+   el producto. Rótulo en versalitas grises y el dato en negro. */
+.lp-franja{display:flex;flex-wrap:wrap;gap:3pt 11pt;margin-top:8.5pt;
+  font:300 8pt/1.15 var(--f-cond);color:var(--ink)}
+.lp-fr{display:inline-flex;align-items:center;white-space:nowrap}
+.lp-fr svg{width:8.6pt;height:8.6pt;flex:none;color:#7C8170;margin-right:3.2pt;display:block}
+.lp-fr b{font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:#7C8170;
+  margin-right:3.5pt;font-size:.92em}
+.lp-tabla th.sku,.lp-tabla td.sku{text-align:left}
+.lp-tabla th,.lp-tabla td{font:300 1em/1.12 var(--f-cond);text-align:center;
+  padding:0 2pt;height:16.8pt;vertical-align:middle;white-space:nowrap;
+  overflow:hidden}
+/* Centrado óptico del renglón. `vertical-align:middle` centra la caja de
+   línea, no la letra: como los nombres van en mayúsculas y los precios son
+   cifras, no hay descendentes y el hueco que la fuente reserva debajo empuja
+   todo hacia arriba. Se compensa bajando el contenido con un relleno superior
+   —que lo corre la mitad de su valor—, medido contra la altura de mayúscula
+   de DIN (0,6875 del cuerpo): hacen falta 0,146 em en el nombre y 0,153 en el
+   precio, así que 0,15 em sirve para los dos. Va en em y no en puntos porque
+   `ajustar()` le baja el cuerpo a las tablas que no entran, y la corrección
+   tiene que bajar con él. */
+.lp-tabla tbody td{padding-top:.3em}
+.lp-tabla th{font-weight:400;vertical-align:bottom;padding-bottom:3.5pt;height:auto;
+  border-bottom:.6pt solid var(--ink)}
+.lp-tabla th.nom,.lp-tabla td.nom{text-align:left}
+.lp-tabla th.izq,.lp-tabla td.izq{text-align:left}
+.lp-tabla td.nom{font-weight:400}
+.lp-tabla th.precio,.lp-tabla td.precio{text-align:center}
+/* Encabezado e importe centrados en la casilla de 34 pt. */
+.lp-tabla th.precio,.lp-tabla td.precio{text-align:center;padding-left:2pt;padding-right:2pt}
+.lp-tabla th.precio{line-height:1.05}
+.lp-tabla td.precio{font-family:var(--f-cond);font-weight:500;font-size:1.11em}
+/* Tres tonos de un mismo gris neutro, en negro K: la fila alterna y la
+   columna del precio al 5 %, y donde se cruzan —el precio de una fila
+   alterna— al 10 %. El equivalente en pantalla de un K% es 255 × (1 − K),
+   igual que el 100 % K de los íconos es #000000. */
+.lp-tabla tbody tr:nth-child(even){background:#F2F2F2}
+.lp-tabla tbody td.precio{background:#F2F2F2}
+.lp-tabla tbody tr:nth-child(even) td.precio{background:#E6E6E6}
+
+/* El círculo de color abre el renglón, con el mismo dibujo que usan las
+   versiones de color en el catálogo. */
+.lp-color{display:inline-block;height:.82em;width:.82em;vertical-align:-.08em;
+  margin-right:3.5pt}
+.lp-tabla td.sku .lp-color{margin:0 0 0 3.5pt}
+.lp-color svg{height:100%;width:100%;display:block}
+
+/* El pie: rótulo a la izquierda, número a la derecha y, centrado y debajo, el
+   botón que vuelve al índice. */
+.lp-pie{position:absolute;left:44.1pt;right:44.1pt;display:flex;
+  justify-content:space-between;font:400 7.5pt/1 var(--f-cond);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.lp-home{position:absolute;left:0;right:0;height:14pt;display:flex;
+  justify-content:center;color:var(--ink)}
+.lp-home svg{height:100%;width:auto;display:block}
+/* La hoja de la lista trae su propio pie: el número centrado de las demás
+   sobraría. */
+.hoja.lista .pie-cat{display:none}
+
+/* El medidor de bloques, fuera de la vista y con el ancho real de la caja. */
+.lp-medidor{position:absolute;left:-10000px;top:0;width:507.08pt;visibility:hidden;
+  font-family:var(--f-din);color:var(--ink)}
+
+/* ══ condiciones de venta ════════════════════════════════════════ */
+.hoja.doc.cv .cv-cuerpo{position:absolute;overflow:hidden}
+.cv-tit{font:400 34pt/1 var(--f-cond);text-transform:uppercase;letter-spacing:.005em;
+  margin:0 0 14pt}
+.cv-p + .cv-tit,.cv-pie + .cv-tit,.cv-nota + .cv-tit{margin-top:34pt}
+.cv-p{font:300 12pt/1.35 var(--f-cond);margin:0 0 9pt}
+.cv-destacados{display:flex;gap:14pt;margin:0 0 8pt}
+.cv-caja{flex:1;border:.8pt solid var(--ink);padding:8pt 10pt;text-align:center}
+.cv-caja b{display:block;font:500 14pt/1.15 var(--f-cond);text-transform:uppercase}
+.cv-caja span{display:block;font:300 12pt/1.2 var(--f-cond);text-transform:uppercase}
+.cv-nota{font:500 9pt/1.2 var(--f-cond);letter-spacing:.02em;text-transform:uppercase;
+  text-align:center;margin:0 0 8pt}
+.cv-pie{font:300 9.5pt/1.3 var(--f-cond);text-align:center;margin:0 0 8pt}
+
+/* ══ revisión del catálogo armado ════════════════════════════════ */
+/* Después de armarlo, las hojas quedan en pantalla en vez de borrarse: si el
+   diálogo de impresión falla o se cancela, el catálogo sigue ahí para
+   revisarlo y volver a mandarlo a imprimir. */
+body.revisando #panel,body.revisando #indice{display:none!important}
+#ctrl-cat:not([hidden]){display:contents}
+#catCuenta{color:var(--olive-soft)}
+
+/* Al imprimir una prueba conviene ver los huecos: dónde va a ir cada foto y
+   cada dibujo que todavía no se cargó. */
+body.imprimiendo.huecos .slot{background:var(--placeholder)}
+body.imprimiendo.huecos .slot:not(.tiene) span{opacity:.55}
+body.imprimiendo.huecos .d-ico .slot,
+body.imprimiendo.huecos .p-mini-dib .slot{border-color:var(--rule);background:transparent}
+
+
+/* ── carteles de estado (columna «Estado» del HUB) ─────────────────
+   NUEVO en oliva oscuro, STOCK FINAL en negro al 80 %, letra blanca en
+   mayúscula. El cartel va a la derecha del título; la etiqueta, más chica,
+   marca en la tabla los SKU que son nuevos. */
+.lp-cartel{display:inline-block;margin-left:7pt;padding:.28em .275em .28em .36em;
+  font:700 8pt/1 var(--f-din);letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;border-radius:1.6pt;vertical-align:middle;position:relative;top:-2.4pt;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lp-cartel.lp-nuevo{background:#676B55}
+.lp-cartel.lp-stock{background:#333333}
+.lp-etiqueta{display:inline-block;margin-left:4pt;padding:.28em .33em .28em .315em;
+  font:700 5.6pt/1 var(--f-din);letter-spacing:.06em;color:#fff;background:#676B55;
+  border-radius:1.2pt;vertical-align:middle;position:relative;top:-.6pt;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* ── leyenda al pie de la tabla ───────────────────────────────────
+   DIN regular, 9 pt, negro, alineada a la derecha: cierra contra el mismo
+   filo derecho que la tabla. El «+» es herramienta de trabajo: queda debajo,
+   en el aire que separa un producto del siguiente, y no sale en el PDF. */
+.lp-pie-tabla{position:relative}
+/* Nov 2026 · Lista N°18 corregida */
+.lp-cnota{flex:0 1 auto;margin:0 auto 0 7pt;padding-left:5pt;border-left:.7pt solid #5E6655;
+  font:400 6.6pt/1.22 var(--f-cond);color:#333;max-width:150pt;position:relative;top:-.6pt}
+.lp-cnota b{display:block;font-weight:700;color:#000}
+.lp-tagv{display:inline-block;margin-left:4pt;padding:.28em .36em .2em;border:.7pt solid #676B55;
+  border-radius:1.6pt;font:700 7pt/1 var(--f-cond);letter-spacing:.04em;color:#676B55;
+  vertical-align:middle;position:relative;top:-2.4pt}
+.lp-tagv i{font-style:normal}
+.lp-foto{position:relative}
+.lp-textura{position:absolute;right:2.5pt;bottom:3.5pt;width:24pt;height:24pt}
+.lp-foto.lp-tx-circ{position:absolute;inset:0;width:24pt;height:24pt;border-radius:50%;
+  border:1pt solid #fff;box-shadow:0 .6pt 1.8pt rgba(0,0,0,.28);background:#ddd;overflow:hidden}
+.lp-tx-rot{position:absolute;right:13pt;bottom:28pt;white-space:nowrap;
+  font:700 4.6pt/1 var(--f-cond);color:#000;letter-spacing:.01em}
+.lp-tx-flecha{position:absolute;right:13pt;bottom:22.5pt;width:6pt;height:6pt}
+.ix-rot .n{white-space:pre-line}
+.lp-leyenda{font:400 9pt/1.25 var(--f-din);color:#000;text-align:right;white-space:pre-line;
+  margin-top:6pt;white-space:pre-line;outline:none;min-height:1em}
+.lp-leyenda:focus{background:rgba(103,107,85,.08);box-shadow:0 0 0 1.5pt rgba(103,107,85,.35)}
+.lp-mas{position:absolute;right:0;top:100%;margin-top:4pt;width:13pt;height:13pt;padding:0;
+  border:.8pt solid #9AA08C;border-radius:50%;background:#fff;color:#676B55;
+  font:400 11pt/1 var(--f-din);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;opacity:.55}
+.lp-mas:hover,.lp-bloque:hover .lp-mas{opacity:1}
+body.imprimiendo .lp-mas,body.revisando .lp-mas{display:none}
+@media print{.lp-mas{display:none !important}}
+
+/* Galería de fotos de contexto del Drive, en el panel de portadas. */
+.gal-drive{margin:6px 0 14px}
+.gal-drive input[type=search]{width:100%;box-sizing:border-box;margin-bottom:6px}
+.gal-cuenta{font-size:10px;color:#9AA08C;margin-bottom:6px}
+.gal-grilla{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:420px;overflow:auto}
+.gal-grilla a{display:block;cursor:pointer;border:1.5px solid transparent;border-radius:3px;
+  background:#3D4036;overflow:hidden}
+.gal-grilla a:hover{border-color:#C9D2AE}
+.gal-grilla a.propia{background:#4A4E3F}
+.gal-grilla img{width:100%;height:62px;object-fit:cover;display:block}
+.gal-grilla span{display:block;font-size:9px;line-height:1.2;color:#C9D2AE;padding:3px 4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* El texto del cartel se baja con un corrimiento y no con relleno: así el
+   aire queda igual arriba y abajo sin que el navegador redondee la línea
+   de base al píxel. La mayúscula de DIN deja más hueco abajo que arriba. */
+.lp-cartel i,.lp-etiqueta i{font-style:normal;display:inline-block;transform:translateY(var(--baja,.14em))}
+
+.lp-cartel{--baja:.24em}
+
+/* Galería de logos: fondo gris medio, para ver tanto los blancos como los negros. */
+.gal-grilla.logos a{background:#8B8F80}
+.gal-grilla.logos img{object-fit:contain;padding:6px;box-sizing:border-box;height:58px}
+
+/* Notas automáticas al pie (medidas, temperatura): mismo texto que la
+   leyenda, sin edición. Entre renglones de nota no hay aire extra. */
+.lp-leyenda + .lp-leyenda{margin-top:1pt}
+.lp-leyenda.auto{cursor:default}
+/* Nota del kit de emergencia (Pocket, Dyna): DIN Condensed, un punto menos. */
+.lp-leyenda.sutil{font-family:var(--f-cond);font-size:8pt}
+
+/* Lista · «+» entre hojas para agregar una hoja con imagen. Aparece al pasar
+   el mouse por el espacio entre dos hojas (o arriba de la primera). No es
+   parte del documento: no se imprime. */
+.lp-mas-hoja{height:28px;display:flex;align-items:center;justify-content:center;
+  margin:-6px auto;position:relative;z-index:5}
+.lp-mas-hoja button{width:26px;height:26px;border-radius:50%;border:1px solid #8B9174;
+  background:#F5F0E3;color:#5E6655;font:400 18px/1 var(--f-din);cursor:pointer;
+  opacity:0;transition:opacity .15s;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lp-mas-hoja:hover button{opacity:1}
+.hoja.lx{cursor:pointer}
+.hoja.lx-activa{outline:3px solid #C9D2AE;outline-offset:2px}
+.hx-editor{border-bottom:1px solid #4A4E40;padding-bottom:10px;margin-bottom:6px}
+body.imprimiendo .lp-mas-hoja,body.revisando .lp-mas-hoja,body.armando .lp-mas-hoja{display:none}
+@media print{.lp-mas-hoja{display:none !important}}
+
+/* nov 2026 · botones entre versiones, pie de índice y portadas */
+.lp-enlace{font-size:8.5pt}
+.lp-ir{display:inline-block;padding:.6pt 5pt .9pt;margin:0 1pt;border-radius:6pt;background:#676B55;
+  color:#fff;text-decoration:none;font:400 7.5pt/1.2 var(--f-cond);letter-spacing:.06em;
+  text-transform:uppercase;vertical-align:.5pt}
+.lp-pie-nota{position:absolute;left:44.1pt;right:44.1pt;text-align:center;
+  font:400 8pt/1 var(--f-cond);color:var(--ink);pointer-events:none}
+.hoja.ix .lp-pie,.hoja.portada .lp-pie{z-index:3}
+.hoja.portada .lp-pie{color:inherit}
+
+/* ══ Dic 2026 · ajustes de la exportación N°18 ══════════════════════ */
+/* 1 · El cartel queda en la línea del título: la nota de al lado es la que
+   cede lugar (se angosta y parte en más renglones), no el nombre. */
+.lp-cab .lp-nombre{flex:0 1 auto}
+.lp-cab .lp-nombre.fijo{flex-shrink:0}
+.lp-cnota{flex:0 60 auto;min-width:0}
+/* 8 · Carteles: caja y letra en un SVG. Alto fijo; el ancho lo da el texto
+   oculto más el margen. La mayúscula de DIN mide 0,71 em sobre la base y
+   0,03 debajo: su centro está 0,34 em sobre la línea de base. El espaciado
+   entre letras deja aire después de la última: se corre la mitad. */
+.lp-tsvg{position:relative;display:inline-block;box-sizing:border-box;
+  background:none !important;border-color:transparent !important;line-height:1}
+.lp-tsvg>i{visibility:hidden;font-style:normal;display:block;line-height:1}
+.lp-tsvg>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;
+  pointer-events:none}
+.lp-tsvg text{text-anchor:middle;dominant-baseline:alphabetic;fill:currentColor;
+  font:inherit;letter-spacing:inherit}
+.lp-cartel.lp-tsvg{height:1.56em;padding:.28em calc(.38em - .06em) 0 .38em}
+.lp-cartel.lp-tsvg text,.lp-etiqueta.lp-tsvg text{transform:translate(.03em,.34em)}
+.lp-cartel.lp-nuevo rect{fill:#676B55;rx:1.6pt;ry:1.6pt}
+.lp-cartel.lp-stock rect{fill:#333333;rx:1.6pt;ry:1.6pt}
+.lp-etiqueta.lp-tsvg{height:1.56em;padding:.28em calc(.33em - .06em) 0 .33em}
+.lp-etiqueta rect{fill:#676B55;rx:1.2pt;ry:1.2pt}
+.lp-tagv.lp-tsvg{height:1.56em;padding:.28em calc(.42em - .04em) 0 .42em;color:#676B55}
+.lp-tagv.lp-tsvg text{transform:translate(.02em,.34em)}
+.lp-tagv rect{fill:none;stroke:#676B55;stroke-width:.7pt;rx:1.6pt;ry:1.6pt;
+  x:.35pt;y:.35pt;width:calc(100% - .7pt);height:calc(100% - .7pt)}
+/* 6 · APTO EXTERIOR · IP65: mismo cuerpo y alto que el cartel NUEVO de al lado. */
+.lp-tagx.lp-tsvg{font:700 8pt/1 var(--f-din);letter-spacing:.06em;margin-left:4pt;
+  vertical-align:middle;position:relative;top:-2.4pt}
+.lp-tagx.lp-tsvg text{transform:translate(.03em,.34em)}
+.lp-bloque.acc .lp-tagx.lp-tsvg{font-size:5.6pt;margin-left:3pt;top:-1.6pt}
+/* Carteles que no entran junto al nombre: renglón propio, antes de la franja
+   de medidas, material y control. */
+.lp-carteles{display:flex;align-items:center;gap:4pt;margin-top:5pt}
+.lp-carteles .lp-tsvg{margin-left:0;top:0}
+.lp-bloque.acc .lp-carteles{margin-top:4pt;gap:3pt}
+
+/* ══ avisos, carga y conexión con la plataforma ══ */
+#modal{position:fixed;inset:0;background:rgba(20,22,16,.55);display:none;align-items:center;justify-content:center;z-index:9999;font:13px/1.45 'DIN','Segoe UI',Arial,sans-serif}
+#modal.on{display:flex}
+#modal .nb-caja{background:#fff;color:#222;border-radius:6px;max-width:720px;width:calc(100% - 40px);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#modal .nb-cuerpo{padding:18px 22px;overflow:auto}
+#modal h3{margin:0 0 8px;font:500 18px/1.2 'DINc','Arial Narrow',Arial,sans-serif;color:#5E6655;letter-spacing:.02em}
+#modal .nb-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 22px;border-top:1px solid #e3e3dc}
+#modal .nb-btn{border:1px solid #9AA08C;background:#fff;color:#5E6655;border-radius:3px;padding:8px 14px;font:500 13px 'DINc','Arial Narrow',Arial,sans-serif;cursor:pointer}
+#modal .nb-btn.pri{background:#676B55;color:#fff;border-color:#676B55}
+#modal .nb-pre{white-space:pre-wrap;font:12px/1.4 'DIN',Arial,sans-serif;background:#f4f4ef;padding:10px;border-radius:4px;margin:6px 0;max-height:260px;overflow:auto}
+#modal .nb-res{padding-left:18px;margin:8px 0}
+#modal .nb-nota{color:#6d7062;font-size:12px}
+#modal details{margin:8px 0}#modal summary{cursor:pointer;color:#5E6655;font-weight:600}
+#modal .nb-tabla{max-height:260px;overflow:auto;margin-top:6px}
+#modal table{border-collapse:collapse;width:100%;font-size:12px}#modal td,#modal th{border-bottom:1px solid #ecece6;padding:3px 6px;text-align:left;vertical-align:top}
+#flash{position:fixed;right:16px;bottom:16px;background:#3D4036;color:#fff;padding:9px 14px;border-radius:4px;font:13px 'DIN',Arial,sans-serif;opacity:0;transform:translateY(8px);transition:.25s;z-index:9998;pointer-events:none}
+#flash.on{opacity:1;transform:none}#flash.warn{background:#8a5a1c}
+#modal .nb-freno{background:#FBEFE3;border-left:3px solid #8a5a1c;padding:8px 10px;margin:8px 0}
+.estado-equipo{font:400 11.5px/1.3 var(--f-cond);color:#C9D2AE}
+.estado-equipo.falta{color:#F2D08A}
+.m-lista{margin:44px 0 40px}
+.m-btn{text-align:center;text-decoration:none}
+.m-mas summary{cursor:pointer;text-align:center;font:400 13px/1 var(--f-cond);letter-spacing:.12em;
+  text-transform:uppercase;color:#DCDFD0;padding:8px}
+.m-mas>*{margin-bottom:8px}
+#gh-estado a{color:inherit}
+#sello{position:fixed;left:10px;bottom:8px;color:#D3D7C4;font:400 10.5px var(--f-cond);
+  letter-spacing:.08em;pointer-events:none}
+body:not([data-vista="menu"]) #sello{display:none}
+[hidden]{display:none!important}
+#carga{position:fixed;inset:0;z-index:9000;background:var(--olive);color:#fff;display:flex;
+  align-items:center;justify-content:center;text-align:center;font:400 15px/1.5 var(--f-din)}
+#carga div{max-width:420px;padding:24px;display:flex;flex-direction:column;gap:14px}
+#carga h2{font:400 32px/1 var(--f-cond);text-transform:uppercase}
+@media print{#modal,#flash,#carga,#sello{display:none!important}}

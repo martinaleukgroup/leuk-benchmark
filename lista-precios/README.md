@@ -16,7 +16,7 @@ es solo la lista. El catálogo va a tener su propio proyecto («Catálogo Leuk -
 | Datos técnicos y fotos | `datos/tecnico.json` | GitHub, solo, lun–vie 7:42 (o a mano desde el menú) |
 | Familias, orden, dibujos y carpetas de Drive | `datos/catalogo.json` | A mano, por commit |
 | Precios, estados y reemplazos | Supabase, bucket `datos`, `lista-precios/comercial.json` | Actualizar datos → Precios |
-| Potencia y driver del Maestro | Supabase, `lista-precios/maestro.json` | Actualizar datos → Maestro en Excel |
+| Potencia y driver del Maestro | Supabase, `lista-precios/maestro.json` | Actualizar datos → desde el Maestro (n8n), o con el Excel |
 | Plantilla: textos, fotos elegidas, encuadres, orden | Supabase, `lista-precios/plantilla.json` | Guardar para el equipo |
 | Versiones anteriores de precios y plantilla | Supabase, `lista-precios/historial/` | Se guardan solas |
 
@@ -52,11 +52,27 @@ Si la foto de producto de un SKU se borró, se sigue usando la anterior y aparec
 El botón usa la función `fichas-github` de Supabase (versión 3 o más). Al cambiar
 `plataforma/supabase/functions/fichas-github/index.ts` hay que volver a desplegarla a mano.
 
+## n8n
+
+Flujo **«Hub de marketing · Lista de precios → Drive y Maestro»**, en el proyecto HUB de Marketing. Lo
+llama el generador y hace dos cosas:
+
+- **Maestro:** devuelve potencia, marca de driver y material por SKU. El generador muestra qué cambia
+  antes de guardarlo.
+- **PDF:** «Subir el PDF a Drive» optimiza el PDF exportado y reemplaza el publicado, con el mismo link.
+  Queda en la hoja *Log Subida Drive* del Hub. No sube si el PDF no es de la misma lista (N18), pesa
+  menos de 3 MB o más de 15,5 MB, tiene menos de 100 páginas, o alguien cambió el publicado mientras tanto.
+
+El permiso sale de la sesión del usuario: n8n le pregunta el rol a Supabase, igual que en las fichas. No
+hay claves en el código. **Cuando salga la lista N19**, cambiar el id del archivo en los nodos «Leer el
+PDF publicado» y «Reemplazar el PDF».
+
 ## Primera vez
 
 1. Desplegar la función `fichas-github` actualizada en Supabase.
 2. Entrar a Lista de precios con rol coordinación, líder o admin y subir el **archivo de inicio**
    (privado, no está en el repo). Se hace una sola vez.
+3. Publicar en n8n el flujo «Lista de precios → Drive y Maestro».
 
 ## Un producto nuevo
 

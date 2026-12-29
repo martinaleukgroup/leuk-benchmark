@@ -24,6 +24,7 @@
 'use strict';
 
 const CARPETA = 'lista-precios/';
+const N8N_LISTA = 'https://martinaleukgroup.app.n8n.cloud/webhook/leuk-lista-precios';
 const GUIONES = ['iconos', 'plantilla', 'paginas', 'indice', 'lista', 'fotos', 'app'];
 const V = (document.currentScript.src.match(/\?v=(\d+)/) || ['', '0'])[1];
 const ROLES = ['admin', 'lider', 'coordinacion'];      // los mismos que la política del bucket
@@ -480,6 +481,24 @@ async function maestroDeExcel(file) {
       ['pot', 'marca', 'mat'].forEach(k => { const v = x.col[k] < 0 ? '' : String(r[x.col[k]]).trim(); if (!sinDato(v)) o[k] = v; });
       if (Object.keys(o).length) skus[sku] = o;
     });
+    await aplicarMaestro(skus);
+  } catch (e) { alert('No se pudo leer el Maestro: ' + e.message); }
+}
+async function maestroDeN8n() {
+  flash('Leyendo el Maestro…');
+  try {
+    const d = await fnN8n({ accion: 'maestro' });
+    const skus = {};
+    Object.keys(d.skus).forEach(s => {
+      const o = {};
+      Object.keys(d.skus[s]).forEach(k => { if (!sinDato(d.skus[s][k])) o[k] = d.skus[s][k]; });
+      if (Object.keys(o).length) skus[s] = o;
+    });
+    await aplicarMaestro(skus);
+  } catch (e) { alert('No se pudo leer el Maestro: ' + e.message); }
+}
+/* Muestra qué cambia y, si se acepta, lo guarda para el equipo. */
+async function aplicarMaestro(skus) {
     const total = Object.keys(skus).length, nuevo = { actualizado: new Date().toISOString(), por: SES().nombre() || '', completo: true, skus };
     const previo = MAESTRO, antes = window.CATALOGO.hubSku, enHub = new Set(Object.keys(TECNICO.coleccion || {}));
     MAESTRO = nuevo;
@@ -497,7 +516,56 @@ async function maestroDeExcel(file) {
     if (!si) return;
     await guardarPrivado('maestro.json', nuevo);
     recargar();
-  } catch (e) { alert('No se pudo leer el Maestro: ' + e.message); }
+}
+
+/* ── n8n: Maestro y PDF publicado en Drive ──────────────────────────── */
+// Va la sesión del usuario: n8n le pregunta a Supabase qué rol tiene. No hay claves en el código.
+async function fnN8n(datos, pdf) {
+  await leerPrivado('maestro.json');                     // de paso, renueva la sesión si está por vencer
+  const f = new FormData();
+  Object.entries(Object.assign({ sesion: SES().token() }, datos)).forEach(([k, v]) => f.append(k, v));
+  if (pdf) f.append('pdf', pdf, 'lista.pdf');
+  let r;
+  try { r = await fetch(N8N_LISTA, { method: 'POST', body: f }); }
+  catch (e) { throw new Error('n8n no respondió. Puede que el flujo «Lista de precios → Drive y Maestro» no esté activado.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) throw new Error(d.error || (r.status === 404 ? 'el flujo de n8n no está activado' : 'n8n respondió ' + r.status));
+  return d;
+}
+/* Reemplaza el PDF publicado, con el mismo link. Antes lo optimiza, para que
+   los links del índice anden en Drive. */
+async function subirPdf(file) {
+  const nota = $('.m-pie > .m-nota:last-child');
+  try {
+    nota.textContent = 'Preparando «' + file.name + '»…';
+    const { salida, paginas } = await optimizar(file);
+    const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    const lista = String(COMERCIAL.lista || '').replace(/\D/g, '');
+    const { actual } = await fnN8n({ accion: 'revisar', lista });
+    nota.textContent = '';
+    const si = await dialogo('<h3>Reemplazar el PDF publicado</h3>'
+      + (sinGuardar ? '<div class="nb-freno">⚠ Tenés cambios sin guardar para el equipo.</div>' : '')
+      + tablaHTML(['', 'Publicado', 'El tuyo'], [
+        ['Archivo', actual.nombre, file.name],
+        ['Fecha', fechaLinda(actual.modificado), fechaLinda(file.lastModified)],
+        ['Peso', mb(actual.mb * 1048576), mb(salida.length)], ['Páginas', '', paginas]])
+      + '<p>Los clientes ven el nuevo apenas termina, con el mismo link. El anterior queda en el historial de versiones de Drive.</p>',
+      [{ txt: 'Cancelar', valor: false }, { txt: 'Reemplazar en Drive', valor: true }]);
+    if (!si) return;
+    nota.textContent = 'Subiendo a Drive…';
+    const d = await fnN8n({ accion: 'subir', lista, bytes: salida.length, paginas, visto: actual.modificado },
+      new Blob([salida], { type: 'application/pdf' }));
+    nota.textContent = 'PDF actualizado en Drive.';
+    await dialogo('<h3>PDF actualizado en Drive</h3><p>Es el mismo link de siempre: <a href="' + esc(d.link)
+      + '" target="_blank" rel="noopener">abrir el PDF</a>.</p>');
+  } catch (e) { nota.textContent = ''; alert('No se subió el PDF: ' + e.message); }
+}
+async function optimizar(file) {
+  if (!window.PDFLib) await cargarGuion('vendor/pdf-lib.min.js');
+  if (!window.optimizarPDF) await cargarGuion(`js/optimizar-pdf.js?v=${V}`);
+  const { salida, cambiados } = await window.optimizarPDF(new Uint8Array(await file.arrayBuffer()));
+  const paginas = (await window.PDFLib.PDFDocument.load(salida)).getPageCount();
+  return { salida, cambiados, paginas };
 }
 
 /* ── HUB y fotos: corrida de GitHub ─────────────────────────────────── */
@@ -617,13 +685,13 @@ async function arrancar() {
   });
   archivo('#act-excel', preciosDeExcel);
   archivo('#act-maestro', maestroDeExcel);
+  $('#act-n8n').addEventListener('click', maestroDeN8n);
+  archivo('#sub-pdf', subirPdf);
   archivo('#opt-pdf', async f => {
     const nota = $('.m-pie > .m-nota:last-child');
     try {
       nota.textContent = 'Optimizando «' + f.name + '»…';
-      if (!window.PDFLib) await cargarGuion('vendor/pdf-lib.min.js');
-      if (!window.optimizarPDF) await cargarGuion(`js/optimizar-pdf.js?v=${V}`);
-      const { salida, cambiados } = await window.optimizarPDF(new Uint8Array(await f.arrayBuffer()));
+      const { salida, cambiados } = await optimizar(f);
       descargar(f.name.replace(/\.pdf$/i, '') + ' (Drive).pdf', new Blob([salida], { type: 'application/pdf' }));
       nota.textContent = 'Listo: ' + cambiados + ' links internos convertidos.';
     } catch (e) { nota.textContent = 'No se pudo optimizar el PDF: ' + e.message; }

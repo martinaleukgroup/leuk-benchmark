@@ -2798,7 +2798,7 @@
       "Los <b>datos técnicos y las fotos</b> se actualizan solos de lunes a viernes a la mañana, desde el Hub y el Drive. Para no esperar: <b>Actualizar datos → HUB y fotos</b>.",
       "Los <b>precios y estados</b> los actualizás vos desde el mismo menú: te muestra qué cambia antes de aplicarlo.",
       "Tus cambios quedan como borrador en tu navegador. Con <b>Guardar para el equipo</b> los ven todos (Admin, Líder y Coordinación).",
-      "Con <b>Exportar PDF</b> armás el archivo; después, <b>Optimizar PDF</b> lo deja liviano para mandar."] },
+      "Con <b>Exportar PDF</b> armás el archivo; después, <b>Subir el PDF a Drive</b> reemplaza el publicado con el mismo link."] },
     { t: "Eventos", ic: "confirmation_number", pages: ["eventos"], pasos: [
       "Tocá <b>Marcar llegada</b> en cada persona cuando llega: se comparte en vivo con quien tenga la app abierta.",
       "Si viene alguien sin inscripción, usá <b>Agregar asistente</b> (nombre, apellido, mail y celular). Con <b>Descargar Excel</b> bajás el listado completo.",

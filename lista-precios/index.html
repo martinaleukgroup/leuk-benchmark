@@ -45,6 +45,7 @@
         <button class="m-btn claro" id="act-sheet">Precios · desde la planilla de Google</button>
         <label class="m-btn claro">Precios y estados · desde Excel (Base MKT)
           <input type="file" id="act-excel" accept=".xlsx,.xls,.csv" hidden></label>
+        <button class="m-btn claro" id="act-n8n">Potencia y driver · desde el Maestro</button>
         <label class="m-btn claro">Potencia y driver · Maestro en Excel
           <input type="file" id="act-maestro" accept=".xlsx,.xls,.csv" hidden></label>
       </details>
@@ -56,6 +57,8 @@
           <input type="file" class="plantilla" accept="application/json,.json" hidden></label>
         <label class="m-btn claro" title="Elegí el PDF que exportaste: se descarga una copia cuyos links del índice también funcionan en Google Drive">Optimizar PDF para Drive (.pdf)
           <input type="file" id="opt-pdf" accept="application/pdf,.pdf" hidden></label>
+        <label class="m-btn claro" data-rol hidden title="Reemplaza el PDF de la carpeta de clientes, con el mismo link">Subir el PDF a Drive (.pdf)
+          <input type="file" id="sub-pdf" accept="application/pdf,.pdf" hidden></label>
         <label class="m-check"><input type="checkbox" data-accion="huecos">
           Marcar los huecos de fotos y dibujos (para pruebas)</label>
       </details>

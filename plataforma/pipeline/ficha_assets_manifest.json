@@ -1432,12 +1432,13 @@
   "7514-7515-manual.pdf": "1u3cA1ERWLra0eP4hDA2mVaDttgAEP_Nq",
   "7516-7517-manual.pdf": "1N_arJfDvjYG2gckHbrIdAAq_aUwXlgO1",
   "7518-manual.pdf": "1kdnTpmENPkOw3Tm3n7han4jRssUWsmnc",
+  "7563-manual.pdf": "1rO_oSQ-yAa4epbItm6cBXPhIwKo18n6J",
   "7601-7602-manual.pdf": "1WgAeYGSfz60QbTdkWDSqSYyizzuMC-or",
   "7603-7604-manual.pdf": "13m5CLMB2AsA5liEvJZe-OaUST3kKexxf",
   "7701-manual.pdf": "1ns3QnmqaR3aLgOc5Fb4ZkC1ZcJgZd-hN",
-  "control remoto tuya - smart life-manual.pdf": "1rO_oSQ-yAa4epbItm6cBXPhIwKo18n6J",
   "forte 7w-12w-18w-manualv2.pdf": "17uNnO_G87WmGGbaYkLV-hxN-qQ2SwaKF",
   "manual de instalación chill.pdf": "1n4B5xJHJI0g1M0gvZStVpk_4d0pmvHJe",
+  "manual de instalación terra track.pdf": "1_JCjXN5PNJQDQcPKKzfVXojEQqMmMLWE",
   "manual polar cabezales.pdf": "1Kpsh26d0EkeEjK5WfDWv7SH7irAXJ1fy",
   "manual terra.pdf": "1Sx44itqw1TY3hLNQGD-M_ko1W6-wOtKe",
   "polar track manual.pdf": "1vHIQz8DWtC-6pjoNDKWXp1c6yRFYE5tG"
@@ -4307,6 +4308,10 @@
    "id": "1kdnTpmENPkOw3Tm3n7han4jRssUWsmnc"
   },
   {
+   "name": "7563-manual.pdf",
+   "id": "1rO_oSQ-yAa4epbItm6cBXPhIwKo18n6J"
+  },
+  {
    "name": "7601-7602-manual.pdf",
    "id": "1WgAeYGSfz60QbTdkWDSqSYyizzuMC-or"
   },
@@ -4319,16 +4324,16 @@
    "id": "1ns3QnmqaR3aLgOc5Fb4ZkC1ZcJgZd-hN"
   },
   {
-   "name": "control remoto tuya - smart life-manual.pdf",
-   "id": "1rO_oSQ-yAa4epbItm6cBXPhIwKo18n6J"
-  },
-  {
    "name": "forte 7w-12w-18w-manualv2.pdf",
    "id": "17uNnO_G87WmGGbaYkLV-hxN-qQ2SwaKF"
   },
   {
    "name": "manual de instalación chill.pdf",
    "id": "1n4B5xJHJI0g1M0gvZStVpk_4d0pmvHJe"
+  },
+  {
+   "name": "manual de instalación terra track.pdf",
+   "id": "1_JCjXN5PNJQDQcPKKzfVXojEQqMmMLWE"
   },
   {
    "name": "manual polar cabezales.pdf",

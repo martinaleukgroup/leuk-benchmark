@@ -2332,6 +2332,18 @@
    }
   },
   "TERRA LED": {
+   "actualizada": "2026-12-29",
+   "cambios": [
+    "Variantes",
+    "Nombre",
+    "Dimensión producto",
+    "Potencia",
+    "Potencia real",
+    "Flujo lumínico",
+    "Eficacia lumínica",
+    "SKU 3 m",
+    "SKU 2 m"
+   ],
    "creada": "2026-12-23",
    "drive": {
     "destino": "Exterior / Rieles / Accesorios / TERRA LED / Ficha Técnica (nueva)",

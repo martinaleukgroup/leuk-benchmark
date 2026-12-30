@@ -532,9 +532,10 @@
    }
   },
   "DROP": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-30",
    "cambios": [
-    "Otros datos"
+    "Color producto",
+    "Colores"
    ],
    "creada": "2026-11-02",
    "drive": {
@@ -862,9 +863,9 @@
    }
   },
   "KOLDO": {
-   "actualizada": "2026-12-10",
+   "actualizada": "2026-12-30",
    "cambios": [
-    "Otros datos"
+    "Índice de reproducción cromatica"
    ],
    "drive": {
     "destino": "Exterior / De Pared / Embutidos / KOLDO / Ficha Técnica",
@@ -1661,12 +1662,9 @@
    }
   },
   "POCKET III 2CCT": {
-   "actualizada": "2026-12-16",
+   "actualizada": "2026-12-30",
    "cambios": [
-    "Dibujo técnico",
-    "Curvas fotométricas",
-    "LDT",
-    "CAD"
+    "Factor de potencia"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1691,11 +1689,9 @@
    }
   },
   "POCKET IV 2CCT": {
-   "actualizada": "2026-12-16",
+   "actualizada": "2026-12-30",
    "cambios": [
-    "Curvas fotométricas",
-    "LDT",
-    "CAD"
+    "Factor de potencia"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1732,9 +1728,9 @@
    }
   },
   "POCKET VI 2CCT": {
-   "actualizada": "2026-12-15",
+   "actualizada": "2026-12-30",
    "cambios": [
-    "Otros datos"
+    "Factor de potencia"
    ],
    "creada": "2026-12-02",
    "drive": {
@@ -1769,9 +1765,9 @@
    }
   },
   "POCKET XII 2CCT": {
-   "actualizada": "2026-12-15",
+   "actualizada": "2026-12-30",
    "cambios": [
-    "Otros datos"
+    "Factor de potencia"
    ],
    "creada": "2026-12-02",
    "drive": {

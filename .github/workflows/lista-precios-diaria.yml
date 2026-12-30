@@ -1,0 +1,65 @@
+name: Lista de precios · actualización diaria
+
+# Rehace los datos técnicos y las fotos del Generador de Lista de Precios (lista-precios/)
+# leyendo el Hub de marketing y la carpeta de fotos del Drive. Imita a fichas-diarias.yml.
+# No toca precios ni estados: son privados y se actualizan desde el generador.
+#
+# Pausarla sin tocar este archivo: variable del repo LISTA_MODO = prueba.
+# A mano: desde el generador (Actualizar datos → HUB y fotos) o Actions → Run workflow.
+
+on:
+  schedule:
+    # lun–vie 7:42 Buenos Aires (10:42 UTC): después de las fichas (7:12), para no publicar a la vez
+    - cron: "42 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prueba = no publica · real = publica en la plataforma"
+        type: choice
+        options: [prueba, real]
+        default: prueba
+      permitir_caida:
+        description: "Aceptar que desaparezcan más de 5% de los SKU o datos del Hub. Revisá antes el Hub"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: lista-precios-diaria
+  cancel-in-progress: false
+
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automatizacion/ci/requirements.txt
+
+      - name: Dependencias
+        run: pip install -r automatizacion/ci/requirements.txt
+
+      - name: Actualizar lista
+        env:
+          MODO: ${{ github.event_name == 'workflow_dispatch' && inputs.modo || vars.LISTA_MODO || 'real' }}
+          PERMITIR_CAIDA: ${{ inputs.permitir_caida && 'true' || 'false' }}
+          SALIDA: ${{ runner.temp }}/salida
+          GH_TOKEN: ${{ github.token }}
+        run: bash automatizacion/ci/actualizar_lista_ci.sh
+
+      - name: Guardar log e informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lista-${{ github.run_number }}
+          path: ${{ runner.temp }}/salida
+          retention-days: 7
+          if-no-files-found: ignore

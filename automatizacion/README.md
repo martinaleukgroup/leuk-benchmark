@@ -1,5 +1,8 @@
 # Actualización automática de fichas
 
+> La **Lista de precios** tiene su propia actualización diaria, con el mismo esquema: ver
+> [`lista-precios/README.md`](../lista-precios/README.md).
+
 > **Desde el 02/11/2026 corre en GitHub Actions, no en la Mac.**
 > Workflow: **"Fichas técnicas · actualización diaria"** (`.github/workflows/fichas-diarias.yml`),
 > lun–vie **7:12** (Buenos Aires), aunque la Mac esté apagada. Scripts en `automatizacion/ci/`.

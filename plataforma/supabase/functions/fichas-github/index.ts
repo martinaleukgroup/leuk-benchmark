@@ -21,6 +21,11 @@
 //        -> { ok, version, corrida: { estado, resultado, inicio, fin, url, origen, modo?, resumen? } | null }
 //        `resumen` sale de la anotación "Resumen fichas" que deja el script al terminar.
 //
+// Lista de precios (29/12/2026): "correr" y "estado" aceptan flujo: "lista", que usa el workflow
+// lista-precios-diaria.yml en vez del de fichas. Sin "flujo" todo sigue igual.
+//   { accion: "correr", flujo: "lista", modo }   ·   { accion: "estado", flujo: "lista" }
+//        -> además devuelven flujo: "lista"
+//
 // Deploy: Supabase → Edge Functions → Deploy a new function (nombre: fichas-github),
 //         pegar este archivo y DESACTIVAR "Verify JWT" (la función valida sola).
 // Secreto necesario: GITHUB_TOKEN (Settings → Edge Functions → Secrets): token
@@ -36,7 +41,10 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const REPO = "martinaleukgroup/leuk-benchmark";
-const WORKFLOW = "fichas-diarias.yml";
+const FLUJOS = {
+  fichas: { workflow: "fichas-diarias.yml", resumen: "Resumen fichas" },
+  lista: { workflow: "lista-precios-diaria.yml", resumen: "Resumen lista" },
+};
 const ROLES = ["admin", "lider", "coordinacion"];
 const N8N_FICHAS_WEB = "https://martinaleukgroup.app.n8n.cloud/webhook/leuk-fichas-web";
 
@@ -66,6 +74,8 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* vacío */ }
   const accion = String(body.accion || "");
+  const flujo = body.flujo === "lista" ? "lista" : "fichas";
+  const WORKFLOW = FLUJOS[flujo].workflow;
 
   // ---- Fichas → web: dispara el Proceso 7 de n8n (sube los PDF del Hub a WordPress) ----
   // { accion: "web", modo: "prueba" | "real", skus?: "4169, 4177" } -> { ok, mensaje }
@@ -121,6 +131,11 @@ Deno.serve(async (req) => {
         if (fotos.length > 6000) return json({ error: "Demasiadas fotos en un solo pedido." }, 400);
         if (fotos === "{}") fotos = "";
       }
+      const inputs = flujo === "lista" ? { modo } : {
+        modo, solo, max_pdfs: todas ? "400" : "30", subir_drive: String(subir_drive),
+        subir_web: String(subir_web), todas: String(todas),
+        ...(fotos ? { fotos } : {}),
+      };
       const u = await ultima();
       if (u && (u.status === "queued" || u.status === "in_progress")) {
         return json({ error: "Ya hay una corrida en curso. Esperá a que termine.", url: u.html_url }, 409);
@@ -128,23 +143,19 @@ Deno.serve(async (req) => {
       const r = await gh(`/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ref: "main", inputs: {
-          modo, solo, max_pdfs: todas ? "400" : "30", subir_drive: String(subir_drive),
-          subir_web: String(subir_web), todas: String(todas),
-          ...(fotos ? { fotos } : {}),
-        } }),
+        body: JSON.stringify({ ref: "main", inputs }),
       });
       if (r.status !== 204) {
         const t = await r.text();
         return json({ error: `GitHub no aceptó el pedido (${r.status})`, detalle: t.slice(0, 300) }, 502);
       }
-      return json({ ok: true });
+      return json({ ok: true, flujo });
     }
 
     if (accion === "estado") {
       const u = await ultima();
-      // version: la plataforma la mira antes de mandar fotos (2 = acepta "fotos", 11/12/2026)
-      if (!u) return json({ ok: true, version: 2, corrida: null });
+      // version: la plataforma la mira antes de mandar fotos (2 = acepta "fotos", 11/12/2026; 3 = acepta "flujo")
+      if (!u) return json({ ok: true, version: 3, flujo, corrida: null });
       const corrida: Record<string, unknown> = {
         estado: u.status, resultado: u.conclusion, inicio: u.run_started_at || u.created_at,
         fin: u.status === "completed" ? u.updated_at : null, url: u.html_url,
@@ -161,13 +172,13 @@ Deno.serve(async (req) => {
             if (!a.ok) a = await gh(`/repos/${REPO}/check-runs/${job.id}/annotations`, {}, false);
             if (a.ok) {
               const notas = await a.json();
-              const n = (notas || []).find((x: { title?: string }) => (x.title || "").startsWith("Resumen fichas"));
+              const n = (notas || []).find((x: { title?: string }) => (x.title || "").startsWith(FLUJOS[flujo].resumen));
               if (n) corrida.resumen = n.message;
             }
           }
         } catch { /* sin resumen: la plataforma muestra el link */ }
       }
-      return json({ ok: true, version: 2, corrida });
+      return json({ ok: true, version: 3, flujo, corrida });
     }
 
     return json({ error: "Acción desconocida" }, 400);

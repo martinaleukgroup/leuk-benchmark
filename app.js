@@ -2555,7 +2555,7 @@
   });
 
   /* ===================== NAV ===================== */
-  const PAGES = ["inicio", "comparaciones", "resultados", "decisiones", "integraciones", "manual", "fichas", "firmas", "stock", "reingresos", "liquidacion", "eventos", "contenidos", "contenidos-ig", "contenidos-mail", "tareas", "materiales", "acciones", "eventos-clientes", "pauta", "usuarios", "kpis"];
+  const PAGES = ["inicio", "comparaciones", "resultados", "decisiones", "integraciones", "manual", "fichas", "firmas", "stock", "reingresos", "liquidacion", "lista-precios", "eventos", "contenidos", "contenidos-ig", "contenidos-mail", "tareas", "materiales", "acciones", "eventos-clientes", "pauta", "usuarios", "kpis"];
   // Navegación en 2 niveles: MÓDULO (Inicio · Benchmark · Diseño) → páginas del módulo.
   // Sumar una página a Diseño = agregar una línea acá, nada más.
   const MODULOS = {
@@ -2573,7 +2573,8 @@
               { p: "firmas", t: "Firmas de mail" },
               { p: "stock", t: "Stock diario" },
               { p: "reingresos", t: "Reingresos" },
-              { p: "liquidacion", t: "Liquidación" }],
+              { p: "liquidacion", t: "Liquidación" },
+              { p: "lista-precios", t: "Lista de precios" }],
     },
     eventos: {
       label: "Eventos",
@@ -2634,6 +2635,7 @@
     stock:           { t: "Stock diario",         ic: "inventory_2" },
     reingresos:      { t: "Reingresos",           ic: "assignment_return" },
     liquidacion:     { t: "Liquidación",          ic: "sell" },
+    "lista-precios": { t: "Lista de precios",     ic: "request_quote" },
     integraciones:   { t: "Nuevas integraciones", ic: "move_to_inbox" },
     manual:          { t: "Manual de carga",      ic: "menu_book" },
     usuarios:        { t: "Usuarios",             ic: "group" },
@@ -2654,7 +2656,7 @@
     { g: "Planificación",      items: ["tareas", "acciones", "eventos-clientes", "eventos", "materiales"] },
     { g: "Contenidos",         items: ["contenidos", "contenidos-ig", "contenidos-mail", "pauta"], badge: "contenidos" },
     { g: "Producto y precios", items: ["comparaciones", "resultados", "decisiones", "fichas"] },
-    { g: "Generadores",        items: ["firmas", "stock", "reingresos", "liquidacion"] },
+    { g: "Generadores",        items: ["firmas", "stock", "reingresos", "liquidacion", "lista-precios"] },
     { g: "Administración",     items: ["integraciones", "manual", "usuarios", "kpis", "@precios", "@costos", "@lista"], abajo: true },
   ];
   const GRUPO_DE = {};                              // página -> nombre del grupo (para la barra de página)
@@ -2791,6 +2793,12 @@
       "Las fotos del Drive ya vienen incluidas; podés sumar o reemplazar alguna con un PNG cuyo nombre empiece con el SKU.",
       "Elegí franja, logo, banner y pie. <b>Todo texto de la pieza se edita haciendo clic</b> sobre él.",
       "Descargás en <b>PDF o JPG</b> a 300 dpi."] },
+    { t: "Lista de precios", ic: "request_quote", pages: ["lista-precios"], pasos: [
+      "Abre con la última versión que <b>guardó el equipo</b>. Todo se edita sobre la hoja: textos, fotos, encuadres, portadas y orden.",
+      "Los <b>datos técnicos y las fotos</b> se actualizan solos de lunes a viernes a la mañana, desde el Hub y el Drive. Para no esperar: <b>Actualizar datos → HUB y fotos</b>.",
+      "Los <b>precios y estados</b> los actualizás vos desde el mismo menú: te muestra qué cambia antes de aplicarlo.",
+      "Tus cambios quedan como borrador en tu navegador. Con <b>Guardar para el equipo</b> los ven todos (Admin, Líder y Coordinación).",
+      "Con <b>Exportar PDF</b> armás el archivo; después, <b>Subir el PDF a Drive</b> reemplaza el publicado con el mismo link."] },
     { t: "Eventos", ic: "confirmation_number", pages: ["eventos"], pasos: [
       "Tocá <b>Marcar llegada</b> en cada persona cuando llega: se comparte en vivo con quien tenga la app abierta.",
       "Si viene alguien sin inscripción, usá <b>Agregar asistente</b> (nombre, apellido, mail y celular). Con <b>Descargar Excel</b> bajás el listado completo.",
@@ -2935,6 +2943,8 @@
     if (page === "reingresos") { const f = $("#reingresosFrame"); if (f && !f.src) f.src = "reingresos.html?v=4"; }
     // Liquidación: app autocontenida embebida (trae fuentes y fotos adentro: pesa ~13 MB).
     if (page === "liquidacion") { const f = $("#liquidacionFrame"); if (f && !f.src) f.src = "liquidacion.html?v=2"; }
+    // Lista de precios: generador con carpeta propia (lista-precios/README.md).
+    if (page === "lista-precios") { const f = $("#listaPreciosFrame"); if (f && !f.src) f.src = "lista-precios/index.html?v=1"; }
     // Eventos: app React autocontenida embebida (check-in + sorteo, estado compartido en Supabase).
     if (page === "eventos") { const f = $("#eventosFrame"); if (f && !f.src) f.src = "eventos.html?v=144"; }
     // Contenidos: un cronograma por canal (calendario + fichas + comentarios). Lo arma

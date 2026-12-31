@@ -1,0 +1,1066 @@
+
+/* =========================================================
+   VARIABLES
+   ========================================================= */
+:root {
+  --negro:    #111;
+  --gris-hd:  #d8d8d8;
+  --gris-sub: #f0f0f0;
+  --blanco:   #ffffff;
+  --borde:    #e8e8e8;
+  --txt:      #1a1a1a;
+  --sku:      #444;
+
+  --grid-cols: 5;
+  --card-gap:  14px;
+  --foto-h:    140px;
+
+  /* Tipografías — se sobreescriben al cargar fuentes custom */
+  --font-titulo:   'Roboto Condensed', sans-serif;
+  --font-nombre:   'Roboto Condensed', sans-serif;
+  --font-sku:      'Roboto Condensed', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Roboto', sans-serif; background: #333; }
+
+/* =========================================================
+   PANEL DE CONTROL
+   ========================================================= */
+.panel {
+  position: sticky; top: 0; z-index: 100;
+  background: #1a1a1a;
+  padding: 12px 24px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  border-bottom: 2px solid #333;
+}
+.panel-logo {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 1.4rem; font-weight: 800;
+  letter-spacing: 3px; color: #fff;
+  flex-shrink: 0;
+}
+.panel-logo em { color: #c8a84c; font-style: normal; }
+.panel-stat { font-size: 0.7rem; color: #777; letter-spacing: 0.5px; flex: 1; min-width: 140px; }
+.panel-stat strong { color: #c8a84c; }
+
+.opt-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.chk-lbl {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.65rem; color: #999; letter-spacing: 1px;
+  text-transform: uppercase; cursor: pointer; user-select: none;
+}
+.chk-lbl input { accent-color: #c8a84c; }
+
+.drop-xlsx {
+  border: 1px dashed #444; border-radius: 4px;
+  padding: 6px 12px; cursor: pointer;
+  font-size: 0.65rem; color: #666; letter-spacing: 0.5px;
+  transition: all .2s;
+}
+.drop-xlsx:hover, .drop-xlsx.drag { border-color: #c8a84c; color: #c8a84c; }
+.drop-xlsx input { display: none; }
+
+.date-picker {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.7rem; color: #c8a84c; letter-spacing: 0.5px;
+  background: #1a1a1a;
+  border: 1px solid #333; border-radius: 4px;
+  padding: 5px 10px;
+}
+.date-picker input[type=date] {
+  background: transparent; border: none;
+  color: #fff; font-family: inherit; font-size: 0.75rem;
+  padding: 2px 0; cursor: pointer;
+  color-scheme: dark;
+}
+.date-picker input[type=date]:focus { outline: none; }
+
+.btn-pdf {
+  background: #c8a84c; color: #111; border: none;
+  padding: 8px 20px; border-radius: 4px;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+}
+.btn-pdf:hover { background: #e8c86c; transform: translateY(-1px); }
+.btn-pdf:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Botón JPG: idéntico en forma al PDF, distinto en color para diferenciarlos
+   de un vistazo (azul cobalto vs dorado). Misma altura, padding y tipografía. */
+.btn-jpg {
+  background: #4c7fc8; color: #fff; border: none;
+  padding: 8px 20px; border-radius: 4px;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+}
+.btn-jpg:hover { background: #6c9fe8; transform: translateY(-1px); }
+.btn-jpg:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.status-txt { font-size: 0.65rem; color: #555; }
+
+/* =========================================================
+   PREVIEW WRAPPER
+   ========================================================= */
+.preview { padding: 24px; display: flex; flex-direction: column; align-items: center; }
+.preview-hint { font-size: 0.6rem; letter-spacing: 2px; color: #555; text-transform: uppercase; margin-bottom: 16px; }
+
+/* =========================================================
+   ÁREA PDF
+   A4 portrait = 794px @96dpi
+   ========================================================= */
+#pdf-area {
+  width: 794px;
+  background: #fff;
+  box-shadow: 0 12px 60px rgba(0,0,0,.6);
+}
+
+/* --- PORTADA --- */
+.portada {
+  padding: 60px 48px 40px;
+  background: #fff;
+  border-bottom: 3px solid #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.leuk-logo-wrap {
+  text-align: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+.leuk-logo-img  { height: 80px; display: block; margin: 0 auto; }
+.leuk-logo-txt  {
+  font-family: var(--font-titulo);
+  font-size: 5.5rem; font-weight: 800;
+  letter-spacing: 16px; color: #111;
+  text-transform: uppercase; line-height: 1;
+}
+.leuk-logo-sub  {
+  font-size: 0.85rem; letter-spacing: 6px;
+  text-transform: uppercase; color: #888;
+  margin-top: 8px; text-align: center;
+}
+
+.titulo-stock {
+  font-family: var(--font-titulo);
+  font-size: 1.1rem; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: #555; text-align: center;
+}
+
+/* --- REFERENCIAS DE DISPONIBILIDAD (al pie de la portada) ---
+   Punteo que explica qué significa cada etiqueta de color. Va dentro del
+   bloque de la portada, así queda antes del desglose de productos y viaja
+   siempre con ella (el exportador corta de a bloques, nunca dentro). */
+/* Banda de margen a margen: align-self:stretch la lleva al ancho del
+   contenido de .portada y los márgenes negativos la sacan por encima del
+   padding (48px a los lados, 40px abajo), para que el gris llegue a los
+   bordes de la hoja y cierre contra el borde inferior de la portada.
+   Si algún día cambia el padding de .portada hay que actualizar estos
+   valores: son la contracara exacta de ese padding. */
+.ref-disp {
+  align-self: stretch;
+  margin: 44px -48px -40px;
+  padding: 24px 48px;
+  background: #F2F2F2;
+}
+/* El grupo (título + columnas) se dimensiona a su contenido y se centra
+   en la hoja con margin auto. El título queda alineado al borde izquierdo
+   del grupo, no al de la hoja. Al no tener anchos fijos, el bloque se
+   recentra solo si cambian los textos o los nombres de las etiquetas. */
+.ref-disp-inner {
+  width: fit-content;
+  margin: 0 auto;
+}
+.ref-disp-titulo {
+  font-family: var(--font-titulo);
+  font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: #111; text-align: left;
+  margin-bottom: 12px;
+}
+/* Dos columnas de referencias, ambas al ancho de su contenido. */
+.ref-disp-cols {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 76px;
+}
+/* Cada columna es a su vez una grilla de dos tramos: descripción y badge.
+   Al ser grilla, los badges de las filas de una misma columna quedan
+   alineados verticalmente aunque las descripciones midan distinto —sin
+   necesidad de fijar un ancho a mano, que se rompería si mañana cambia
+   un texto. justify-content:start evita que la grilla estire los tramos
+   hasta el borde de la columna. */
+.ref-disp-col {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 12px; row-gap: 9px;
+  align-items: center;
+  justify-content: start;
+  align-content: start;
+}
+/* Mostrar el badge de verdad (y no un cuadradito de color) evita que la
+   referencia y la etiqueta impresa puedan divergir. */
+.ref-disp-chip { display: flex; justify-content: flex-start; }
+.ref-disp-txt {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.74rem; font-weight: 400;
+  color: #333; letter-spacing: 0.02em;
+}
+
+/* --- HEADER DE SECCIÓN --- */
+.sec-header {
+  background: var(--gris-hd);
+  padding: 9px 20px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 0;
+  margin-top: 0;
+}
+.sec-part-bold {
+  font-family: var(--font-titulo);
+  font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: #111;
+}
+.sec-part-sep  { font-size: 0.85rem; color: #111; margin: 0 6px; font-weight: 700; }
+.sec-part-semibold {
+  font-family: var(--font-titulo);
+  font-size: 0.85rem; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: #111;
+}
+.sec-part-light {
+  font-family: var(--font-titulo);
+  font-size: 0.85rem; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: #111;
+}
+
+/* --- BANNER NUEVOS INGRESOS --- */
+.banner-nuevos {
+  background: #111;
+  padding: 7px 20px;
+  text-align: center;
+  font-family: var(--font-titulo);
+  font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: #fff;
+}
+
+/* --- GRILLA DE PRODUCTOS --- */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), 1fr);
+  gap: var(--card-gap);
+  padding: 20px 20px 24px;
+  background: #fff;
+}
+
+.product-card {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.photo-box {
+  width: 100%; height: var(--foto-h);
+  background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.photo-box img {
+  /* Proporciones preservadas sin object-fit (html2canvas no lo renderiza bien).
+     La imagen crece hasta llenar el recuadro pero NUNCA lo desborda. */
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.photo-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+  font-size: 1.6rem; color: #ccc;
+}
+
+.prod-name {
+  font-family: var(--font-nombre);
+  font-size: 0.84rem; font-weight: 500;
+  letter-spacing: 0.02em; text-transform: uppercase;
+  color: #111; text-align: center; line-height: 1.3;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  padding: 0 4px;
+  max-width: 100%;
+}
+/* Nota técnica opcional (ej. "SLIM*") que se imprime como SEGUNDA LÍNEA
+   debajo del nombre del producto. Vive DENTRO de .prod-name para heredar
+   tipografía, tamaño, color y line-height: así queda pegada al nombre como
+   una línea más del mismo bloque, sin abrir el gap de 6px de la tarjeta. */
+.prod-nota {
+  display: block;
+  color: #57614C;
+  /* Tamaño reducido SOLO lo necesario para que las notas largas
+     ("*DISPONIBLE EN VERSIÓN IP44 (USO EXTERIOR)") entren en 2 líneas
+     en lugar de 3 dentro de la tarjeta de la grilla de 5 columnas.
+     Medido: el corte 3→2 líneas está en 0.71rem; usamos 0.70rem para
+     dejar un mínimo margen (diferencia visual: 0.16px, imperceptible).
+     El line-height sigue heredado como 1.3 sin unidad, así que escala
+     solo con este font-size. */
+  font-size: 0.70rem;
+}
+
+/* --- NOTA INTERACTIVA (salto entre versiones IP20 / IP44) ---
+   Sólo las notas que tienen un destino REAL en el archivo del día reciben
+   la clase .prod-nota-link (ver activarLinksNota()). Si el producto de la
+   otra versión no vino con stock, la nota se queda como texto plano: se
+   sigue leyendo la aclaración técnica pero no hay link muerto. */
+.prod-nota-link { cursor: pointer; }
+.prod-nota-link:hover { text-decoration: underline; }
+
+/* Ícono de puntero de mouse al costado derecho del texto de la nota.
+   fill="currentColor" → hereda el color de .prod-nota, así que si algún
+   día cambia el verde se cambia en UN solo lugar.
+
+   El margin-right negativo iguala exactamente al ancho del ícono más su
+   margin-left (0.95em + 0.18em = 1.13em), de modo que el ícono APORTA
+   CERO ANCHO al renglón. Sin esto, el ícono entra en el cálculo de
+   centrado y empuja todo el texto hacia la izquierda (medido: 6.8px de
+   desvío en la última línea). Con esto, el texto centra como si el ícono
+   no existiera y el ícono queda apenas a la derecha del último carácter.
+   Todo en em para que no dependa del tamaño de fuente.
+
+   IMPORTANTE: si se toca margin-left hay que actualizar margin-right para
+   que sigan sumando cero, o el texto se descentra.
+   Separación ícono↔texto = margin-left (0.18em ≈ 2px al tamaño actual). */
+.nota-ico {
+  display: inline-block;
+  width: 0.95em; height: 0.95em;
+  margin-left: 0.18em;
+  margin-right: -1.13em;
+  vertical-align: -0.12em;
+}
+
+/* Resaltado momentáneo de las tarjetas destino al saltar (sólo preview) */
+@keyframes notaFlash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(87,97,76,0); }
+  15%, 60% { box-shadow: 0 0 0 3px rgba(87,97,76,0.45); }
+}
+.nota-flash { animation: notaFlash 1.6s ease-out; border-radius: 4px; }
+
+/* Durante el export nada de hover ni animaciones: html2canvas captura
+   el estado actual del DOM y un resaltado a medio camino quedaría quemado
+   en el JPG/PDF. */
+.exporting .prod-nota-link:hover { text-decoration: none; }
+.exporting .nota-flash { animation: none; box-shadow: none; }
+
+.prod-sku {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.69rem; color: #444;
+  letter-spacing: 0.02em; text-align: center;
+}
+
+/* --- PILA DE BADGES sobre la foto ---
+   Columna anclada a la esquina superior DERECHA. Orden de arriba hacia
+   abajo: "Nuevo" y debajo el de disponibilidad. El align-items:flex-end
+   alinea los dos por su borde derecho, así quedan a plomo aunque midan
+   distinto de ancho.
+
+   Al ir apilados ya no hay riesgo de que "Nuevo" y "Stock muy bajo"
+   compitan por el ancho de la tarjeta, que era el caso que obligaba a
+   dejar que la fila se partiera en la versión anterior. */
+.badge-stack {
+  position: absolute; top: 6px; right: 6px;
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 4px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* --- BADGES DE DISPONIBILIDAD ---
+   Salen del mismo Excel de stock que ya alimenta el PDF: el campo `disp`
+   de STOCK_MAP. No hace falta cargar ningún archivo extra.
+   "SIN STOCK" no tiene badge: esos productos no se renderizan.
+
+   Tipografía: la misma que .badge-nuevo (mismo peso 800, mismo tracking,
+   mismas versalitas) pero en negro y un punto más chica.
+   0.55rem = 8.8px; un punto son 1.33px, así que 0.47rem ≈ 7.5px.
+   Deliberadamente NO se declara font-family: al no declararla hereda
+   exactamente lo mismo que .badge-nuevo, así que si algún día cambia la
+   fuente del documento los dos carteles la siguen juntos.
+   Sin sombra, a diferencia de .badge-nuevo.
+
+   Paleta: ALTO conserva el verde del Excel; MEDIO y BAJO pasan a pastel
+   para no competir en saturación, y ÚLTIMAS UNIDADES a gris claro.
+     ALTO #A9D08E · MEDIO #FBEF97 · BAJO #F8CBAD · ÚLTIMAS #CCCCCC (K 20%)
+   Todos con texto negro. */
+.badge-disp {
+  font-size: 0.47rem; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 3px;
+  white-space: nowrap;
+  color: #111;
+}
+.badge-disp-alto    { background: #A9D08E; }
+.badge-disp-medio   { background: #FBEF97; }
+.badge-disp-bajo    { background: #F8CBAD; }
+.badge-disp-ultimas { background: #CCCCCC; }
+
+/* Badge "NUEVO" en esquina de foto.
+   Pasa de verde a negro: el verde competía con el verde de ALTO y los dos
+   carteles conviven en la misma tarjeta. */
+.badge-nuevo {
+  background: #111; color: #fff;
+  font-size: 0.55rem; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* NOTA v30: el badge individual "STOCK FINAL" se retiró. Los productos
+   discontinuados ahora se agrupan al final de su familia bajo una banda
+   propia (.sub-header, abajo), así que el cartel por tarjeta era redundante.
+   La clase se deja definida por si algún archivo viejo la referencia. */
+.badge-descontinuado {
+  background: #000; color: #fff;
+  font-size: 0.55rem; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* --- SUB-BANDA "DISPONIBLE HASTA AGOTAR STOCK" ---
+   Cierra cada familia que tenga productos discontinuados. Usa la misma
+   banda gris de margen a margen que el header de sección, con un margen
+   superior que la despega de la grilla de productos activos y deja claro
+   que es un cierre de la familia y no una familia nueva. */
+.sub-header {
+  background: var(--gris-hd);
+  padding: 9px 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 14px;
+}
+.sub-header-txt {
+  font-family: var(--font-titulo);
+  font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: #111;
+}
+
+/* =========================================================
+   VENTILADORES — 3 columnas (son más anchos)
+   ========================================================= */
+.grid-venti {
+  --grid-cols: 3;
+  --foto-h: 200px;
+}
+
+/* =========================================================
+   PANEL DE PERSONALIZACIÓN (colapsable)
+   ========================================================= */
+.btn-custom {
+  background: transparent; color: #aaa;
+  border: 1px solid #333; border-radius: 4px;
+  padding: 7px 12px; font-size: 0.7rem; cursor: pointer;
+  letter-spacing: 1px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Roboto Condensed', sans-serif; font-weight: 600;
+  transition: all .15s;
+}
+.btn-custom:hover { border-color: #c8a84c; color: #c8a84c; }
+.btn-custom.activo { background: rgba(200,168,76,.12); border-color: #c8a84c; color: #c8a84c; }
+
+.panel-custom {
+  display: none;
+  background: #222;
+  padding: 16px 24px;
+  border-bottom: 1px solid #333;
+  gap: 20px; flex-wrap: wrap; align-items: flex-end;
+}
+.panel-custom.on { display: flex; }
+
+.custom-item {
+  display: flex; flex-direction: column; gap: 6px;
+  min-width: 180px;
+}
+.custom-item label {
+  font-size: 0.6rem; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #888;
+  font-weight: 600;
+}
+.custom-upload {
+  border: 1px dashed #444; border-radius: 4px;
+  padding: 8px 12px; cursor: pointer; transition: all .2s;
+  font-size: 0.68rem; color: #666; letter-spacing: 0.5px;
+  background: #1a1a1a;
+}
+.custom-upload:hover { border-color: #c8a84c; color: #c8a84c; }
+.custom-upload.loaded { border-color: #c8a84c; color: #c8a84c; border-style: solid; }
+.custom-upload input { display: none; }
+
+.custom-preview-font {
+  font-size: 0.95rem; color: #fff; padding-top: 4px;
+  line-height: 1; letter-spacing: 0.5px;
+}
+.custom-preview-logo {
+  max-height: 32px; max-width: 140px;
+  padding: 4px 8px; background: #fff; border-radius: 3px;
+}
+
+.custom-reset {
+  background: transparent; color: #666;
+  border: 1px solid #333; border-radius: 3px;
+  padding: 6px 10px; font-size: 0.6rem;
+  letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; margin-left: auto;
+}
+.custom-reset:hover { color: #a83020; border-color: #a83020; }
+
+/* =========================================================
+   LOGO CARGADO (en el PDF)
+   ========================================================= */
+.leuk-logo-img-custom {
+  max-height: 180px;
+  max-width: 500px;
+  display: block;
+  margin: 0 auto;
+}
+
+
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(0,0,0,.85);
+  flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+}
+.overlay.on { display: flex; }
+.overlay-txt {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 2rem; font-weight: 700;
+  letter-spacing: 4px; color: #fff;
+}
+.overlay-sub { font-size: 0.65rem; color: #555; letter-spacing: 2px; text-transform: uppercase; }
+.overlay-bar {
+  width: 280px; height: 4px; background: #222; border-radius: 2px;
+  overflow: hidden; margin-top: 8px;
+}
+.overlay-bar-fill { height: 100%; background: #c8a84c; width: 0%; transition: width .15s; }
+
+/* Indicador de fotos cargadas en el panel */
+.fotos-pill {
+  font-size: 0.6rem; padding: 3px 8px; border-radius: 10px;
+  letter-spacing: 0.5px; color: #888; background: #222;
+  border: 1px solid #333; white-space: nowrap;
+}
+.fotos-pill.activo { background: rgba(200,168,76,.15); border-color: #c8a84c; color: #c8a84c; }
+
+/* =========================================================
+   MODO EDICIÓN — TARJETAS / FOTOS
+   Click en la imagen → muestra toolbar con borrar/duplicar/resize.
+   ========================================================= */
+.product-card { transition: outline .15s ease; }
+.product-card.is-selected {
+  outline: 2px solid #c8a84c;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Cuando hay fotos cargadas, las imágenes invitan al click */
+#pdf-area.fotos-loaded .photo-box img,
+#pdf-area.fotos-loaded .photo-placeholder { cursor: pointer; }
+
+/* La grilla deja que cada tarjeta tome solo el alto que necesita,
+   así una foto agrandada no estira a las hermanas de la misma fila. */
+.product-grid { align-items: start; }
+
+/* RESIZE DE FOTO — sin CSS transform.
+   El recuadro (.photo-box) MANTIENE su tamaño asignado. Dentro va un
+   wrapper .photo-inner que es el que CRECE/SE ACHICA con --photo-scale
+   (mediante width/height, NO transform). La imagen interior conserva
+   object-fit: contain → siempre proporcional, sin recorte, sin deformación.
+   
+   Por qué evitamos transform: html2canvas tiene un bug conocido — cuando
+   un <img> tiene `transform: scale()` aplicado, internamente crea un
+   canvas intermedio que se rellena de blanco y, en algunos aspect ratios,
+   también deforma la imagen. Por eso las fotos redimensionadas salían con
+   fondo blanco o estiradas en el PDF. Cambiar a sizing del wrapper hace
+   que html2canvas use su path normal de rendering de <img>, que SÍ
+   preserva la transparencia y las proporciones. */
+.product-card { --photo-scale: 1; }
+.product-card .photo-box {
+  overflow: visible;  /* si agrandás más allá del recuadro, no se recorta */
+}
+.product-card .photo-inner {
+  width: 100%;
+  height: 100%;
+  /* flex-shrink: 0 — fix del botón "+" de zoom.
+     Sin esto, al pedir width > 100% (ej. zoom +1 → 115%), el flex
+     parent .photo-box encogía automáticamente este item de vuelta a
+     100% por flex-shrink: 1 default. Resultado: el botón "−" achicaba
+     bien (item < container, no shrink necesario), pero el botón "+"
+     no hacía nada visible (item > container → shrink lo comprimía).
+     Con flex-shrink: 0 el item respeta su width/height pedidos. El
+     overflow: visible del .photo-box parent permite que el zoom-in
+     se vea sin recorte en la preview. En export, #pdf-area.exporting
+     fuerza overflow: hidden, dando zoom-in con crop centrado (igual
+     que un zoom de cámara). */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width .18s ease, height .18s ease;
+}
+.product-card[data-photo-scale] .photo-inner {
+  width:  calc(100% * var(--photo-scale));
+  height: calc(100% * var(--photo-scale));
+}
+/* Al escalar, la img dentro del inner ya respeta max-width/max-height: 100%
+   del inner escalado → proporcional siempre, sin deformación */
+
+/* Highlight visual cuando una tarjeta es la "fuente" del portapapeles */
+.product-card.is-clipboard-source {
+  outline: 2px dashed #4a90c8;
+  outline-offset: 3px;
+}
+/* Cuando hay foto en el clipboard, las demás tarjetas brillan suave para
+   indicar que ahí podés pegar */
+#pdf-area.has-clipboard .product-card:not(.is-clipboard-source) .photo-box {
+  box-shadow: inset 0 0 0 1px rgba(74,144,200,.35);
+}
+
+/* Toolbar flotante encima de la imagen seleccionada */
+.foto-toolbar {
+  position: absolute;
+  top: -40px; left: 50%; transform: translateX(-50%);
+  display: none; gap: 4px; z-index: 60;
+  background: #1a1a1a;
+  padding: 5px;
+  border-radius: 5px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.45);
+  white-space: nowrap;
+}
+.foto-toolbar::after {
+  content: '';
+  position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 5px solid #1a1a1a;
+}
+.product-card.is-selected .foto-toolbar { display: flex; }
+.foto-toolbar button {
+  background: #2a2a2a;
+  color: #fff;
+  border: 1px solid #3a3a3a;
+  padding: 5px 9px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  letter-spacing: 0.5px;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-weight: 600;
+  transition: all .12s;
+  display: flex; align-items: center; gap: 3px;
+}
+.foto-toolbar button:hover  { background: #c8a84c; color: #111; border-color: #c8a84c; }
+.foto-toolbar button.danger:hover { background: #a83020; border-color: #a83020; color: #fff; }
+.foto-toolbar button:disabled { opacity: .35; cursor: not-allowed; }
+.foto-toolbar button:disabled:hover { background: #2a2a2a; color: #fff; border-color: #3a3a3a; }
+
+/* =========================================================
+   CORTES DE PÁGINA (manuales)
+   Inserción entre secciones / al final de una sección.
+   ========================================================= */
+.pdf-page-break {
+  height: 30px;
+  margin: 0;
+  border-top: 2px dashed #c8a84c;
+  border-bottom: 2px dashed #c8a84c;
+  background-image: repeating-linear-gradient(45deg,
+    rgba(200,168,76,.08) 0 6px,
+    transparent 6px 12px);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #b89236;
+  page-break-after: always;
+  break-after: page;
+}
+.pdf-page-break::before { content: '✂  CORTE DE PÁGINA  ✂'; }
+.pdf-page-break .remove-break {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: #fff; color: #a83020; border: 1px solid #a83020;
+  width: 22px; height: 22px; border-radius: 50%;
+  cursor: pointer; font-size: 0.85rem;
+  font-family: 'Roboto Condensed', sans-serif;
+  line-height: 1; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.pdf-page-break .remove-break:hover { background: #a83020; color: #fff; }
+
+/* Zona "+ insertar corte" entre secciones */
+.insert-break-zone {
+  height: 12px;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity .15s, height .15s;
+  cursor: pointer;
+  background: transparent;
+}
+.insert-break-zone:hover { opacity: 1; height: 30px; }
+.insert-break-zone::before {
+  content: '+ INSERTAR CORTE DE PÁGINA';
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #c8a84c;
+  background: #fff;
+  padding: 4px 12px;
+  border: 1px dashed #c8a84c;
+  border-radius: 14px;
+}
+
+/* =========================================================
+   GUÍAS DE PÁGINA A4
+   Líneas horizontales cada ~1122px (A4 a 96dpi: 794×1122).
+   ========================================================= */
+#pdf-area.show-guides {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 1120px,
+      rgba(168,32,32,.55) 1120px,
+      rgba(168,32,32,.55) 1122px,
+      transparent 1122px,
+      transparent 1140px
+    );
+  background-size: 100% 1140px;
+  background-repeat: repeat-y;
+}
+
+.guides-toggle {
+  background: transparent; color: #aaa;
+  border: 1px solid #333; border-radius: 4px;
+  padding: 7px 12px; font-size: 0.7rem; cursor: pointer;
+  letter-spacing: 1px; text-transform: uppercase;
+  font-family: 'Roboto Condensed', sans-serif; font-weight: 600;
+  transition: all .15s;
+}
+.guides-toggle:hover { border-color: #c8a84c; color: #c8a84c; }
+.guides-toggle.activo { background: rgba(200,168,76,.12); border-color: #c8a84c; color: #c8a84c; }
+
+/* =========================================================
+   ESTADO DE EXPORTACIÓN
+   - mix-blend-mode no funciona en html2canvas → blanco. Lo desactivamos.
+   - Ocultamos overlays de UI (toolbars, zonas insert-break, botones X).
+   - Forzamos proporciones de imagen explícitas para html2canvas.
+   ========================================================= */
+#pdf-area.exporting .photo-box img {
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+  filter: none !important;
+  /* Reforzar proporciones: max-width/max-height dentro del contenedor flex */
+  display: block !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: unset !important;
+}
+/* Durante export, el photo-box vuelve a overflow hidden para que html2canvas
+   capture exactamente el área definida sin desborde */
+#pdf-area.exporting .photo-box {
+  overflow: hidden !important;
+}
+#pdf-area.exporting .insert-break-zone,
+#pdf-area.exporting .foto-toolbar,
+#pdf-area.exporting .remove-break,
+#pdf-area.exporting .product-card.is-selected { outline: none !important; }
+#pdf-area.exporting .insert-break-zone,
+#pdf-area.exporting .foto-toolbar,
+#pdf-area.exporting .remove-break { display: none !important; }
+#pdf-area.exporting { background-image: none !important; }
+
+/* Anti-rotura de tarjetas / headers en PDF */
+.product-card, .sec-header, .banner-nuevos, .portada {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.sec-header,
+.sub-header { page-break-after: avoid; break-after: avoid; }
+
+/* =========================================================
+   SELECTOR DE FOTO (v46)
+   Ventana con todas las PNG del Drive que sirven para un SKU.
+   Vive fuera de #pdf-area: nunca sale en el PDF ni en los JPG.
+   ========================================================= */
+.sel-modal {
+  display: none; position: fixed; inset: 0; z-index: 998;
+  background: rgba(0,0,0,.72); align-items: flex-start; justify-content: center;
+  padding: 32px 16px; overflow-y: auto;
+}
+.sel-modal.on { display: flex; }
+.sel-box {
+  background: #1e1e1e; color: #ddd; width: 100%; max-width: 980px;
+  border: 1px solid #333; border-radius: 6px; padding: 22px 26px;
+  font-family: 'Roboto', sans-serif; font-size: 0.8rem;
+}
+.sel-head { display: flex; align-items: flex-start; gap: 12px; }
+.sel-head h2 {
+  flex: 1; font-family: 'Roboto Condensed', sans-serif; font-size: 1.1rem;
+  letter-spacing: 1.5px; text-transform: uppercase; color: #fff; font-weight: 700;
+}
+.sel-head h2 small { display: block; font-size: 0.72rem; color: #888; letter-spacing: .5px; font-weight: 400; margin-top: 3px; }
+.sel-sec { margin-top: 18px; }
+.sel-sec h3 {
+  font-family: 'Roboto Condensed', sans-serif; font-size: 0.78rem; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #c8a84c; margin-bottom: 8px; font-weight: 700;
+}
+.sel-sec p { color: #888; font-size: 0.72rem; margin-bottom: 8px; }
+.sel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.sel-item {
+  background: #fff; border: 2px solid transparent; border-radius: 4px; cursor: pointer;
+  display: flex; flex-direction: column; overflow: hidden; transition: border-color .12s;
+}
+.sel-item:hover { border-color: #c8a84c; }
+.sel-item.actual { border-color: #4c7fc8; }
+.sel-item.elegida { border-color: #3d8b4f; }
+.sel-thumb { height: 112px; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.sel-thumb img { max-width: 100%; max-height: 100%; }
+.sel-cap {
+  background: #2a2a2a; color: #ccc; font-size: 0.6rem; padding: 4px 6px; line-height: 1.3;
+  word-break: break-all;
+}
+.sel-cap b { color: #fff; font-weight: 600; }
+.sel-tag { display: inline-block; font-size: 0.55rem; padding: 0 4px; border-radius: 2px; margin-right: 4px;
+  background: #444; color: #ddd; }
+.sel-tag.w { background: #2c4a6e; color: #cfe0f5; }
+.sel-search { display: flex; gap: 8px; }
+.sel-search input {
+  flex: 1; background: #111; color: #fff; border: 1px solid #444; border-radius: 4px;
+  padding: 7px 10px; font-size: 0.8rem;
+}
+.sel-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+.sel-actions .nota { flex: 1; color: #777; font-size: 0.7rem; }
+.sel-vacio { color: #777; font-style: italic; }
+
+/* Toast/flash de feedback (foto copiada, etc) */
+.photo-flash {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1a1a1a; color: #c8a84c;
+  padding: 10px 18px; border-radius: 5px;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.85rem; letter-spacing: 1px;
+  text-transform: uppercase; font-weight: 600;
+  z-index: 9999;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  opacity: 0;
+  transition: opacity .25s, transform .25s;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+.photo-flash.show { opacity: 1; transform: translateY(0); }
+.photo-flash.warn { color: #e8a04c; }
+.photo-flash.error { color: #ff5050; }
+
+/* =========================================================
+   REVISIÓN (control de lista de precios, fotos y fuentes)
+   ========================================================= */
+.btn-custom.rev-ok   { border-color: #3d8b4f; color: #7fd18f; }
+.btn-custom.rev-warn { border-color: #c8503c; color: #ff8c75; background: rgba(200,80,60,.12); }
+.rev-count {
+  display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 9px;
+  font-size: 0.62rem; background: #c8503c; color: #fff; text-align: center;
+}
+.rev-ok .rev-count { background: #3d8b4f; }
+.rev-modal {
+  display: none; position: fixed; inset: 0; z-index: 998;
+  background: rgba(0,0,0,.7); align-items: flex-start; justify-content: center;
+  padding: 40px 16px; overflow-y: auto;
+}
+.rev-modal.on { display: flex; }
+.rev-box {
+  background: #1e1e1e; color: #ddd; width: 100%; max-width: 860px;
+  border: 1px solid #333; border-radius: 6px; padding: 24px 28px;
+  font-family: 'Roboto', sans-serif; font-size: 0.82rem; line-height: 1.45;
+}
+.rev-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.rev-head h2 {
+  font-family: 'Roboto Condensed', sans-serif; font-size: 1.2rem; letter-spacing: 2px;
+  text-transform: uppercase; color: #fff; flex: 1; font-weight: 700;
+}
+.rev-sub { color: #888; font-size: 0.72rem; margin-bottom: 18px; }
+.rev-sec { margin-top: 22px; }
+.rev-sec h3 {
+  font-family: 'Roboto Condensed', sans-serif; font-size: 0.85rem; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #c8a84c; margin-bottom: 8px; font-weight: 700;
+}
+.rev-sec p { color: #aaa; margin-bottom: 8px; }
+.rev-tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 0.65rem;
+  font-weight: 700; letter-spacing: .5px; margin-right: 6px; }
+.rev-tag.ok   { background: #2c5a36; color: #bfe8c6; }
+.rev-tag.warn { background: #6b5a1e; color: #f5e3a3; }
+.rev-tag.err  { background: #6e2a20; color: #ffc4b8; }
+.rev-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+.rev-table th { text-align: left; color: #888; font-weight: 500; padding: 4px 6px;
+  border-bottom: 1px solid #333; }
+.rev-table td { padding: 4px 6px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
+.rev-table td.sku { font-family: 'Roboto Condensed', sans-serif; color: #fff; white-space: nowrap; }
+.rev-empty { color: #7fd18f; }
+.rev-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+.rev-btn {
+  background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px;
+  padding: 7px 14px; font-size: 0.72rem; cursor: pointer; letter-spacing: .5px;
+}
+.rev-btn:hover { border-color: #c8a84c; color: #c8a84c; }
+.rev-check { display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 0.75rem; cursor: pointer; }
+.rev-check input { accent-color: #c8a84c; width: 18px; height: 18px; cursor: pointer; }
+.rev-sp-btns { display: flex; gap: 8px; margin: 4px 0 10px; }
+.rev-table tr.rev-sp-on td { background: rgba(200,168,76,.10); }
+.rev-x { background: none; border: none; color: #888; font-size: 1.4rem; cursor: pointer; }
+.rev-x:hover { color: #fff; }
+
+/* =========================================================
+   v49 · avisos propios, conexión y selector
+   ========================================================= */
+.aviso-modal {
+  display: none; position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,.72); align-items: center; justify-content: center; padding: 24px;
+}
+.aviso-modal.on { display: flex; }
+.aviso-box {
+  background: #1e1e1e; color: #ddd; max-width: 560px; width: 100%;
+  border: 1px solid #333; border-radius: 6px; padding: 22px 24px;
+  box-shadow: 0 16px 50px rgba(0,0,0,.6);
+}
+.aviso-txt {
+  white-space: pre-wrap; font-family: 'Roboto', sans-serif; font-size: 0.85rem;
+  line-height: 1.5; color: #e6e6e6; margin-bottom: 18px; max-height: 60vh; overflow: auto;
+}
+.aviso-btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.aviso-btns .aviso-pri { border-color: #c8a84c; color: #c8a84c; }
+.estado-conexion { font-size: 0.7rem; color: #bbb; line-height: 1.5; max-width: 380px; }
+.estado-conexion b { color: #c8a84c; font-weight: 600; }
+.estado-conexion .mal { color: #ff8c75; }
+.sel-err { font-size: 0.6rem; color: #999; text-align: center; }
+.sel-thumb img:not([src]) { width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid #e4e4e4; border-top-color: #c8a84c; animation: girar 0.9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.btn-custom:disabled { opacity: .5; cursor: wait; }
+@media (prefers-reduced-motion: reduce) { .sel-thumb img:not([src]) { animation: none; } }
+
+
+/* ===== Integración visual con la plataforma Leuk Marketing ===== */
+:root{--lk-olive:#000000;--lk-olive-mid:#4D4D4D;--lk-olive-soft:#CCCCCC;--lk-pale:#F0F0F0;--lk-ink:#1A1A1A;--lk-line:#E6E6E6;--lk-bg:#FAFAFA;--lk-muted:#737373}
+body{background:var(--lk-bg);font-family:"Hanken Grotesk","Roboto",sans-serif}
+.panel{background:#fff;border-bottom:1px solid var(--lk-line);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.panel-logo{display:none}
+.panel-logo em{color:var(--lk-olive)}
+.panel-stat{color:var(--lk-muted)}
+.panel-stat strong{color:var(--lk-olive)}
+.date-picker{background:#fff;border:1px solid var(--lk-olive-soft);color:var(--lk-olive);border-radius:999px;padding:6px 12px;font-size:12.5px;letter-spacing:normal;font-family:"Hanken Grotesk",sans-serif}
+.date-picker input[type=date]{color:var(--lk-ink);color-scheme:light}
+.fotos-pill{background:var(--lk-pale);border:1px solid var(--lk-line);color:var(--lk-muted);border-radius:999px;font-size:11px;font-family:"Hanken Grotesk",sans-serif}
+.fotos-pill.activo{background:var(--lk-olive);border-color:var(--lk-olive);color:#fff}
+.drop-xlsx{border:1px solid var(--lk-olive-soft);background:#fff;color:var(--lk-olive);border-radius:999px;padding:7px 14px;font-size:12.5px;letter-spacing:normal;font-family:"Hanken Grotesk",sans-serif}
+.drop-xlsx:hover,.drop-xlsx.drag{background:var(--lk-pale);border-color:var(--lk-olive-mid);color:var(--lk-olive)}
+.btn-custom,.guides-toggle{background:#fff;color:var(--lk-olive);border:1px solid var(--lk-olive-soft);border-radius:999px;padding:7px 14px;font-size:12.5px;letter-spacing:normal;text-transform:none;font-weight:600;font-family:"Hanken Grotesk",sans-serif}
+.btn-custom:hover,.guides-toggle:hover{background:var(--lk-pale);border-color:var(--lk-olive-mid);color:var(--lk-olive)}
+.btn-custom.activo,.guides-toggle.activo{background:var(--lk-olive);border-color:var(--lk-olive);color:#fff}
+.btn-pdf{background:var(--lk-olive);color:#fff;border:0;border-radius:10px;font-family:"Hanken Grotesk",sans-serif;font-weight:700;letter-spacing:.4px;text-transform:none;font-size:13px;padding:9px 18px}
+.btn-pdf:hover{background:var(--lk-olive-mid)}
+.btn-jpg{background:#fff;color:var(--lk-olive);border:1.5px solid var(--lk-olive);border-radius:10px;font-family:"Hanken Grotesk",sans-serif;font-weight:700;letter-spacing:.4px;text-transform:none;font-size:13px;padding:9px 18px}
+.btn-jpg:hover{background:var(--lk-pale)}
+.panel-custom{background:var(--lk-pale);border-bottom:1px solid var(--lk-line);color:var(--lk-ink)}
+.custom-item label{color:var(--lk-muted)}
+.custom-upload{background:#fff;border:1px solid var(--lk-olive-soft);color:var(--lk-olive)}
+.custom-upload:hover{background:#fff;border-color:var(--lk-olive-mid)}
+.custom-preview-font{color:var(--lk-ink)!important}
+.custom-reset{background:#fff;border:1px solid var(--lk-olive-soft);color:var(--lk-olive)}
+.custom-reset:hover{background:#fff;border-color:var(--lk-olive-mid)}
+.preview-hint{color:var(--lk-muted)}
+.overlay-bar-fill{background:var(--lk-olive)}
+
+/* ---- Barra de control: paso a paso, claro y sin ruido ---- */
+.panel{flex-direction:column;align-items:stretch;padding:11px 20px;gap:10px}
+.panel-stat{flex:0 0 auto;font-size:12px;min-width:0}
+
+/* pasos numerados 1 · 2 · 3 */
+.opt-group{width:100%;display:flex;align-items:flex-start;gap:14px 24px;flex-wrap:wrap}
+.step{display:flex;align-items:flex-start;gap:9px}
+.step-n{flex:none;width:21px;height:21px;border-radius:50%;background:var(--lk-olive);color:#fff;
+  font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step-body{display:flex;flex-direction:column;gap:6px}
+.step-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-ink)}
+.step-lbl em{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;color:var(--lk-muted);margin-left:5px}
+.step-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tb-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* opciones avanzadas: separadas y discretas */
+.opt-adv{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--lk-line)}
+.opt-adv-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lk-olive-soft);margin-right:2px}
+.opt-adv .btn-custom,.opt-adv .guides-toggle{font-size:11.5px;padding:5px 11px;color:var(--lk-muted);border-color:var(--lk-line);font-weight:500}
+.opt-adv .btn-custom:hover,.opt-adv .guides-toggle:hover{color:var(--lk-olive);border-color:var(--lk-olive-mid)}
+
+@media (max-width:720px){ .opt-group{gap:12px 16px} .step{width:100%} }
+
+/* pantalla de espera clara, como el resto de la plataforma */
+.overlay{background:rgba(251,251,249,.94)}
+.overlay-txt{color:var(--lk-ink);font-family:"Hanken Grotesk","Roboto Condensed",sans-serif;font-weight:600;letter-spacing:2px;font-size:1.6rem}
+.overlay-sub{color:var(--lk-muted);font-family:"Hanken Grotesk",sans-serif;font-size:12px;letter-spacing:1px}
+.overlay-bar{background:var(--lk-line)}
+/* v42: estado de las fuentes del Drive como texto chico, no como pastilla */
+#nube-pill{background:none;border:0;padding:0;color:var(--lk-muted);white-space:normal;font-size:11.5px;line-height:1.35;max-width:560px}
+#nube-pill.activo{background:none;color:var(--lk-muted)}
+.drop-xlsx.custom-upload{display:inline-flex;margin:0 6px 6px 0}
+.panel-custom .custom-item.respaldo{min-width:260px}
+
+/* ---- v61: Revisión, selector de fotos y avisos con los colores de la plataforma ---- */
+.rev-modal,.sel-modal,.aviso-modal{background:rgba(0,0,0,.45)}
+.rev-box,.sel-box,.aviso-box{background:#fff;color:var(--lk-ink);border:1px solid var(--lk-line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:"Hanken Grotesk",sans-serif}
+.rev-head h2,.sel-head h2,.rev-sec h3,.sel-sec h3,.rev-table td.sku{color:var(--lk-ink);font-family:"Hanken Grotesk",sans-serif;letter-spacing:normal}
+.rev-sec p,.rev-sub,.sel-sec p,.sel-head small,.rev-check,.estado-conexion,.sel-actions .nota{color:var(--lk-muted)}
+.rev-table th{color:var(--lk-muted);border-color:var(--lk-line)}
+.rev-table td{border-color:var(--lk-line)}
+.rev-table tr.rev-sp-on td{background:var(--lk-pale)}
+.rev-tag.ok{background:#e3f1e6;color:#2c5a36}
+.rev-tag.warn{background:#f7efd2;color:#6b5a1e}
+.rev-tag.err{background:#f8e1dc;color:#8a3425}
+.rev-empty{color:#2c5a36!important}
+.rev-check input{accent-color:#000}
+.rev-btn{background:#fff;color:var(--lk-ink);border:1px solid var(--lk-olive-soft);border-radius:10px;font-family:inherit;letter-spacing:normal}
+.rev-btn:hover{border-color:#000;color:#000;background:var(--lk-pale)}
+.aviso-btns .aviso-pri{background:#000;border-color:#000;color:#fff}
+.aviso-txt{color:var(--lk-ink);font-family:inherit}
+.rev-x:hover{color:#000}
+.estado-conexion b{color:#2c5a36}
+.estado-conexion .mal{color:#8a3425}
+#sel-buscar{background:#fff;color:var(--lk-ink);border:1px solid var(--lk-olive-soft);border-radius:10px}
+.sel-item{background:#fff;border-color:var(--lk-line)}
+.sel-cap,.sel-cap b{color:var(--lk-ink)}
+.btn-custom.rev-ok{color:#2c5a36;border-color:#3d8b4f}
+.btn-custom.rev-warn{color:#8a3425;border-color:#c8503c;background:#fdf3f0}

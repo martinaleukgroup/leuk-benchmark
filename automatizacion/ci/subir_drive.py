@@ -78,6 +78,31 @@ def skus_de(lista):
     return out
 
 
+def desempatar(plan, lote, pedir_plan):
+    """Fichas ambiguas: se pregunta de nuevo solo con los SKU del producto, sin los accesorios.
+
+    Un kit compartido (ej. 6716, de SINTRA y YORK) aparece en varias carpetas y empataba con la
+    carpeta propia: YORK 2700 no se subía aunque existe YORK 2700K (31/12/2026).
+    """
+    dudosas = {f.get("ag") for f in plan.get("fichas", []) if f.get("estado") == "ambigua"}
+    otra = [{**x, "skus": x["_skus_producto"]} for x in lote
+            if x["ag"] in dudosas and x["_skus_producto"] and x["_skus_producto"] != x["skus"]]
+    if not otra:
+        return
+    nuevo = pedir_plan(otra)
+    if not nuevo.get("ok"):
+        return
+    resueltas = {}
+    for f in nuevo.get("fichas", []):
+        if f.get("estado") == "subir":
+            resueltas.setdefault(f.get("ag"), []).append(f)
+    if resueltas:
+        print(f"  {', '.join(resueltas)}: carpeta encontrada por los SKU del producto, sin los accesorios")
+        plan["fichas"] = [f for f in plan["fichas"] if f.get("ag") not in resueltas] + [f for l in resueltas.values() for f in l]
+        plan["fechaId"] = plan.get("fechaId") or nuevo.get("fechaId", "")
+        plan["escribir"] = bool(plan.get("escribir")) and bool(nuevo.get("escribir"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
@@ -102,7 +127,8 @@ def main():
         if not ag:
             print(f"  ⚠ {p.name}: no encuentro su ficha; no se sube")
             continue
-        pedidas.append({"ag": ag, "archivo": f"Ficha Técnica - {ag}.pdf", "skus": skus_de(grupos[ag]), "_ruta": str(p)})
+        pedidas.append({"ag": ag, "archivo": f"Ficha Técnica - {ag}.pdf", "skus": skus_de(grupos[ag]), "_ruta": str(p),
+                        "_skus_producto": skus_de([f for f in grupos[ag] if f.get("subcat") != "Accesorio"])})
     if not pedidas:
         print("· Drive: no hay PDF listos para subir.")
         return
@@ -115,10 +141,12 @@ def main():
     for k in range(0, len(pedidas), LOTE):
         lote = pedidas[k:k + LOTE]
         print(f"· Drive: pido el plan para {len(lote)} ficha(s) (modo {a.modo})…", flush=True)
-        try:
-            plan = post_json(url, token, {"accion": "plan", "modo": a.modo, "corrida": a.corrida,
-                                          "fichas": [{k: v for k, v in x.items() if k != "_ruta"} for x in lote],
+        def pedir_plan(fichas):
+            return post_json(url, token, {"accion": "plan", "modo": a.modo, "corrida": a.corrida,
+                                          "fichas": [{k: v for k, v in x.items() if not k.startswith("_")} for x in fichas],
                                           "todas": sorted(grupos)}, TIMEOUT_PLAN)
+        try:
+            plan = pedir_plan(lote)
         except Exception as e:
             print(f"⛔ Drive: n8n no respondió al plan ({e}). No se sube este lote ni los siguientes.")
             corte = True
@@ -128,6 +156,10 @@ def main():
             corte = True
             break
         print(f"  {plan.get('estado')} · {plan.get('resumen')}")
+        try:
+            desempatar(plan, lote, pedir_plan)
+        except Exception as e:
+            print(f"  ⚠ no pude desempatar las ambiguas ({e}); quedan sin subir")
 
         real = a.modo == "real" and bool(plan.get("escribir"))
         ruta_de = {x["ag"]: x["_ruta"] for x in lote}

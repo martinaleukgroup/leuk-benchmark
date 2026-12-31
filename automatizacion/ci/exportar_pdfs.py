@@ -12,6 +12,8 @@ Proceso 2 (Archivos Drive → Base) para poner el chip en la columna Fichas téc
 Basado en plataforma/pipeline/fichas_export_pdf.py (que exporta TODAS a un ZIP en la Mac).
 """
 import argparse
+import html
+import http.client
 import http.server
 import os
 import re
@@ -21,7 +23,10 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
+from collections import Counter
 from pathlib import Path
 
 HARNESS = """<!doctype html><html lang="es"><head><meta charset="utf-8">
@@ -31,7 +36,12 @@ HARNESS = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <script>
   var ag = new URLSearchParams(location.search).get('ag');
   var d = (window._fichasDocs || []).find(function (x) { return x.ag === ag; });
-  if (d) document.getElementById('ficha-stage').innerHTML = d.fichas.map(window._fichaHTML).join('');
+  // Las imágenes de Drive se sirven desde acá (ver Imagenes): Chrome no se las pide a Google.
+  var html = d ? d.fichas.map(window._fichaHTML).join('').split('src="https://lh3.googleusercontent.com/').join('src="/_img/') : '';
+  // con lista=1 no se carga nada: solo se lee qué imágenes lleva la ficha
+  var stage = document.getElementById('ficha-stage');
+  if (new URLSearchParams(location.search).get('lista')) stage.innerHTML = '<template>' + html + '</template>';
+  else stage.innerHTML = html;
 </script></body></html>"""
 
 PORT = 8799
@@ -59,6 +69,67 @@ FOTO_VACIA = re.compile(r'class="f-page[^>]*\bdata-sin-foto\b|class="[^"]*\bf-ph
 # Pasaba con los dibujos de POLAR LINE (Google corta con 429 si se piden muchas imágenes
 # seguidas) y el PDF salía con el cartel "image" en vez del dibujo.
 IMG_ROTA = re.compile(r'class="[^"]*\bf-err\b')
+
+
+class Imagenes:
+    """Baja las imágenes de Drive de a una, las guarda y las reintenta si Google las frena.
+
+    Antes las pedía Chrome, todas juntas y de nuevo en cada intento: en la corrida 148
+    (30/12/2026) 29 de 30 fichas se quedaron sin PDF. Así cada imagen se pide una sola vez.
+    """
+    BASE = "https://lh3.googleusercontent.com/"
+    ESPERAS = (5, 15, 30)
+
+    def __init__(self, base=BASE):
+        self.base = base
+        self.ok = {}          # ruta → (tipo, bytes)
+        self.definitivas = set()   # no existen o no son públicas: no se reintentan
+        self.codigos = Counter()   # respuestas malas, para el resumen
+        self.agotadas = 0
+
+    def _pedir(self, ruta):
+        """(resultado, espera pedida por Google)"""
+        req = urllib.request.Request(self.base + ruta, headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                tipo, datos = resp.headers.get_content_type(), resp.read()
+            if tipo.startswith("image/") and datos:
+                self.ok[ruta] = (tipo, datos)
+                return "ok", 0
+            self.codigos["no es imagen"] += 1
+            return "otro", 0
+        except urllib.error.HTTPError as e:
+            self.codigos[e.code] += 1
+            pedida = e.headers.get("Retry-After") or ""
+            return ("no existe" if e.code in (404, 410) else "otro"), int(pedida) if pedida.isdigit() else 0
+        except (OSError, http.client.HTTPException) as e:
+            self.codigos[type(e).__name__] += 1
+            return "otro", 0
+
+    def bajar(self, rutas):
+        for ruta in dict.fromkeys(rutas):
+            if ruta in self.ok or ruta in self.definitivas:
+                continue
+            # si ya van varias que no salen ni esperando, no estirar la corrida
+            esperas = self.ESPERAS if self.agotadas < 5 else ()
+            for espera in (*esperas, None):
+                res, pedida = self._pedir(ruta)
+                if res == "no existe":
+                    self.definitivas.add(ruta)
+                if res != "otro":
+                    break
+                if espera is None:
+                    self.agotadas += 1
+                else:
+                    time.sleep(min(max(espera, pedida), 60))
+            time.sleep(0.2)
+
+
+def imagenes_de(exe, extra, url):
+    """Rutas (sin el host) de las imágenes de Drive que lleva la ficha."""
+    r = subprocess.run([exe, "--headless=new", "--disable-gpu", *extra, "--virtual-time-budget=5000",
+                        "--dump-dom", url + "&lista=1"], capture_output=True, text=True, timeout=120)
+    return [html.unescape(x) for x in re.findall(r'src="/_img/([^"]+)"', r.stdout or "")]
 
 
 def revisar(exe, extra, url, budget=10000):
@@ -93,9 +164,22 @@ def main():
         sys.exit(1)
 
     (repo / "_export.html").write_text(HARNESS, encoding="utf-8")
+    imagenes = Imagenes()
     class Silencioso(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
+
+        def do_GET(self):
+            if not self.path.startswith("/_img/"):
+                return super().do_GET()
+            img = imagenes.ok.get(self.path[len("/_img/"):])
+            if not img:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header("Content-Type", img[0])
+            self.send_header("Content-Length", str(len(img[1])))
+            self.end_headers()
+            self.wfile.write(img[1])
     handler = lambda *x, **k: Silencioso(*x, directory=str(repo), **k)
     socketserver.TCPServer.allow_reuse_address = True
     httpd = socketserver.TCPServer(("127.0.0.1", PORT), handler)
@@ -112,9 +196,11 @@ def main():
             # Si algún dibujo o curva no carga, se espera y se reintenta (hasta 3 veces, con
             # más tiempo cada vez). Si sigue sin cargar, la ficha NO se sube: queda la anterior.
             rotas = 0
+            rutas = imagenes_de(exe, extra, url)
             for intento, budget in enumerate((10000, 20000, 30000), 1):
                 if intento > 1:
                     time.sleep(15)
+                imagenes.bajar(rutas)
                 foto_falta, rotas = revisar(exe, extra, url, budget)
                 if not rotas or foto_falta:
                     break
@@ -143,6 +229,8 @@ def main():
         (repo / "_export.html").unlink(missing_ok=True)
 
     listos = len(ags) - len(fallidas) - len(pendientes)
+    malas = ", ".join(f"{c} ×{n}" for c, n in imagenes.codigos.most_common())
+    print(f"· imágenes de Drive bajadas: {len(imagenes.ok)}" + (f" · respuestas malas: {malas}" if malas else ""))
     print(f"→ PDF listos para subir: {listos} · pendientes de foto: {len(pendientes)} · fallidos: {len(fallidas)}")
     (out.parent / "pendientes_foto.txt").write_text("\n".join(pendientes) + ("\n" if pendientes else ""), encoding="utf-8")
     if fallidas:

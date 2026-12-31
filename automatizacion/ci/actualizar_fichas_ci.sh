@@ -223,25 +223,42 @@ if [ "$MODO" != "real" ]; then
   exit 0
 fi
 
-V=$(grep -o 'fichas-data.js?v=[0-9]*' index.html | head -1 | grep -o '[0-9]*$')
-if [ -n "$V" ]; then
-  sed -i "s/?v=$V/?v=$((V+1))/g" index.html
-  log "· cache-buster: v$V → v$((V+1))"
-fi
-
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add fichas-data.js fichas-historial.json fichas-sin-stock.json index.html assets/ficha/fotos \
+git add fichas-data.js fichas-historial.json fichas-sin-stock.json assets/ficha/fotos \
   plataforma/pipeline/ficha_assets_manifest.json plataforma/pipeline/ficha_fotos_estado.json \
   plataforma/pipeline/fotos_elegidas.json
 git commit -q -m "Fichas al día (automático, GitHub Actions)" || { log "· nada para commitear"; PLAT="sin cambios"; exit 0; }
 
 # Otra persona puede haber publicado mientras corría: traer y reintentar.
+# El número de versión (?v=) de index.html se sube recién sobre lo último de main: es la línea que
+# tocan todos los que publican y, si va en el commit antes de traer, choca (corrida 147, 30/12/2026).
+no_publica() { log "⛔ $1"; PLAT="⛔ no se pudo publicar"; resumen "⛔ No se pudo publicar: $1"; exit 1; }
 for intento in 1 2 3; do
-  git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && break
-  log "⚠ push falló (intento $intento); reintento"
+  if git fetch -q origin main; then
+    if ! git rebase -q --autostash origin/main; then
+      CHOCAN=$(git diff --name-only --diff-filter=U | paste -sd' ' -)
+      git rebase --abort 2>/dev/null
+      no_publica "chocan cambios en main (${CHOCAN:-sin detalle}). Volver a correr; si se repite, revisar a mano."
+    fi
+    if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+      log "· main ya tiene estos mismos cambios"; PLAT="sin cambios"; exit 0
+    fi
+    V=$(grep -o 'fichas-data.js?v=[0-9]*' index.html | head -1 | grep -o '[0-9]*$')
+    if [ -n "$V" ]; then
+      sed -i "s/?v=$V\([^0-9]\)/?v=$((V+1))\1/g" index.html
+      git add index.html && git commit -q --amend --no-edit
+    fi
+    if git push -q origin HEAD:main; then
+      [ -n "$V" ] && log "· cache-buster: v$V → v$((V+1))"
+      break
+    fi
+    # sacar index.html del commit: en el próximo intento se rehace sobre el main nuevo
+    git checkout -q origin/main -- index.html && git commit -q --amend --no-edit
+  fi
+  log "⚠ push falló (intento $intento)"
+  [ "$intento" -eq 3 ] && no_publica "falló el push 3 veces."
   sleep 10
-  [ "$intento" -eq 3 ] && { log "⛔ no pude publicar. Revisar a mano."; PLAT="⛔ no se pudo publicar"; resumen "⛔ No se pudo publicar (push)."; exit 1; }
 done
 log "✓ commit subido a main"
 

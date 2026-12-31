@@ -2121,8 +2121,8 @@
     "aviso": "Se deja «Ficha Técnica - SINTRA Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
     "destino": "Interior / De Techo / Apliques / SINTRA / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-23",
-    "url": "https://drive.google.com/file/d/1oKNMJNcCPEkuisLPG--xPuTAT6yCAmq9/view"
+    "fecha": "2026-12-31",
+    "url": "https://drive.google.com/file/d/1DwZtCtZxSHQvwq54jWfF7mYeh80ndcSV/view"
    }
   },
   "SINTRA 2700": {
@@ -2135,8 +2135,8 @@
     "aviso": "Se deja «Ficha Técnica - SINTRA BL 2700K Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
     "destino": "Interior / De Techo / Apliques / SINTRA 2700 / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-12-11",
-    "url": "https://drive.google.com/file/d/10foSlabELpsZ2vYOUVccF5Aj1bzK2n0y/view"
+    "fecha": "2026-12-31",
+    "url": "https://drive.google.com/file/d/1PnrouGzWr7yw2_im2IdPPHVJqdH1ix-k/view"
    }
   },
   "SIRENA": {
@@ -2555,8 +2555,8 @@
     "aviso": "Se deja «Ficha Técnica - YORK MD Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es.",
     "destino": "Interior / De Techo / Apliques / YORK / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-11-30",
-    "url": "https://drive.google.com/file/d/1S89qORmWWrUiQUuCERW8_-EnQwd7Jqhr/view"
+    "fecha": "2026-12-31",
+    "url": "https://drive.google.com/file/d/1Tc8FcGMvgJzWnLr9Kn2zuKmbzWUt2p7I/view"
    }
   },
   "YORK 2700": {
@@ -2566,9 +2566,11 @@
     "Frecuencia"
    ],
    "drive": {
-    "aviso": "Los SKU aparecen en varias carpetas de producto y ninguna se llama como la ficha: Interior / De Techo / Apliques / YORK 2700K | Interior / De Techo / Apliques / YORK | Interior / De Techo / Accesorios / KIT SUSPENSIÓN 3 TENSORES + ALIMENTACIÓN",
-    "estado": "ambigua",
-    "fecha": "2026-12-11"
+    "aviso": "Se deja «Ficha Técnica - YORK 2700K Lote 20250710.pdf» en la carpeta: no está claro de qué ficha es. Se deja «Ficha Técnica - YORK 2700K.pdf» en la carpeta: no está claro de qué ficha es.",
+    "destino": "Interior / De Techo / Apliques / YORK 2700K / Ficha Técnica",
+    "estado": "subida",
+    "fecha": "2026-12-31",
+    "url": "https://drive.google.com/file/d/1v7299byJt0CYgumHq3nE-Cc1jO2RCcxr/view"
    }
   },
   "YUKON": {

@@ -141,6 +141,7 @@ const AJUSTES_ORDEN = [
 ];
 // v54 · SKU que no se muestran nunca, aunque tengan stock
 const SKU_OCULTOS = {
+  7464: 'POCKET MODULO XII BLNG 2CCT (combo de comercial, no es un producto real)',
   6833: 'URBAN 3CCT (no se publica)',
   6836: 'FLIX 155W (no se publica)',
 };

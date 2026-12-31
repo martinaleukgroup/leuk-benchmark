@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leuk · Stock diario</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Roboto+Condensed:wght@300;400;600;700&family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="css/stock.css?v=1" rel="stylesheet">
+<script src="../vendor/xlsx.full.min.js"></script>
+<script src="../vendor/html2canvas.min.js"></script>
+<script src="../vendor/jspdf.umd.min.js"></script>
+<script src="../vendor/jszip.min.js"></script>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-txt" id="ov-title">GENERANDO PDF</div>
+  <div class="overlay-sub" id="ov-sub">Puede tardar unos segundos…</div>
+  <div class="overlay-bar" id="ov-bar-wrap" style="display:none"><div class="overlay-bar-fill" id="ov-bar"></div></div>
+</div>
+
+<div class="sel-modal" id="sel-modal" onclick="if(event.target===this)cerrarSelectorFoto()">
+  <div class="sel-box" id="sel-box"></div>
+</div>
+
+<div class="rev-modal" id="rev-modal" onclick="if(event.target===this)cerrarRevision()">
+  <div class="rev-box" id="rev-box"></div>
+</div>
+
+<!-- ====================== PANEL ====================== -->
+<div class="panel">
+  <div class="panel-logo">LEUK<em>.</em></div>
+
+  <div class="panel-stat">
+    <strong id="st-prods">0</strong> productos ·
+    <strong id="st-secs">0</strong> secciones ·
+    actualizado <strong id="st-fecha"></strong>
+  </div>
+
+  <!-- ===== Paso a paso ===== -->
+  <div class="opt-group">
+
+    <!-- Paso 1 -->
+    <div class="step">
+      <span class="step-n">1</span>
+      <div class="step-body">
+        <span class="step-lbl">Fecha</span>
+        <label class="date-picker" title="Fecha que se muestra en la portada del PDF">
+          <input type="date" id="opt-fecha" onchange="onFechaChange()">
+        </label>
+      </div>
+    </div>
+
+    <!-- Paso 2 -->
+    <div class="step">
+      <span class="step-n">2</span>
+      <div class="step-body">
+        <span class="step-lbl">Datos <em>se leen solos al entrar</em></span>
+        <div class="step-controls">
+          <button class="btn-custom" id="btn-nube" onclick="actualizarDesdeLaNube()" title="Vuelve a leer el mail de stock, el HUB, el Excel de familias, los ventiladores y las listas de precios">Actualizar datos</button>
+          <button class="btn-custom" id="btn-revision" onclick="abrirRevision()" title="Productos con stock sin precio, productos sin foto y planillas que no se pudieron leer">Revisión <span class="rev-count" id="rev-count">…</span></button>
+          <span class="tb-status">
+            <span class="fotos-pill" id="fotos-pill">Sin fotos cargadas</span>
+            <span class="fotos-pill" id="familias-pill">Sin familias cargadas</span>
+          </span>
+        </div>
+        <span class="fotos-pill" id="nube-pill">Leyendo los datos…</span>
+      </div>
+    </div>
+
+    <!-- Paso 3 -->
+    <div class="step">
+      <span class="step-n">3</span>
+      <div class="step-body">
+        <span class="step-lbl">Descargá</span>
+        <div class="step-controls">
+          <button class="btn-pdf" id="btn-pdf" onclick="generatePDF()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 15V3M12 15l-4-4M12 15l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/>
+            </svg>
+            PDF
+          </button>
+          <button class="btn-jpg" id="btn-jpg" onclick="generateJPGs()" title="Descargar todas las hojas como JPGs 300 DPI dentro de un .zip">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 15V3M12 15l-4-4M12 15l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/>
+            </svg>
+            JPG
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== Opciones avanzadas (discretas) ===== -->
+  <div class="opt-adv">
+    <span class="opt-adv-lbl">Opciones</span>
+    <button class="btn-custom" id="btn-custom" onclick="toggleCustom()">Personalizar y cargar a mano</button>
+    <button class="btn-custom" onclick="exportarDiagnostico()" title="Exporta un .txt con el detalle de qué fotos se vincularon y cuáles no">Diagnóstico</button>
+    <button class="guides-toggle" id="btn-guides" onclick="toggleGuides()" title="Muestra las líneas rojas donde caería el corte automático de página A4. Sirve para ver dónde insertar cortes manuales.">Guías A4</button>
+  </div>
+</div>
+
+<!-- ============== PANEL PERSONALIZACIÓN ============== -->
+<div class="panel-custom" id="panel-custom">
+  <div class="custom-item">
+    <label>🅻 Logo LEUK</label>
+    <label class="custom-upload" id="up-logo">
+      <input type="file" accept="image/*" onchange="loadLogo(this.files[0])">
+      <span id="up-logo-txt">Elegir PNG / JPG / SVG…</span>
+    </label>
+    <img id="preview-logo" class="custom-preview-logo" style="display:none">
+  </div>
+
+  <div class="custom-item">
+    <label>Ⓣ Fuente título + secciones</label>
+    <label class="custom-upload" id="up-font-titulo">
+      <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="loadFont(this.files[0], 'titulo')">
+      <span id="up-font-titulo-txt">Elegir TTF / OTF / WOFF…</span>
+    </label>
+    <div class="custom-preview-font" id="preview-titulo" style="font-family: var(--font-titulo); font-weight: 700; text-transform: uppercase;">
+      STOCK ACTUALIZADO
+    </div>
+  </div>
+
+  <div class="custom-item">
+    <label>Ⓝ Fuente nombre de producto</label>
+    <label class="custom-upload" id="up-font-nombre">
+      <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="loadFont(this.files[0], 'nombre')">
+      <span id="up-font-nombre-txt">Elegir TTF / OTF / WOFF…</span>
+    </label>
+    <div class="custom-preview-font" id="preview-nombre" style="font-family: var(--font-nombre); font-weight: 700; text-transform: uppercase; font-size: 0.8rem;">
+      ANTON I BL · POCKET III
+    </div>
+  </div>
+
+  <div class="custom-item">
+    <label>Ⓢ Fuente SKU</label>
+    <label class="custom-upload" id="up-font-sku">
+      <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="loadFont(this.files[0], 'sku')">
+      <span id="up-font-sku-txt">Elegir TTF / OTF / WOFF…</span>
+    </label>
+    <div class="custom-preview-font" id="preview-sku" style="font-family: var(--font-sku); font-size: 0.75rem; color: #888;">
+      SKU 6792
+    </div>
+  </div>
+
+  <div class="custom-item respaldo">
+    <label>Cargar a mano (si algo no se pudo leer)</label>
+    <label class="drop-xlsx custom-upload" id="drop-zip" title="Un .zip con fotos que lleven el SKU en el nombre (ej: 6792.png)">
+      <input type="file" accept=".zip" id="inp-zip" onchange="loadZipPhotos(this.files[0])">
+      Fotos (.zip)
+    </label>
+    <label class="drop-xlsx custom-upload" id="drop-xlsx" title="Arrastrá un .xlsx nuevo para actualizar el stock">
+      <input type="file" accept=".xlsx" id="inp-xlsx" onchange="loadXLSX(this.files[0])">
+      Stock Excel (.xlsx)
+    </label>
+    <label class="drop-xlsx custom-upload" id="drop-familias" title="Subí el Excel con la organización de SKU → Familia/Subfamilia/Vertical/Estado">
+      <input type="file" accept=".xlsx" id="inp-familias" onchange="loadFamilias(this.files[0])">
+      Familias (.xlsx)
+    </label>
+  </div>
+
+  <div class="custom-item" style="min-width:320px">
+    <label>Conexión</label>
+    <div id="estado-conexion" class="estado-conexion">Conectando…</div>
+  </div>
+
+  <button class="custom-reset" onclick="resetCustom()" title="Vuelve a las tipografías y logo por defecto">
+    ✕ Restablecer
+  </button>
+</div>
+
+<div class="preview">
+  <div class="preview-hint">▼ vista previa ▼</div>
+  <div id="pdf-area"></div>
+</div>
+
+<!-- Al cambiar un .js o el .css, subir su ?v= (y el del iframe en ../app.js si cambia este archivo). -->
+<script src="js/fuentes.js?v=1"></script>
+<script src="js/conexion.js?v=1"></script>
+<script src="js/generador.js?v=2"></script>
+</body>
+</html>

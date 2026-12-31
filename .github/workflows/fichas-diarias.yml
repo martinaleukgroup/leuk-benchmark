@@ -67,6 +67,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # la punta de la rama, no el commit de cuando se pidió: una corrida puede esperar en cola
+          ref: ${{ github.ref }}
           fetch-depth: 20
 
       - uses: actions/setup-python@v5

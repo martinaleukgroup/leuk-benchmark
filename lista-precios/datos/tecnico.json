@@ -1,5 +1,5 @@
 {
-"fecha": "2026-12-29T20:02:28Z",
+"fecha": "2026-12-31T18:10:33Z",
 "hubSku": {
 "4169": {
 "Fuente Lumínica": "1xGU10 Dicro",
@@ -377,7 +377,7 @@
 "Flujo lumínico": "39 lm",
 "Ángulo de apertura": "69°",
 "Temperatura color": "3000 K",
-"Índice de reproducción cromatica": "70 Ra",
+"Índice de reproducción cromatica": ">70",
 "Índice de protección": "IP65",
 "Control": "ON/OFF",
 "Dimensión producto": "70 x 70 x 52 mm",

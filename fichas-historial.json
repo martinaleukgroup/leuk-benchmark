@@ -2288,17 +2288,17 @@
    }
   },
   "TERRA": {
-   "actualizada": "2026-12-23",
+   "actualizada": "2026-12-31",
    "cambios": [
-    "Accesorios"
+    "Manual de instalación"
    ],
    "creada": "2026-11-02",
    "drive": {
     "aviso": "Destino fijo (DESTINO_FIJO).",
     "destino": "Exterior / Rieles / Rieles / TERRA TRACK / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-12-23",
-    "url": "https://drive.google.com/file/d/1Aso0A0QJOt-6WvcCtUqHbzIpTdrgfLDV/view"
+    "fecha": "2026-12-31",
+    "url": "https://drive.google.com/file/d/12fR6RCoCsS0niPDIjexUWEqsUN2OcgWE/view"
    }
   },
   "TERRA CHILL": {
@@ -2328,24 +2328,25 @@
    }
   },
   "TERRA LED": {
-   "actualizada": "2026-12-29",
+   "actualizada": "2026-12-31",
    "cambios": [
     "Variantes",
     "Nombre",
+    "SKU 2 m",
+    "SKU 3 m",
     "Dimensión producto",
     "Potencia",
     "Potencia real",
     "Flujo lumínico",
     "Eficacia lumínica",
-    "SKU 3 m",
-    "SKU 2 m"
+    "Manual de instalación"
    ],
    "creada": "2026-12-23",
    "drive": {
-    "destino": "Exterior / Rieles / Accesorios / TERRA LED / Ficha Técnica (nueva)",
+    "destino": "Exterior / Rieles / Accesorios / TERRA LED / Ficha Técnica",
     "estado": "subida",
-    "fecha": "2026-12-23",
-    "url": "https://drive.google.com/file/d/1TWXI6YykXF4OoA9NWxiF6HiRDpaD-AyN/view"
+    "fecha": "2026-12-31",
+    "url": "https://drive.google.com/file/d/18trOiV8IY7E6Ubw3h2YFs3goFynVSW07/view"
    }
   },
   "TERRA POINT": {
